@@ -1,0 +1,23 @@
+{
+  "source": "two_connected_regions",
+  "grid": {
+    "a_min": 0.0,
+    "a_max": 2700.0,
+    "a_step": 20.0,
+    "b_min": 2.0,
+    "b_max": 5.0,
+    "b_step": 0.1
+  },
+  "shape": [
+    136,
+    31
+  ],
+  "rows": 4216,
+  "connected_components": 2,
+  "ones": 843,
+  "zeros": 3373,
+  "requested_ratio": 0.2,
+  "actual_ratio": 0.19995256166982922,
+  "rounding": "nearest integer number of grid nodes",
+  "csv_sha256": "286d8d2e92c5307228de78464bfdc097edef824f4c37612de7edb47e624849a5"
+}

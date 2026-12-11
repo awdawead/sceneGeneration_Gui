@@ -1,0 +1,8 @@
+PyQt6>=6.6
+Pillow>=10.0
+numpy>=1.26
+pytest>=8.0
+gymnasium>=0.29
+stable-baselines3>=2.3
+torch>=2.1
+h5py>=3.10

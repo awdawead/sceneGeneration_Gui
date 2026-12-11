@@ -1,0 +1,1 @@
+"""Replaceable demo algorithm interfaces."""

@@ -1,0 +1,18 @@
+{
+  "source": "synthetic_random_binary",
+  "seed": 42,
+  "a": {
+    "min": 0,
+    "max": 2700,
+    "step": 20,
+    "count": 136
+  },
+  "b": {
+    "min": 2,
+    "max": 5,
+    "step": 0.1,
+    "count": 31
+  },
+  "rows": 4216,
+  "note": "模拟真值标签，与已训练模型权重相互独立；启动不会重新生成"
+}

@@ -1,0 +1,3 @@
+/outputs/
+/assets/outputs/*
+!/assets/outputs/dqn_training_log.csv

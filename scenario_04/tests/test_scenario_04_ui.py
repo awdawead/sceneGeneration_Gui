@@ -3,11 +3,11 @@ from threading import Event
 
 import pytest
 from PyQt6.QtCore import QEventLoop, QTimer
-from PyQt6.QtWidgets import QApplication, QMessageBox
+from PyQt6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
-from app.integrations.scenario_four.domain import DecisionDomainEnvironment, default_domain, select_axes
-from app.integrations.scenario_four.paths import ASSET_ROOT
-from app.integrations.scenario_four.runner import ScenarioFourRunner
+from scenario_04.domain import DecisionDomainEnvironment, default_domain, select_axes
+from scenario_04.paths import ASSET_ROOT
+from scenario_04.runner import ScenarioFourRunner
 from app.ui.main_window import MainWindow
 
 
@@ -80,6 +80,20 @@ def test_scene_four_gui_full_seed_fill_domain_export_and_isolation(monkeypatch, 
     assert not page.busy and "应用" in notices[-1]
     assert page.apply_domain()
     assert page.applied_axes[0] == [0, 2, 4]
+    assert "max_queries" not in page.settings
+    source_level = page.trial_inputs[0]
+    assert [source_level.itemData(i) for i in range(source_level.count())] == [0, 2, 4]
+    source_level.setCurrentIndex(1)
+    page.trial_button.click()
+    trial = page.query_model.rows[-1]
+    assert trial["stage"] == "单次试验"
+    assert trial["state"][0] == 2 and trial["label"] == environment().get_label(trial["state"])
+    assert page.trial_result.text() == f"结果：{trial['label']}"
+    assert not page.busy and not page.fill_button.isEnabled()
+    assert page.export_button.isEnabled()
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args: str(tmp_path))
+    page.export_button.click()
+    assert len(list(tmp_path.glob("single_trials_*/single_trials.csv"))) == 1
     page.settings["max_iterations"].setValue(15)
     page.start("full")
     assert page.busy and not window.scene_buttons[1].isEnabled()
@@ -88,6 +102,7 @@ def test_scene_four_gui_full_seed_fill_domain_export_and_isolation(monkeypatch, 
     assert page.result["boundary"]["success"]
     assert page.initial_model.rowCount() == 1
     assert page.result["filling"]["iterations"] == 15
+    assert page.query_model.rows[0] == trial
     assert page.query_model.rowCount() > page.result["filling"]["query_count"]
     assert page.positive_model.rowCount() == page.result["filling"]["label_1_count"]
     assert all(row["state"][0] in {0, 2, 4} for row in page.query_model.rows)

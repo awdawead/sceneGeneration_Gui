@@ -28,10 +28,6 @@ env/
 outputs/*
 !outputs/.gitkeep
 
-# 场景四输出文件
-data/scenario_four/outputs/*
-!data/scenario_four/outputs/dqn_training_log.csv
-
 # ==========================================
 # 5. 软件打包生成文件
 # ==========================================

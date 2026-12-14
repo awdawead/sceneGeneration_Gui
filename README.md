@@ -1,8 +1,8 @@
 # 测试场景优化模块
 
-本项目使用 Python 3.11 和 PyQt6 构建科研试验桌面界面。保留场景1～5的入口。场景1为二维网格试验，场景4已接入五维算法及独立的方案C桌面页面；场景2、3、5待配置。场景4不使用场景1的模型。
+本项目使用 Python 3.11 和 PyQt6 构建科研试验桌面界面。保留场景1～5的入口，场景1使用原有二维算法，场景4使用独立的五维模块。场景2、3、5为待配置页面。
 
-场景4的文件职责、使用方式、运行命令和当前限制见 [场景4说明](docs/scenario_four_backend.md)。点击左侧“场景4”即可打开五维试验页面；场景1的页面与算法保持独立。
+场景4的代码、界面、配置、模型、数据和测试集中在 [scenario_04/](scenario_04/README.md)。迁移场景4时复制整个目录，按说明接入主窗口。
 
 当前场景1流程：
 
@@ -144,7 +144,7 @@ main.py
 | 文件 | 主要对象 | 作用 |
 |---|---|---|
 | `app/scenarios/base.py` | `BaseScenario`、`grid_axis()` | 提供场景基础接口及基础坐标轴生成方法；子类实现目标评价。场景1的实际决策网格使用DecisionGrid。 |
-| `app/scenarios/registry.py` | `build_registry()`、`PendingScenario` | 为二维控制器注册五个场景；只有场景1使用ScenarioOne。场景4由MainWindow分派到独立五维页面和后端，不进入二维控制器的算法流程；场景2、3、5待配置。 |
+| `app/scenarios/registry.py` | `build_registry()`、`PendingScenario` | 注册五个场景；场景1使用ScenarioOne，其他四个保持待配置状态，不能执行场景1算法。 |
 | `app/scenarios/scenario_one.py` | `ScenarioOne`、`load_truth()` | 绑定场景1固定测试表与独立决策网格；配置网格只更新内存对象与配置；校验可评估坐标；提供单点目标值查询及默认数据路径。 |
 
 ### 4.5 算法适配与填充
@@ -293,7 +293,7 @@ D:\python311\python.exe tools/generate_csv_datasets.py --overwrite
 | `tests/test_export.py` | 配置、强化学习轨迹及动画能导出；只执行确认时不生成填充动画。 |
 | `tests/test_query_trajectory.py` | 路径渲染与悬停保留重复访问的完整序号；动画顺序、返回起点和跳转/细化线型正确，输入记录不被修改。 |
 | `tests/test_round2_display.py` | 缓存排除与重复评价计数、比例超过100%及零分母、初值筛选、发现轮次、关键场景去重、导航不重置、独立参数与回放。 |
-| `tests/test_scenarios.py` | 二维控制器的五场景注册与隔离、场景1评价以及基础网格生成。场景4单独由test_scenario_four_ui.py覆盖。 |
+| `tests/test_scenarios.py` | 五场景注册、其他四个待配置、场景1评价以及基础网格生成。 |
 | `tests/test_scenario_one_agent.py` | 无效坐标、不完整数据、实际冻结模型按点查询、动作和边界种子核验、预算、停止保留记录，以及拒绝在其他场景执行模型。 |
 | `tests/test_scenario_one_ui.py` | Qt离屏运行下的五场景入口、单点评价、后台任务、阶段衔接、场景切换保留结果、导出、界面文案、只生成网格、最小化与缺失评价提示。 |
 | `tests/test_seed_filling.py` | 默认最大化填充与参考脚本逐点一致、种子与数据摘要校验、暂停/继续/停止和保留部分轨迹。 |
@@ -321,7 +321,7 @@ D:\python311\python.exe tools/generate_csv_datasets.py --overwrite
 | 改当前固定数据评价接口 | `app/scenarios/scenario_one.py`、`app/services/csv_dataset.py`。 |
 | 调整模型加载、确认方式或观测适配 | `app/integrations/case2_agent.py`及原agents/envs代码。 |
 | 调整填充邻域、每轮候选数或停止规则 | `app/algorithms/seed_filling.py`；新增配置字段放models.py，界面在main_window.py接入。 |
-| 新增场景2、3、5的实际实现 | 在scenarios新增场景并更新registry，按需扩展Worker的算法分派；不要将场景1模型直接套用到其他场景。 |
+| 新增场景2～5的实际实现 | 在scenarios新增场景并更新registry，按需扩展Worker的算法分派；不要将场景1模型直接套用到其他场景。 |
 | 改导出字段或目录 | `app/services/export_service.py`。 |
 | 改动画外观或帧采样 | `app/services/animation_service.py`。 |
 
@@ -339,7 +339,7 @@ D:\python311\python.exe tools/generate_csv_datasets.py --overwrite
 
 统计范围是当前场景、当前快照：重新执行初值生成/完整试验会建立新快照；单独重跑填充沿用强化学习记录并替换旧填充记录；单次试验追加到当前快照。切换导航页不会重置，切换场景会恢复对应快照与参数。以上统计规则同时写入导出run_metadata.json的display_statistics。
 
-尚待确认：GFB在当前代码中没有定义；成功/失败与二值标签的对应关系未提供；实际平台默认参数及查询接口未接入；连续评价功能尚未实现。五场景入口保留，场景4已接入独立五维页面，2、3、5仍待配置，不套用场景1模型。详见[第二轮修改报告](docs/round2_changes.md)。
+尚待确认：GFB在当前代码中没有定义；成功/失败与二值标签的对应关系未提供；实际平台默认参数及查询接口未接入；连续评价功能尚未实现。五场景入口保留，场景4已接入独立五维模块，2、3、5待配置。详见[第二轮修改报告](docs/round2_changes.md)。
 
 初始点回退：填充优先取强化学习确认的目标端点（最大化取1，最小化取0）。未找到时，在当前决策网格中直接随机抽取一个节点，然后调用评价接口获得真实标签；不读取标签筛选初始点。即使随机点不属于目标标签，仍从该点开始，继续原有局部扩展与全局探索。随机初始点的source为random_grid，首条填充记录kind为random_initial；元数据保留强化学习原终止原因和填充初始点来源。初值集合继续遵循原有二值标签1筛选规则，随机点标签为0时仍保留于完整过程及seed_points.csv。固定随机种子可复现选择；界面标签已简化为“随机种子”。
 

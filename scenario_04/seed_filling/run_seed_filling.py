@@ -7,9 +7,9 @@ from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 
-from .inputs import ROOT, load_inputs
+from .inputs import load_inputs
 from .search import search
-from ..paths import OUTPUT_ROOT
+from ..paths import FILLING_CONFIG, OUTPUT_ROOT
 
 
 def write_results(folder, env, result, history, metadata):
@@ -38,7 +38,7 @@ def write_results(folder, env, result, history, metadata):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", type=Path, default=ROOT / "configs/seed_filling_config.json")
+    parser.add_argument("--config", type=Path, default=FILLING_CONFIG)
     parser.add_argument("--seed-file", type=Path)
     args = parser.parse_args(argv)
     started = datetime.now().astimezone()

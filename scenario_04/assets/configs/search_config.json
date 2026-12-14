@@ -1,4 +1,5 @@
 {
+  "simulation_run": null,
   "decision_space_path": "data/processed/decision_space.csv",
   "decision_space_config_path": "configs/decision_space_config.json",
   "model_path": "baseline_v1/dqn_best.pt",

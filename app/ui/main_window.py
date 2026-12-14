@@ -497,8 +497,17 @@ class MainWindow(QMainWindow):
         sid = self.controller.current_id
         if sid == 4:
             if self.scenario_four_page is None:
-                from .scenario_four_page import ScenarioFourPage
-                self.scenario_four_page = ScenarioFourPage()
+                try:
+                    from scenario_04.ui.scenario_04_page import ScenarioFourPage
+                    self.scenario_four_page = ScenarioFourPage()
+                except (ImportError, OSError, KeyError, TypeError, ValueError) as exc:
+                    self.content_stack.setCurrentIndex(1)
+                    self.pending_label.setText(f"场景4配置加载失败\n{exc}")
+                    self.scene_badge.setText("场景4 · 配置错误")
+                    self.statusBar().showMessage("场景4 · 请检查数据路径和转换报告")
+                    for key, button in self.scene_buttons.items():
+                        button.setChecked(key == 4)
+                    return
                 scroll = QScrollArea()
                 scroll.setWidgetResizable(True)
                 scroll.setWidget(self.scenario_four_page)

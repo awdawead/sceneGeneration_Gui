@@ -1,4 +1,4 @@
-"""Run from project root: python -m app.integrations.scenario_four."""
+"""Run from project root: python -m scenario_04."""
 import argparse
 import json
 

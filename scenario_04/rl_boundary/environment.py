@@ -5,12 +5,15 @@ import math
 import random
 from pathlib import Path
 
-from ..paths import ASSET_ROOT as ROOT
+from ..paths import ASSET_ROOT as ROOT, search_inputs
 
 
 class BoundaryEnvironment:
-    def __init__(self, data_path=ROOT / "data/processed/decision_space.csv",
-                 config_path=ROOT / "configs/decision_space_config.json", *, seed=None):
+    def __init__(self, data_path=None, config_path=None, *, seed=None):
+        if data_path is None or config_path is None:
+            paths = search_inputs()
+            data_path = paths["decision_space"] if data_path is None else data_path
+            config_path = paths["space_config"] if config_path is None else config_path
         config = json.loads(Path(config_path).read_text(encoding="utf-8"))
         self.dimension = config["dimension"]
         self.shape = tuple(config["shape"])

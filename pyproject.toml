@@ -4,5 +4,5 @@ build-backend = "setuptools.build_meta"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-testpaths = ["tests"]
+testpaths = ["tests", "scenario_04/tests"]
 addopts = "-q"

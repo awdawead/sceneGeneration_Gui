@@ -5,6 +5,7 @@ import statistics
 from pathlib import Path
 
 import torch
+from ..paths import OUTPUT_ROOT, search_inputs
 
 if __package__:
     from .environment import BoundaryEnvironment, ROOT
@@ -54,7 +55,7 @@ def evaluate(model, episodes, limit, seed, device):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", type=Path, default=ROOT / "models/dqn_best.pt")
+    parser.add_argument("--model", type=Path, default=search_inputs()["model"])
     args = parser.parse_args()
     torch.set_num_threads(1)
     saved = torch.load(args.model, map_location="cpu", weights_only=True)
@@ -70,8 +71,9 @@ def main():
     result = evaluate(model, *params)
     result.update(epsilon=0, model=args.model.name, episode=saved["episode"])
     comparison = {"dqn": result, "random": evaluate(None, *params)}
+    OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
     for name, data in (("dqn_evaluation_report", result), ("dqn_vs_random_report", comparison)):
-        (ROOT / "outputs" / (name + ".json")).write_text(json.dumps(data, indent=2), encoding="utf-8")
+        (OUTPUT_ROOT / (name + ".json")).write_text(json.dumps(data, indent=2), encoding="utf-8")
     print(json.dumps(comparison, indent=2))
 
 

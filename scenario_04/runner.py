@@ -6,7 +6,7 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
-from .paths import ASSET_ROOT, OUTPUT_ROOT
+from .paths import ASSET_ROOT, FILLING_CONFIG, OUTPUT_ROOT, SEARCH_CONFIG, search_inputs
 from .domain import DecisionDomainEnvironment
 from .rl_boundary.search_boundary import find_boundary
 from .seed_filling.inputs import dqn_seeds, read
@@ -18,17 +18,14 @@ class ScenarioFourRunner:
     scenario_id = 4
 
     def __init__(self, search_config=None, filling_config=None):
-        self.search_config = Path(search_config) if search_config else ASSET_ROOT / "configs/search_config.json"
-        self.filling_config = Path(filling_config) if filling_config else ASSET_ROOT / "configs/seed_filling_config.json"
+        self.search_config = Path(search_config) if search_config else SEARCH_CONFIG
+        self.filling_config = Path(filling_config) if filling_config else FILLING_CONFIG
 
     def _inputs(self):
-        cfg = read(self.search_config)
         return {
             "search_config": self.search_config,
             "filling_config": self.filling_config,
-            "decision_space": ASSET_ROOT / cfg["decision_space_path"],
-            "space_config": ASSET_ROOT / cfg["decision_space_config_path"],
-            "model": ASSET_ROOT / cfg["model_path"],
+            **search_inputs(self.search_config),
         }
 
     def describe(self):
@@ -38,6 +35,16 @@ class ScenarioFourRunner:
                     dimension=space["dimension"], shape=space["shape"],
                     variables=space["variables"], target_label=space["target_label"],
                     frontend_connected=True)
+
+    def evaluate_point(self, state, *, domain=None):
+        """Read one grid point's result using the active evaluation dataset."""
+        paths = self._inputs()
+        env = DecisionDomainEnvironment(paths["decision_space"], paths["space_config"], domain=domain)
+        state = tuple(state)
+        if not env.is_valid_state(state):
+            raise ValueError("该节点在当前取值域中没有可用的评价结果")
+        return dict(state=state, physical_parameters=env.get_physical_values(state),
+                    label=env.get_label(state))
 
     def run(self, mode="full", *, seed_file=None, random_seed=None, max_steps=None,
             filling_overrides=None, export=True, output_root=None, domain=None,
@@ -135,7 +142,7 @@ class ScenarioFourRunner:
             folder = parent / f"run_{started:%Y%m%d_%H%M%S}_{uuid4().hex[:8]}"
             # Avoid writing runtime output into model/data/config resources.
             if folder.resolve().is_relative_to(ASSET_ROOT.resolve()):
-                raise ValueError("Export outside data/scenario_four")
+                raise ValueError("输出目录须在场景4资产目录之外")
             folder.mkdir(parents=True, exist_ok=False)
             for name, obj in (("boundary_seed.json", boundary), ("run_metadata.json", metadata)):
                 (folder / name).write_text(json.dumps(obj, ensure_ascii=False, indent=2,

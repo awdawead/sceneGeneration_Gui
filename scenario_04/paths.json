@@ -1,0 +1,11 @@
+{
+  "asset_root": "assets",
+  "output_dir": "outputs",
+  "search_config": "configs/search_config.json",
+  "filling_config": "configs/seed_filling_config.json",
+  "conversion_config": "configs/simulation_conversion_config.json",
+  "baseline_dir": "baseline_v1",
+  "training_config": "configs/dqn_config.json",
+  "training_models_dir": "models",
+  "training_log": "outputs/dqn_training_log.csv"
+}

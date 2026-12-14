@@ -1,8 +1,9 @@
 import json
+import hashlib
 from pathlib import Path
 
 from ..rl_boundary.environment import ROOT, BoundaryEnvironment
-from ..paths import OUTPUT_ROOT
+from ..paths import OUTPUT_ROOT, SEARCH_CONFIG, search_inputs
 
 
 def read(path):
@@ -37,12 +38,14 @@ def dqn_seeds(env, task, record):
 
 
 def load_inputs(config, seed_file=None):
-    paths = {"config": Path(config), "search": ROOT / "configs/search_config.json"}
-    upstream = read(paths["search"])
-    paths.update(data=ROOT / upstream["decision_space_path"],
-                 space=ROOT / upstream["decision_space_config_path"],
+    paths = {"config": Path(config), "search": SEARCH_CONFIG}
+    upstream = search_inputs()
+    paths.update(data=upstream["decision_space"],
+                 space=upstream["space_config"],
                  seed=Path(seed_file) if seed_file else OUTPUT_ROOT / "boundary_seed.json")
     env = BoundaryEnvironment(paths["data"], paths["space"])
     record = read(paths["seed"])
+    if "data_sha256" in record and record["data_sha256"] != hashlib.sha256(paths["data"].read_bytes()).hexdigest():
+        raise ValueError("评价数据已变化，请重新生成初值")
     seeds = dqn_seeds(env, read(paths["space"])["task_id"], record)
     return env, seeds, read(paths["config"]), paths, record

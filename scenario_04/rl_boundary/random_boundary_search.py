@@ -4,6 +4,7 @@ import json
 import random
 import statistics
 from pathlib import Path
+from ..paths import OUTPUT_ROOT
 
 if __package__:
     from .environment import BoundaryEnvironment, ROOT
@@ -48,7 +49,7 @@ def main():
     parser.add_argument("--episodes", type=int, default=1000)
     parser.add_argument("--max-steps", type=int, default=100)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--output", type=Path, default=ROOT / "outputs/random_boundary_search_report.json")
+    parser.add_argument("--output", type=Path, default=OUTPUT_ROOT / "random_boundary_search_report.json")
     args = parser.parse_args()
     if args.episodes < 1 or args.max_steps < 0:
         parser.error("episodes must be positive and max-steps nonnegative")

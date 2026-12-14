@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import torch
+from ..paths import BASELINE_DIR, OUTPUT_ROOT, SEARCH_CONFIG, TRAINING_MODELS_DIR, search_inputs
 
 if __package__:
     from .environment import ROOT, BoundaryEnvironment
@@ -13,7 +14,7 @@ else:
     from environment import ROOT, BoundaryEnvironment
     from dqn_agent import choose, network
 
-BASE = ROOT / "baseline_v1"
+BASE = BASELINE_DIR
 
 
 def boundary_pair(env, state, result):
@@ -47,16 +48,16 @@ def find_boundary(*, config=None, model=None, max_steps=None, seed=None, start_s
     def invalid(message):
         raise ValueError(message)
 
-    args = SimpleNamespace(config=Path(config) if config else ROOT / "configs/search_config.json",
+    args = SimpleNamespace(config=Path(config) if config else SEARCH_CONFIG,
                            model=Path(model) if model else None,
                            max_steps=max_steps, seed=seed, start_state=start_state)
     cfg = json.loads(args.config.read_text("utf-8-sig"))
     search = cfg.get("search", {})
     if "target_label" in search or "target_label" in cfg:
         invalid("Set target_label only in the decision space configuration")
-    data = ROOT / cfg.get("decision_space_path", "data/processed/decision_space.csv")
-    metadata = ROOT / cfg.get("decision_space_config_path", "configs/decision_space_config.json")
-    args.model = args.model or ROOT / cfg.get("model_path", "baseline_v1/dqn_best.pt")
+    paths = search_inputs(args.config)
+    data, metadata = paths["decision_space"], paths["space_config"]
+    args.model = args.model or paths["model"]
     if args.seed is None:
         args.seed = search.get("seed", 42)
     if type(args.seed) is not int:
@@ -129,6 +130,7 @@ def find_boundary(*, config=None, model=None, max_steps=None, seed=None, start_s
                   start_state_index=list(start), decision_space_shape=list(env.shape), source="dqn")
     result["boundary_pair"] = boundary_pair(env, state, result) if success else None
     result["trajectory"] = trajectory
+    result["data_sha256"] = hashlib.sha256(data.read_bytes()).hexdigest()
     result["selected_axis_indices"] = getattr(env, "selected_axes", [list(range(n)) for n in env.shape])
     result["termination_reason"] = "stopped" if stopped else "boundary_found" if success else "no_boundary"
     result["search_summary"] = dict(
@@ -139,19 +141,19 @@ def find_boundary(*, config=None, model=None, max_steps=None, seed=None, start_s
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=ROOT / "configs/search_config.json")
+    parser.add_argument("--config", type=Path, default=SEARCH_CONFIG)
     parser.add_argument("--model", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--max-steps", type=int)
     parser.add_argument("--seed", type=int)
     parser.add_argument("--start-state", type=int, nargs="+")
     args = parser.parse_args(argv)
-    from ..paths import OUTPUT_ROOT
     output = (args.output or OUTPUT_ROOT / "boundary_seed.json").resolve()
-    protected = (ROOT / "configs", ROOT / "models", ROOT / "data", ROOT / "baseline_v1")
+    protected = (ROOT / "configs", ROOT / "data", TRAINING_MODELS_DIR, BASELINE_DIR)
     if output.suffix.lower() != ".json" or any(p.resolve() in output.parents for p in protected):
         parser.error("Use a JSON output outside the input and snapshot directories")
-    if output in {p.resolve() for p in (args.config, args.model) if p is not None}:
+    inputs = search_inputs(args.config)
+    if output in {p.resolve() for p in (args.config, args.model, *inputs.values()) if p is not None}:
         parser.error("Output must not overwrite an input")
     result = find_boundary(config=args.config, model=args.model, max_steps=args.max_steps,
                            seed=args.seed, start_state=args.start_state)

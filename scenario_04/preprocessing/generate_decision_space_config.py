@@ -4,6 +4,7 @@ import csv
 import math
 import re
 from pathlib import Path
+from ..paths import BASELINE_DIR, OUTPUT_ROOT
 
 if __package__:
     from .preprocess_data import ROOT, fields, number, write_json
@@ -105,11 +106,11 @@ def main():
     parser.add_argument("--input", type=Path, default=ROOT / "data/processed/decision_space.csv")
     parser.add_argument("--output", type=Path, default=ROOT / "configs/decision_space_config.json")
     parser.add_argument("--target-label", type=int, choices=(0, 1), default=1)
-    parser.add_argument("--report", type=Path, default=ROOT / "outputs/decision_space_config_generation_report.json")
+    parser.add_argument("--report", type=Path, default=OUTPUT_ROOT / "decision_space_config_generation_report.json")
     args = parser.parse_args()
     source, output, log = (p.resolve() for p in (args.input, args.output, args.report))
     if len({source, output, log}) != 3 or any(
-            p.suffix.lower() != ".json" or (ROOT / "baseline_v1").resolve() in p.parents
+            p.suffix.lower() != ".json" or BASELINE_DIR in p.parents
             for p in (output, log)):
         parser.error("Use distinct paths and JSON outputs outside baseline_v1")
     name = source.relative_to(ROOT) if ROOT in source.parents else source

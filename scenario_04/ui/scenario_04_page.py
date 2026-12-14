@@ -1,21 +1,25 @@
-"""Scenario 4: editable five-dimensional domain and a task-oriented workspace."""
+"""Scenario 4: five-dimensional parameters, run controls and evaluation records."""
+import csv
 import math
 from pathlib import Path
 import shutil
+from tempfile import mkdtemp
 from threading import Event
 import time
 
-from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QObject, QThread, Qt, pyqtSignal, pyqtSlot
+from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QObject, QSize, QThread, Qt, pyqtSignal, pyqtSlot
 from PyQt6.QtWidgets import (
-    QAbstractItemView, QDoubleSpinBox, QFileDialog, QGridLayout, QHBoxLayout,
-    QHeaderView, QLabel, QMessageBox, QProgressBar, QPushButton, QScrollArea,
+    QAbstractItemView, QComboBox, QDoubleSpinBox, QFileDialog, QGridLayout, QHBoxLayout,
+    QHeaderView, QLabel, QMessageBox, QProgressBar, QPushButton, QSizePolicy,
     QSpinBox, QTabWidget, QTableView, QTableWidget, QTableWidgetItem, QTextEdit,
     QVBoxLayout, QWidget,
 )
 
-from app.integrations.scenario_four.domain import VARIABLE_NAMES, default_domain, select_axes
-from app.integrations.scenario_four.runner import ScenarioFourRunner
-from .widgets.visuals import PanelGroup
+from ..domain import VARIABLE_NAMES, default_domain, select_axes
+from ..runner import ScenarioFourRunner
+from .visuals import PanelGroup, StatusDecoration, tech_icon
+
+SINGLE_TRIAL_STAGE = "单次试验"
 
 
 class FourTableModel(QAbstractTableModel):
@@ -113,7 +117,8 @@ class ScenarioFourPage(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.runner = ScenarioFourRunner()
         self.description = self.runner.describe()
-        self.space = dict(dimension=5, variables=self.description["variables"])
+        self.space = dict(dimension=self.description["dimension"], variables=self.description["variables"])
+        self.node_count = math.prod(self.description["shape"])
         self.domain = default_domain(self.space)
         self.applied_axes = select_axes(self.space)
         self.thread = self.worker = None
@@ -143,26 +148,36 @@ class ScenarioFourPage(QWidget):
 
     def _build(self):
         self.setObjectName("experimentPage")
-        layout = QHBoxLayout(self)
+        layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(14)
-        configuration = PanelGroup("试验配置", "settings")
-        configuration.setMinimumWidth(400)
-        configuration.setMaximumWidth(510)
-        left = QVBoxLayout(configuration)
-        self.domain_title = QLabel("变量取值域 · 5维 · 30,240个节点")
-        self.domain_title.setObjectName("sectionTitle")
-        left.addWidget(self.domain_title)
+        layout.setSpacing(12)
+        top = QHBoxLayout()
+        top.setSpacing(12)
+        top.addWidget(self._parameter_panel(), 48)
+        top.addWidget(self._run_panel(), 28)
+        top.addWidget(self._status_panel(), 24)
+        layout.addLayout(top)
+        layout.addWidget(self._data_tabs(), 1)
+        self._update_metrics()
+
+    def _parameter_panel(self):
+        configuration = PanelGroup("参数配置", "settings")
+        configuration.setMinimumWidth(415)
+        column = QVBoxLayout(configuration)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(6)
+        self.domain_title = QLabel(f"变量取值域 · 5维 · {self.node_count:,}个节点")
+        self.domain_title.setProperty("metric", True)
+        column.addWidget(self.domain_title)
         self.domain_table = QTableWidget(5, 4)
         self.domain_table.setHorizontalHeaderLabels(["变量", "最小值", "最大值", "间隔"])
         self.domain_table.verticalHeader().hide()
-        self.domain_table.setMinimumHeight(238)
         self.domain_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.domain_inputs = []
         for row, (name, setting) in enumerate(zip(VARIABLE_NAMES, self.domain)):
             self.domain_table.setItem(row, 0, QTableWidgetItem(name))
             self.domain_table.item(row, 0).setFlags(Qt.ItemFlag.ItemIsEnabled)
-            self.domain_table.setRowHeight(row, 39)
+            self.domain_table.setRowHeight(row, 30)
             widgets = {}
             for col, key in enumerate(("minimum", "maximum", "step"), 1):
                 box = DomainSpinBox()
@@ -178,104 +193,148 @@ class ScenarioFourPage(QWidget):
                 self.domain_table.setCellWidget(row, col, box)
                 widgets[key] = box
             self.domain_inputs.append(widgets)
-        left.addWidget(self.domain_table)
+        header_height = self.domain_table.horizontalHeader().sizeHint().height()
+        rows_height = sum(self.domain_table.rowHeight(row) for row in range(self.domain_table.rowCount()))
+        self.domain_table.setFixedHeight(header_height + rows_height + 2 * self.domain_table.frameWidth() + 4)
+        column.addWidget(self.domain_table)
+        domain_actions = QHBoxLayout()
         self.apply_button = QPushButton("应用取值域")
         self.apply_button.clicked.connect(self.apply_domain)
-        left.addWidget(self.apply_button)
-        self.domain_info = QLabel("当前网格：6 × 5 × 7 × 12 × 12 = 30,240个节点")
+        domain_actions.addWidget(self.apply_button)
+        shape = " × ".join(map(str, self.description["shape"]))
+        self.domain_info = QLabel(f"当前网格：{shape} = {self.node_count:,}个节点")
         self.domain_info.setWordWrap(True)
         self.domain_info.setObjectName("muted")
-        left.addWidget(self.domain_info)
-        note = QLabel("间隔为0时保留范围内原始节点。航路点经度含非等距末端；固定间隔须对应已有节点。")
+        domain_actions.addWidget(self.domain_info, 1)
+        column.addLayout(domain_actions)
+        note = QLabel("间隔为0时使用原始节点；固定间隔须对应已有节点。")
         note.setObjectName("muted")
         note.setWordWrap(True)
-        left.addWidget(note)
+        column.addWidget(note)
         form = QGridLayout()
+        form.setHorizontalSpacing(8)
+        form.setVerticalSpacing(5)
+        form.setColumnStretch(1, 1)
+        form.setColumnStretch(3, 1)
         self.settings = {}
         for row, (name, key, value, low, high) in enumerate((
             ("随机种子", "random_seed", 42, 0, 999999),
-            ("强化学习决策步数上限", "max_steps", 100, 0, 100000),
+            ("决策步数上限", "max_steps", 100, 0, 100000),
             ("填充迭代上限", "max_iterations", 1000, 1, 100000),
             ("连续无新增上限", "max_no_improvement", 20, 1, 100000),
-            ("填充评价上限（0为不限）", "max_queries", 0, 0, 30240),
         )):
             box = QSpinBox()
             box.setRange(low, high)
             box.setValue(value)
-            form.addWidget(QLabel(name), row, 0)
-            form.addWidget(box, row, 1)
+            offset = (row % 2) * 2
+            form.addWidget(QLabel(name), row // 2, offset)
+            form.addWidget(box, row // 2, offset + 1)
             self.settings[key] = box
-        left.addLayout(form)
+        column.addLayout(form)
+        return configuration
+
+    def _run_panel(self):
+        panel = PanelGroup("运行控制", "play")
+        column = QVBoxLayout(panel)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(6)
+        form = QGridLayout()
+        form.setVerticalSpacing(4)
+        form.setColumnStretch(1, 1)
+        self.trial_inputs = []
+        for row, name in enumerate(VARIABLE_NAMES):
+            combo = QComboBox()
+            combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            combo.setMinimumContentsLength(10)
+            combo.setAccessibleName(name)
+            combo.currentIndexChanged.connect(self._clear_trial_result)
+            form.addWidget(QLabel(name), row, 0)
+            form.addWidget(combo, row, 1)
+            self.trial_inputs.append(combo)
+        column.addLayout(form)
+        single = QHBoxLayout()
+        self.trial_button = QPushButton("运行单次试验")
+        self.trial_button.setMinimumHeight(28)
+        self.trial_button.clicked.connect(self.run_single_trial)
+        single.addWidget(self.trial_button, 1)
+        self.trial_result = QLabel("结果：—")
+        single.addWidget(self.trial_result)
+        column.addLayout(single)
+        self._sync_trial_inputs()
+        self.seed_button = QPushButton("强化学习初值生成")
+        self.fill_button = QPushButton("种子填充场景优化")
+        self.seed_button.clicked.connect(lambda: self.start("seed"))
+        self.fill_button.clicked.connect(lambda: self.start("fill"))
         self.full_button = QPushButton("运行完整试验")
         self.full_button.setObjectName("primary")
         self.full_button.clicked.connect(lambda: self.start("full"))
-        left.addWidget(self.full_button)
-        actions = QHBoxLayout()
-        self.seed_button, self.fill_button = QPushButton("初值生成"), QPushButton("种子填充优化")
-        self.seed_button.clicked.connect(lambda: self.start("seed"))
-        self.fill_button.clicked.connect(lambda: self.start("fill"))
-        actions.addWidget(self.seed_button)
-        actions.addWidget(self.fill_button)
-        left.addLayout(actions)
+        for button in (self.seed_button, self.fill_button, self.full_button):
+            button.setMinimumHeight(32)
+            column.addWidget(button)
         controls = QHBoxLayout()
+        controls.setSpacing(6)
         self.pause_button, self.resume_button = QPushButton("暂停"), QPushButton("继续")
         self.stop_button, self.reset_button = QPushButton("停止"), QPushButton("重置")
-        for button in (self.pause_button, self.resume_button, self.stop_button, self.reset_button):
+        for button, icon in ((self.pause_button, "pause"), (self.resume_button, "play"),
+                             (self.stop_button, "stop"), (self.reset_button, "reset")):
+            button.setObjectName("runControl")
+            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            button.setIcon(tech_icon(icon))
+            button.setIconSize(QSize(14, 14))
+            button.setMinimumHeight(28)
             controls.addWidget(button, 1)
         self.pause_button.clicked.connect(self.pause)
         self.resume_button.clicked.connect(self.resume)
         self.stop_button.clicked.connect(self.stop)
         self.reset_button.clicked.connect(self.reset)
-        left.addLayout(controls)
-        left.addStretch()
-        layout.addWidget(configuration, 33)
-        right = QVBoxLayout()
-        self.stage_label = QLabel("① 参数确认    →    ② 初值生成    →    ③ 填充优化")
-        self.stage_label.setObjectName("sectionTitle")
-        right.addWidget(self.stage_label)
-        initial_panel = PanelGroup("强化学习初值", "flask")
-        initial = QVBoxLayout(initial_panel)
-        self.initial_description = QLabel("来源：已训练智能体  ·  等待初值生成")
-        initial.addWidget(self.initial_description)
-        self.initial_values = QLabel("—")
-        self.initial_values.setWordWrap(True)
-        self.initial_values.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        initial.addWidget(self.initial_values)
-        right.addWidget(initial_panel)
-        stats_panel = PanelGroup("填充优化统计", "layers")
-        stats = QVBoxLayout(stats_panel)
-        self.metrics = QLabel()
-        self.metrics.setProperty("metric", True)
-        self.metrics.setWordWrap(True)
-        stats.addWidget(self.metrics)
+        column.addLayout(controls)
+        self.export_button = QPushButton("导出试验结果")
+        self.export_button.setIcon(tech_icon("export"))
+        self.export_button.setIconSize(QSize(14, 14))
+        self.export_button.setMinimumHeight(32)
+        self.export_button.clicked.connect(self.export_results)
+        column.addWidget(self.export_button)
+        column.addStretch()
+        return panel
+
+    def _status_panel(self):
+        panel = PanelGroup("运行状态", "pulse")
+        column = QVBoxLayout(panel)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(10)
+        self.metric_steps = QLabel()
+        self.metric_seeds = QLabel()
+        self.metric_queries = QLabel()
+        self.metric_positive = QLabel()
+        self.state_label = QLabel("状态：空闲")
+        for label in (self.metric_steps, self.metric_seeds, self.metric_queries, self.metric_positive, self.state_label):
+            label.setProperty("metric", True)
+            label.setWordWrap(True)
+            column.addWidget(label)
         self.progress_bar = QProgressBar()
         self.progress_bar.setRange(0, 1000)
         self.progress_bar.setValue(0)
-        stats.addWidget(self.progress_bar)
-        self.state_label = QLabel("状态：空闲")
-        stats.addWidget(self.state_label)
-        right.addWidget(stats_panel)
-        toolbar = QHBoxLayout()
-        toolbar.addStretch()
-        self.export_button = QPushButton("导出结果")
-        self.export_button.clicked.connect(self.export_results)
-        toolbar.addWidget(self.export_button)
-        right.addLayout(toolbar)
+        self.progress_bar.setFormat("填充轮次 %v / %m")
+        column.addWidget(self.progress_bar)
+        column.addWidget(StatusDecoration(), 1)
+        return panel
+
+    def _data_tabs(self):
         self.tabs = QTabWidget()
         self.initial_model, self.query_model, self.positive_model = (FourTableModel(self) for _ in range(3))
         self.tables = []
-        for title, model in (("初值记录", self.initial_model), ("评价记录", self.query_model),
-                             ("标签1结果", self.positive_model)):
+        for title, icon, model in (("已确认种子", "target", self.initial_model),
+                                   ("优化过程数据", "chart", self.query_model),
+                                   ("标签1结果集合", "layers", self.positive_model)):
             table = self._table(model)
             self.tables.append(table)
-            self.tabs.addTab(table, title)
+            self.tabs.addTab(table, tech_icon(icon), title)
         self.logs = QTextEdit()
         self.logs.setReadOnly(True)
-        self.tabs.addTab(self.logs, "运行日志")
+        self.tabs.addTab(self.logs, tech_icon("log"), "运行日志")
+        self.tabs.setIconSize(QSize(18, 18))
         self.tabs.setCurrentIndex(1)
-        right.addWidget(self.tabs, 1)
-        layout.addLayout(right, 67)
-        self._update_metrics()
+        return self.tabs
 
     def domain_values(self):
         return [{key: widget.value() for key, widget in row.items()} for row in self.domain_inputs]
@@ -287,6 +346,39 @@ class ScenarioFourPage(QWidget):
 
     def _is_applied(self):
         return self.domain_values() == self._applied_values
+
+    def _clear_trial_result(self, *_):
+        self.trial_result.setText("结果：—")
+
+    def _sync_trial_inputs(self):
+        for combo, axis, variable in zip(self.trial_inputs, self.applied_axes, self.space["variables"]):
+            previous = combo.currentData()
+            combo.blockSignals(True)
+            combo.clear()
+            for index in axis:
+                value = variable["values"][index]
+                combo.addItem(f"{value:.12f}".rstrip("0").rstrip("."), index)
+            combo.setCurrentIndex(max(0, combo.findData(previous)))
+            combo.blockSignals(False)
+
+    def run_single_trial(self):
+        if self.busy or not self._is_applied():
+            return
+        state = tuple(combo.currentData() for combo in self.trial_inputs)
+        try:
+            result = self.runner.evaluate_point(state, domain=self.domain)
+        except (OSError, KeyError, ValueError) as exc:
+            self._clear_trial_result()
+            QMessageBox.warning(self, "单次试验失败", str(exc))
+            return
+        self.trial_result.setText(f"结果：{result['label']}")
+        self.query_model.append([dict(result, stage=SINGLE_TRIAL_STAGE)])
+        self.tabs.setCurrentWidget(self.tables[1])
+        self.tables[1].scrollToBottom()
+        self.state_label.setText("状态：单次试验完成")
+        self.status_changed.emit("场景4 · 单次试验完成")
+        self.logs.append(f"单次试验完成，评价结果：{result['label']}")
+        self._update_controls()
 
     def apply_domain(self):
         if self.busy:
@@ -301,6 +393,7 @@ class ScenarioFourPage(QWidget):
         self._applied_values = self.domain_values()
         if changed:
             self.reset()
+            self._sync_trial_inputs()
         shape = list(map(len, axes))
         self.domain_title.setText(f"变量取值域 · 5维 · {math.prod(shape):,}个节点")
         self.domain_info.setText(f"当前网格：{' × '.join(map(str, shape))} = {math.prod(shape):,}个节点")
@@ -317,9 +410,10 @@ class ScenarioFourPage(QWidget):
             QMessageBox.information(self, "缺少初值", "请先通过强化学习生成有效初值。")
             return
         if mode != "fill":
-            self.reset()
+            self._reset_results(keep_trials=True)
         else:
-            self.query_model.replace([r for r in self.query_model.rows if r["stage"] == "强化学习评价"])
+            self.query_model.replace([r for r in self.query_model.rows
+                                      if r["stage"] in ("强化学习评价", SINGLE_TRIAL_STAGE)])
             self.positive_model.replace([])
             self.queries = self.rounds = self.positive = 0
         self.result = None
@@ -328,9 +422,7 @@ class ScenarioFourPage(QWidget):
         values = {key: box.value() for key, box in self.settings.items()}
         self.progress_bar.setRange(0, values["max_iterations"])
         kwargs = dict(mode=mode, domain=self.domain, random_seed=values["random_seed"], max_steps=values["max_steps"],
-                      filling_overrides={key: (value or None) if key == "max_queries" else value
-                                         for key, value in values.items()
-                                         if key in ("max_iterations", "max_no_improvement", "max_queries")})
+                      filling_overrides={key: values[key] for key in ("max_iterations", "max_no_improvement")})
         if mode == "fill":
             kwargs["boundary_record"] = self.boundary
         self.thread = QThread(self)
@@ -345,7 +437,7 @@ class ScenarioFourPage(QWidget):
         self.worker.completed.connect(self.thread.quit)
         self.worker.failed.connect(self.thread.quit)
         self.thread.finished.connect(self._finished)
-        self.state_label.setText("状态：运行中")
+        self.state_label.setText("状态：种子填充优化中" if mode == "fill" else "状态：强化学习初值生成中")
         self.logs.append("开始种子填充优化" if mode == "fill" else "开始强化学习初值生成")
         self._update_controls()
         self.busy_changed.emit()
@@ -356,21 +448,16 @@ class ScenarioFourPage(QWidget):
         for kind, data in batch:
             if kind == "seed_step":
                 self.steps = data["step"]
-                self.stage_label.setText(f"① 参数已确认    →    ② 初值生成：第{self.steps}步    →    ③ 填充优化")
             elif kind == "seed_query":
                 records.append(dict(data, stage="强化学习评价", step=self.steps))
             elif kind == "seed_complete":
                 self.boundary = data
                 self.steps = data.get("steps", 0)
                 if data.get("success"):
-                    self.initial_description.setText(f"来源：已训练智能体  ·  已确认  ·  决策步数：{self.steps}")
                     physical = data["physical_parameters"]
-                    self.initial_values.setText("\n".join(f"{name}：{value:.9f}" for name, value in zip(VARIABLE_NAMES, physical.values())))
                     self.initial_model.replace([dict(physical_parameters=physical, label=data["label"], stage="边界初值", step=self.steps)])
-                else:
-                    self.initial_description.setText("未找到有效初值；本轮不执行填充优化")
-            elif kind == "fill_start":
-                self.stage_label.setText("① 参数已确认    →    ② 初值已生成    →    ③ 填充优化中")
+            elif kind == "fill_start" and not (self.pause_event.is_set() or self.stop_event.is_set()):
+                self.state_label.setText("状态：种子填充优化中")
             elif kind == "fill_query":
                 event = dict(data, stage="种子填充")
                 records.append(event)
@@ -383,8 +470,10 @@ class ScenarioFourPage(QWidget):
         self._update_metrics()
 
     def _update_metrics(self):
-        self.metrics.setText(f"强化学习决策步数：{self.steps}    填充评价次数：{self.queries}\n"
-                             f"已发现标签1点：{self.positive}    已执行填充轮数：{self.rounds}")
+        self.metric_steps.setText(f"强化学习决策步数：{self.steps}")
+        self.metric_seeds.setText(f"已确认初值数：{self.initial_model.rowCount()}")
+        self.metric_queries.setText(f"填充评价次数：{self.queries}")
+        self.metric_positive.setText(f"已发现标签1点：{self.positive}")
         self.progress_bar.setValue(self.rounds)
 
     def _completed(self, result):
@@ -396,7 +485,6 @@ class ScenarioFourPage(QWidget):
                     "boundary_found": "初值已生成", "no_boundary": "未找到边界初值"}
         text = meanings.get(reason, reason or "已完成")
         self.state_label.setText(f"状态：{text}")
-        self.stage_label.setText(f"① 参数已确认    →    ② 初值{'已生成' if self.boundary.get('success') else '未找到'}    →    ③ {text}")
         self.logs.append(text)
         self.logs.append(f"结果已保存：{result['output_directory']}")
         self.status_changed.emit(f"场景4 · {text}")
@@ -418,14 +506,16 @@ class ScenarioFourPage(QWidget):
             self._applied_values = self.domain_values()
         for widget in (*self.settings.values(), self.domain_table, self.apply_button):
             widget.setEnabled(not self.busy)
-        for widget in (self.full_button, self.seed_button):
+        for widget in (self.full_button, self.seed_button, self.trial_button, *self.trial_inputs):
             widget.setEnabled(not self.busy and self._is_applied())
         self.fill_button.setEnabled(not self.busy and self._is_applied() and bool(self.boundary and self.boundary.get("success")))
         self.pause_button.setEnabled(self.busy and not self.pause_event.is_set() and not self.stop_event.is_set())
         self.resume_button.setEnabled(self.busy and self.pause_event.is_set() and not self.stop_event.is_set())
         self.stop_button.setEnabled(self.busy and not self.stop_event.is_set())
         self.reset_button.setEnabled(not self.busy)
-        self.export_button.setEnabled(not self.busy and bool(self.result and self.result["output_directory"]))
+        has_trials = any(row["stage"] == SINGLE_TRIAL_STAGE for row in self.query_model.rows)
+        has_run = bool(self.result and self.result["output_directory"])
+        self.export_button.setEnabled(not self.busy and (has_run or has_trials))
 
     def pause(self):
         if self.busy:
@@ -448,27 +538,46 @@ class ScenarioFourPage(QWidget):
     def reset(self):
         if self.busy:
             return
+        self._reset_results(keep_trials=False)
+
+    def _reset_results(self, *, keep_trials):
+        trials = [row for row in self.query_model.rows if row["stage"] == SINGLE_TRIAL_STAGE] if keep_trials else []
         self.result = self.boundary = None
         self.steps = self.rounds = self.queries = self.positive = 0
-        for model in (self.initial_model, self.query_model, self.positive_model):
+        self.query_model.replace(trials)
+        for model in (self.initial_model, self.positive_model):
             model.replace([])
-        self.initial_description.setText("来源：已训练智能体  ·  等待初值生成")
-        self.initial_values.setText("—")
-        self.stage_label.setText("① 参数确认    →    ② 初值生成    →    ③ 填充优化")
+        if not keep_trials:
+            self._clear_trial_result()
         self.state_label.setText("状态：空闲")
         self.logs.clear()
         self._update_metrics()
         self._update_controls()
 
     def export_results(self):
+        if self.busy:
+            return
         directory = QFileDialog.getExistingDirectory(self, "选择场景4结果导出目录")
-        if directory and self.result and not self.busy:
+        if directory:
             try:
-                source = Path(self.result["output_directory"])
-                target = Path(directory) / source.name
-                if target.resolve().is_relative_to(source.resolve()):
-                    raise ValueError("请另选导出目录，避免覆盖当前结果")
-                shutil.copytree(source, target)
+                trials = [row for row in self.query_model.rows if row["stage"] == SINGLE_TRIAL_STAGE]
+                if self.result and self.result["output_directory"]:
+                    source = Path(self.result["output_directory"])
+                    target = Path(directory) / source.name
+                    if target.resolve().is_relative_to(source.resolve()):
+                        raise ValueError("请另选导出目录，避免覆盖当前结果")
+                    shutil.copytree(source, target)
+                elif trials:
+                    target = Path(mkdtemp(prefix="single_trials_", dir=directory))
+                else:
+                    return
+                if trials:
+                    columns = [variable["source_column"] for variable in self.space["variables"]]
+                    with (target / "single_trials.csv").open("x", encoding="utf-8-sig", newline="") as file:
+                        writer = csv.DictWriter(file, fieldnames=["label", *columns])
+                        writer.writeheader()
+                        for row in trials:
+                            writer.writerow(dict(row["physical_parameters"], label=row["label"]))
                 self.logs.append(f"结果已导出：{target}")
             except (OSError, ValueError) as exc:
                 QMessageBox.warning(self, "导出失败", str(exc))

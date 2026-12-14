@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 import torch
+from ..paths import TRAINING_CONFIG, TRAINING_LOG, TRAINING_MODELS_DIR, search_inputs
 
 if __package__:
     from .environment import BoundaryEnvironment, ROOT
@@ -25,16 +26,17 @@ def main():
     args = parser.parse_args()
     start = time.perf_counter()
     torch.set_num_threads(1)
-    cfg = json.loads((ROOT / "configs/dqn_config.json").read_text("utf8"))
-    space = json.loads((ROOT / "configs/decision_space_config.json").read_text("utf8"))
+    cfg = json.loads(TRAINING_CONFIG.read_text("utf-8-sig"))
+    paths = search_inputs()
+    space = json.loads(paths["space_config"].read_text("utf-8-sig"))
     random.seed(cfg["seed"])
     torch.manual_seed(cfg["seed"])
-    env = BoundaryEnvironment(seed=cfg["seed"])
+    env = BoundaryEnvironment(paths["decision_space"], paths["space_config"], seed=cfg["seed"])
     agent = Agent(env, cfg)
-    models = ROOT / "models"
-    models.mkdir(exist_ok=True)
-    (ROOT / "outputs").mkdir(exist_ok=True)
-    log = ROOT / "outputs/dqn_training_log.csv"
+    models = TRAINING_MODELS_DIR
+    models.mkdir(parents=True, exist_ok=True)
+    log = TRAINING_LOG
+    log.parent.mkdir(parents=True, exist_ok=True)
     checkpoint = models / "dqn_checkpoint.pt"
     first, step, best = 1, 0, (-1, 0)
     if args.resume or args.pretrained:

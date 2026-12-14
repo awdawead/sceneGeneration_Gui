@@ -1,0 +1,12 @@
+{
+  "input_dir": null,
+  "output_dir": null,
+  "recursive": false,
+  "task_name_filter": null,
+  "event_content_column": "事件内容",
+  "success_keyword": "过靶",
+  "excluded_event_phrases": ["未过靶", "没有过靶", "未能过靶", "未成功过靶"],
+  "encodings": ["utf-8-sig", "utf-8", "gb18030"],
+  "detection_distance_mapping": {"500": 8.0, "1000": 10.0, "1500": 12.0, "2000": 14.0, "2500": 16.0, "3000": 18.0},
+  "expected_detection_distances": [500, 1000, 1500, 2000, 2500, 3000]
+}

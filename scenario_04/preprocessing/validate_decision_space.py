@@ -6,6 +6,7 @@ import json
 import math
 from collections import Counter
 from pathlib import Path
+from ..paths import OUTPUT_ROOT
 
 if __package__:
     from .preprocess_data import ROOT, fields, number, write_csv, write_json
@@ -115,7 +116,7 @@ def main():
     parser.add_argument("--input", type=Path, default=ROOT / "data/processed/decision_space.csv")
     parser.add_argument("--config", type=Path, default=ROOT / "configs/decision_space_config.json")
     parser.add_argument("--boundary", type=Path, default=ROOT / "data/processed/ground_truth_boundary.csv")
-    parser.add_argument("--report", type=Path, default=ROOT / "outputs/data_validation_report.json")
+    parser.add_argument("--report", type=Path, default=OUTPUT_ROOT / "data_validation_report.json")
     args = parser.parse_args()
     try:
         if len({p.resolve() for p in (args.input, args.config, args.boundary, args.report)}) != 4:

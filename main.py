@@ -8,7 +8,7 @@ from PyQt6.QtWidgets import QApplication
 from app.ui.main_window import MainWindow
 from app.services.result_summary import APPLICATION_NAME
 
-#测试测试测试
+
 def main() -> int:
     app = QApplication(sys.argv)
     app.setStyle("Fusion")

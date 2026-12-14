@@ -1,0 +1,48 @@
+import json
+from pathlib import Path
+
+from ..rl_boundary.environment import ROOT, BoundaryEnvironment
+from ..paths import OUTPUT_ROOT
+
+
+def read(path):
+    return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+
+
+def dqn_seeds(env, task, record):
+    if (record["source"] != "dqn" or record["task_id"] != task
+            or record["decision_space_shape"] != list(env.shape) or env.target_label != 1):
+        raise ValueError("DQN task, shape or target mismatch")
+    pair = record["boundary_pair"]
+    if record["success"] is False:
+        if pair is not None or record["is_boundary"] or record["state_index"] is not None or record["label"] is not None:
+            raise ValueError("Contradictory failed DQN result")
+        return []
+    if record["success"] is not True or record["is_boundary"] is not True or not pair:
+        raise ValueError("Malformed DQN success")
+    target, other = pair["target_side"], pair["opposite_side"]
+    for point, expected in ((target, 1), (other, 0)):
+        state = point["state_index"]
+        if (not isinstance(state, list) or not env.is_valid_state(state)
+                or type(point["label"]) is not int or point["label"] != expected
+                or point["physical_parameters"] != env.get_physical_values(state)):
+            raise ValueError("Invalid DQN endpoint")
+    if any(record[k] != target[k] for k in ("state_index", "label", "physical_parameters")):
+        raise ValueError("Inconsistent target")
+    seed = tuple(target["state_index"])
+    if pair["is_adjacent"] is not True or tuple(other["state_index"]) not in env.get_neighbors(seed):
+        raise ValueError("Endpoints not adjacent")
+    # Only the target is consumed. Its real label is verified as query one.
+    return [seed]
+
+
+def load_inputs(config, seed_file=None):
+    paths = {"config": Path(config), "search": ROOT / "configs/search_config.json"}
+    upstream = read(paths["search"])
+    paths.update(data=ROOT / upstream["decision_space_path"],
+                 space=ROOT / upstream["decision_space_config_path"],
+                 seed=Path(seed_file) if seed_file else OUTPUT_ROOT / "boundary_seed.json")
+    env = BoundaryEnvironment(paths["data"], paths["space"])
+    record = read(paths["seed"])
+    seeds = dqn_seeds(env, read(paths["space"])["task_id"], record)
+    return env, seeds, read(paths["config"]), paths, record

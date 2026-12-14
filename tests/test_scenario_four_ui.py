@@ -1,0 +1,164 @@
+import hashlib
+from threading import Event
+
+import pytest
+from PyQt6.QtCore import QEventLoop, QTimer
+from PyQt6.QtWidgets import QApplication, QMessageBox
+
+from app.integrations.scenario_four.domain import DecisionDomainEnvironment, default_domain, select_axes
+from app.integrations.scenario_four.paths import ASSET_ROOT
+from app.integrations.scenario_four.runner import ScenarioFourRunner
+from app.ui.main_window import MainWindow
+
+
+def environment(domain=None):
+    return DecisionDomainEnvironment(ASSET_ROOT / "data/processed/decision_space.csv",
+                                     ASSET_ROOT / "configs/decision_space_config.json", domain=domain, seed=42)
+
+
+def test_domain_preserves_model_coordinates_and_stride_neighbors():
+    env = environment()
+    space = dict(dimension=5, variables=env.variables)
+    domain = default_domain(space)
+    assert domain[-1]["step"] == 0  # The terminal longitude spacing is nonuniform.
+    domain[0] = dict(minimum=8, maximum=16, step=4)
+    restricted = environment(domain)
+    assert restricted.selected_axes[0] == [0, 2, 4]
+    state = (2, 0, 0, 0, 0)
+    assert restricted.get_normalized_state(state) == env.get_normalized_state(state)
+    assert restricted.next_state(state, 0) == (0, 0, 0, 0, 0)
+    assert restricted.next_state(state, 1) == (4, 0, 0, 0, 0)
+    assert not restricted.is_valid_state((1, 0, 0, 0, 0))
+    assert restricted.selected_axes[-1][-1] == 11
+    domain[0]["step"] = 1
+    with pytest.raises(ValueError, match="没有对应"):
+        select_axes(space, domain)
+
+
+def wait_for_page(app, page, timeout_ms=20000):
+    loop = QEventLoop()
+    poll, timeout = QTimer(), QTimer()
+    poll.timeout.connect(lambda: loop.quit() if not page.busy else None)
+    timeout.setSingleShot(True)
+    timeout.timeout.connect(loop.quit)
+    poll.start(10)
+    timeout.start(timeout_ms)
+    loop.exec()
+    poll.stop()
+    timeout.stop()
+    if page.busy:
+        page.stop()
+        cleanup = QEventLoop()
+        page.thread.finished.connect(cleanup.quit)
+        QTimer.singleShot(10000, cleanup.quit)
+        cleanup.exec()
+        app.processEvents()
+        pytest.fail("Scenario 4 worker timed out")
+
+
+def test_scene_four_gui_full_seed_fill_domain_export_and_isolation(monkeypatch, tmp_path):
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    app = QApplication.instance() or QApplication([])
+    window = MainWindow()
+    scene_one_snapshot = window.controller.snapshot
+    window._select_scene(4)
+    page = window.scenario_four_page
+    assert page is not None
+    assert "场景4" in window.scene_badge.text()
+    assert page.tabs.count() == 4
+    assert all(t.minimumHeight() >= 10*32 for t in page.tables)
+    original_run = page.runner.run
+    monkeypatch.setattr(page.runner, "run", lambda **kw: original_run(output_root=tmp_path, **kw))
+    notices = []
+    monkeypatch.setattr(QMessageBox, "information", lambda _, title, text: notices.append(text))
+    monkeypatch.setattr(QMessageBox, "warning", lambda _, title, text: notices.append(text))
+    data = ASSET_ROOT / "data/processed/decision_space.csv"
+    original_hash = hashlib.sha256(data.read_bytes()).digest()
+    page.domain_inputs[0]["maximum"].setValue(16)
+    page.domain_inputs[0]["step"].setValue(4)
+    page.start()
+    assert not page.busy and "应用" in notices[-1]
+    assert page.apply_domain()
+    assert page.applied_axes[0] == [0, 2, 4]
+    page.settings["max_iterations"].setValue(15)
+    page.start("full")
+    assert page.busy and not window.scene_buttons[1].isEnabled()
+    wait_for_page(app, page)
+    assert page.result is not None, page.logs.toPlainText()
+    assert page.result["boundary"]["success"]
+    assert page.initial_model.rowCount() == 1
+    assert page.result["filling"]["iterations"] == 15
+    assert page.query_model.rowCount() > page.result["filling"]["query_count"]
+    assert page.positive_model.rowCount() == page.result["filling"]["label_1_count"]
+    assert all(row["state"][0] in {0, 2, 4} for row in page.query_model.rows)
+    assert page.fill_button.isEnabled()
+    assert page.export_button.isEnabled()
+    # Standalone filling consumes the existing in-memory boundary, not a stale file.
+    page.start("fill")
+    wait_for_page(app, page)
+    assert page.result["metadata"]["mode"] == "fill"
+    assert page.result["filling"]["iterations"] == 15
+    assert hashlib.sha256(data.read_bytes()).digest() == original_hash
+    window._select_scene(1)
+    assert window.controller.snapshot is scene_one_snapshot
+    assert window.content_stack.currentIndex() == 0
+    window._select_scene(4)
+    assert window.scenario_four_page is page
+    page.domain_inputs[0]["maximum"].setValue(12)
+    assert page.apply_domain()
+    assert page.result is None and page.initial_model.rowCount() == 0
+    assert not page.fill_button.isEnabled()
+    window.close()
+
+
+def test_stop_preserves_partial_filling():
+    runner = ScenarioFourRunner()
+    stop = Event()
+    queries = []
+
+    def checkpoint():
+        return not stop.is_set()
+
+    def progress(kind, event):
+        if kind == "fill_query":
+            queries.append(event)
+            if len(queries) >= 5:
+                stop.set()
+
+    result = runner.run(export=False, checkpoint=checkpoint, progress=progress)
+    assert result["filling"]["termination_reason"] == "stopped"
+    assert result["filling_history"]
+    assert len(result["filling_history"]) == len(queries)
+
+
+def test_gui_pause_resume_and_stop(monkeypatch, tmp_path):
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    app = QApplication.instance() or QApplication([])
+    window = MainWindow()
+    window._select_scene(4)
+    page = window.scenario_four_page
+    original = page.runner.run
+    entered = Event()
+
+    def controlled(**kwargs):
+        # Exercise the worker's real cooperative checkpoint before loading the model.
+        entered.set()
+        kwargs["checkpoint"]()
+        return original(output_root=tmp_path, **kwargs)
+
+    monkeypatch.setattr(page.runner, "run", controlled)
+    page.start("full")
+    page.pause()
+    assert page.pause_event.is_set() and page.resume_button.isEnabled()
+    loop = QEventLoop()
+    QTimer.singleShot(100, loop.quit)
+    loop.exec()
+    assert entered.is_set() and page.busy and page.query_model.rowCount() == 0
+    page.resume()
+    assert not page.pause_event.is_set()
+    page.stop()
+    wait_for_page(app, page)
+    assert not page.busy
+    assert page.result["boundary"]["termination_reason"] == "stopped"
+    assert window.scene_buttons[1].isEnabled()
+    window.close()

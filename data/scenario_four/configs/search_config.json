@@ -1,0 +1,14 @@
+{
+  "decision_space_path": "data/processed/decision_space.csv",
+  "decision_space_config_path": "configs/decision_space_config.json",
+  "model_path": "baseline_v1/dqn_best.pt",
+  "search": {
+    "seed": 42,
+    "max_steps": 100,
+    "start_mode": "random",
+    "start_state": null
+  },
+  "output": {
+    "boundary_result_path": "outputs/boundary_seed.json"
+  }
+}

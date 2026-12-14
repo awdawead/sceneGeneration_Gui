@@ -1,0 +1,47 @@
+{
+  "source": "C:\\Users\\86137\\Desktop\\Interference_Boundary_Deployment",
+  "scenario_id": 4,
+  "original_code_sha256": {
+    "rl_boundary/environment.py": "9f83016f1f98024b88eec1a9465dac7650f0a2ce377b0089860c23ec9e8e6edd",
+    "rl_boundary/dqn_agent.py": "3f8f3e2b0eeeac314add7fa70659ce4d8ad51f8ac65ddec5ada12cbb9c8f8785",
+    "rl_boundary/train_dqn.py": "cd6cd00ce0fe366a2d36e6412d55f5936349d860475507750d22739089d6b2c1",
+    "rl_boundary/evaluate_dqn.py": "585253978a5c14887ec3e6ce4dde033acbd5079694d6bbf6137fc88893c42107",
+    "rl_boundary/random_boundary_search.py": "1770e0f206bceec588cf3ec8c7f3f5d56b5cfe87846e0251a4e074db01150baf",
+    "rl_boundary/search_boundary.py": "f7c798715ead67fff3168f84d1b516c0f36098eedf9d165455330c99fadd17fe",
+    "seed_filling/search.py": "4e4ad12e5eb7cf617f4556b4f28b7cb69c92dc58cf16650bc24c025cdb3576f2",
+    "seed_filling/inputs.py": "4020d6807ba4ff93936eae1fcf1c2240f862b26905c0a265c30f539dc8e370d5",
+    "seed_filling/run_seed_filling.py": "fdb4d5b2060b825f928d0bd9d8872433272d34336f315d1d4b50fada632f5551",
+    "preprocessing/preprocess_data.py": "3f45dd7ed71f7e8f7ad33cf5a817b21bbc6a38e22e9970fa9e0625ca60a3478c",
+    "preprocessing/generate_decision_space_config.py": "6626bc4ab8b71a025454407fd70e7a38e314f573f10410d35d2a2afeb1797a0b",
+    "preprocessing/validate_decision_space.py": "62a5618b32d45779414f7b860ac08859ed830d675c654218214ab99eaaa6a2d5"
+  },
+  "note": "Imported algorithm logic; package imports and asset roots adapted. See project README.",
+  "imported_asset_sha256": {
+    "baseline_v1/baseline_summary.json": "865dc153aee05765906aca3b00cc585254b49f68e147f65fad0186fc02c731d0",
+    "baseline_v1/decision_space_config.json": "ec2cdf73a34056130f051d17dba1a2d37ce88c70bd1d27c01230bd6f74cac78d",
+    "baseline_v1/dqn_best.pt": "2d0a860497e93fb07377e67a118334677b833308533bcbac27ffc8bb5e514e43",
+    "baseline_v1/dqn_config.json": "50e305df876959155b49d7c84092846925eb50a58b26325d871ab569251ce90d",
+    "baseline_v1/dqn_evaluation_report.json": "c9353f958307ea0f8d969e114022b53ca8b71fec285822cf708ad2a436e52012",
+    "baseline_v1/dqn_training_log.csv": "2c25456a20bd83f5401111eb96ed8b26bc4b658cd567ffeb4524f4e0afdd7438",
+    "baseline_v1/dqn_vs_random_report.json": "b7eebc42b9c0c8ced2d647e9888d1e29fe00a8ab001dddfec4aaecae09abc7bd",
+    "configs/decision_space_config.json": "ec2cdf73a34056130f051d17dba1a2d37ce88c70bd1d27c01230bd6f74cac78d",
+    "configs/decision_space_config说明.md": "f5960bcb04924450f05f912e3293c35d6f2c214bb3b13b4b6b7f569baca43c23",
+    "configs/dqn_config.json": "50e305df876959155b49d7c84092846925eb50a58b26325d871ab569251ce90d",
+    "configs/search_config.json": "1642060f5b8a13271a856d1a93bb52f55c953ea543f6ef84369c8c8513b27448",
+    "configs/seed_filling_config.json": "0c5ad069d20caf9936d1cd12345d095dd2533e81094a682ed00e46306ec9d960",
+    "configs/seed_filling_high_coverage.json": "a01aad73c4a8005161314273faf7eeace9ee519b485d3020b392c74daab5c018",
+    "data/processed/decision_space.csv": "7df4eae0f454bc7d2fc17c893c4db88f3dd2c0677d509cc11cd24603c47b51cc",
+    "data/processed/ground_truth_boundary.csv": "c9af331a9547d9049d5ce06c40f9bb1a07ba5a6861ef117915c3cbfba8cca196",
+    "data/raw/sweep_results.csv": "52875fb4501942517d41a9d7237dccfa91994d07cffac23fa48d213f5be0f744",
+    "models/dqn_best.pt": "2d0a860497e93fb07377e67a118334677b833308533bcbac27ffc8bb5e514e43",
+    "models/dqn_checkpoint.pt": "a2dae503b4b4f957b0397640fe6240862624fcab8e0fa72796619c8e4ece75f6",
+    "models/dqn_latest.pt": "32a9e052febedb84081cfa58d13b4952f728b5074da58db2918369c74007de04",
+    "outputs/dqn_training_log.csv": "2c25456a20bd83f5401111eb96ed8b26bc4b658cd567ffeb4524f4e0afdd7438"
+  },
+  "adaptations": [
+    "Project-relative asset paths",
+    "Namespaced relative imports",
+    "Reusable in-memory boundary search",
+    "Scenario 4 service and separate CLI exports; algorithm search order preserved"
+  ]
+}

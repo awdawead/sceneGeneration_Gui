@@ -21,6 +21,7 @@ class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.controller = ExperimentController()
+        self.scenario_four_page = None
         self._closing = False
         self._build_ui()
         self._connect()
@@ -367,11 +368,20 @@ class MainWindow(QMainWindow):
         self.logs.append(message)
 
     def _show_data_page(self, name):
+        if self.controller.current_id == 4 and self.scenario_four_page is not None:
+            self.scenario_four_page.tabs.setCurrentIndex({"优化过程数据": 1, "已确认种子点": 0, "关键场景集合": 2}[name])
+            self._sync_navigation()
+            return
         if name in self.data_pages:
             self.tabs.setCurrentWidget(self.data_pages[name])
             self.content_scroll.ensureWidgetVisible(self.tabs)
 
     def _sync_navigation(self, *_):
+        if self.controller.current_id == 4 and self.scenario_four_page is not None:
+            selected = self.scenario_four_page.tabs.currentIndex()
+            for name, button in self.page_buttons.items():
+                button.setChecked({"优化过程数据": 1, "已确认种子点": 0, "关键场景集合": 2}[name] == selected)
+            return
         current = self.tabs.currentWidget()
         for name, button in self.page_buttons.items():
             button.setChecked(self.data_pages[name] is current)
@@ -475,13 +485,39 @@ class MainWindow(QMainWindow):
         config.filling_max_no_improvement = self.no_improvement_spin.value()
 
     def _select_scene(self, sid):
+        if self.scenario_four_page is not None and self.scenario_four_page.busy:
+            return
         if self.controller.select_scenario(sid):
             if sid == 1:
                 self._load_grid_inputs()
             self.logs.setPlainText("\n".join(self.controller.snapshot.logs))
+            self._sync_navigation()
 
     def _refresh_snapshot(self, snapshot):
         sid = self.controller.current_id
+        if sid == 4:
+            if self.scenario_four_page is None:
+                from .scenario_four_page import ScenarioFourPage
+                self.scenario_four_page = ScenarioFourPage()
+                scroll = QScrollArea()
+                scroll.setWidgetResizable(True)
+                scroll.setWidget(self.scenario_four_page)
+                self.content_stack.addWidget(scroll)
+                self.scenario_four_scroll = scroll
+                self.scenario_four_page.busy_changed.connect(lambda: self._refresh_snapshot(self.controller.snapshot))
+                self.scenario_four_page.status_changed.connect(self.statusBar().showMessage)
+                self.scenario_four_page.tabs.currentChanged.connect(self._sync_navigation)
+            self.content_stack.setCurrentWidget(self.scenario_four_scroll)
+            self.scene_badge.setText("场景4 · 五维强化学习与种子填充优化")
+            busy = self.scenario_four_page.busy
+            for key, button in self.scene_buttons.items():
+                button.setChecked(key == 4)
+                button.setEnabled(not busy)
+            self._sync_navigation()
+            self.statusBar().showMessage(f"场景4 · {self.scenario_four_page.state_label.text()}")
+            if self._closing and not busy:
+                QTimer.singleShot(0, self.close)
+            return
         implemented = self.controller.scenario.config.implemented
         self.content_stack.setCurrentIndex(0 if implemented else 1)
         self.pending_label.setText(f"场景{sid} · 待配置\n后续在此接入该场景的模型与算法")
@@ -549,7 +585,11 @@ class MainWindow(QMainWindow):
                 QMessageBox.warning(self, "导出失败", "请检查输出目录权限或运行记录。")
 
     def closeEvent(self, event):
-        if self.controller.busy:
+        if self.scenario_four_page is not None and self.scenario_four_page.busy:
+            self._closing = True
+            self.scenario_four_page.stop()
+            event.ignore()
+        elif self.controller.busy:
             self._closing = True
             self.controller.stop()
             event.ignore()

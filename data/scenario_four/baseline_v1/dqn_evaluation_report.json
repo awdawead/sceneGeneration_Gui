@@ -1,0 +1,21 @@
+{
+  "episodes": 1000,
+  "max_steps": 100,
+  "seed": 42,
+  "target_label": 1,
+  "success_count": 969,
+  "failure_count": 31,
+  "boundary_find_rate": 0.969,
+  "mean_steps_success": 2.850361197110423,
+  "median_steps_success": 2,
+  "min_steps_success": 0,
+  "max_steps_success": 12,
+  "mean_unique_states_visited": 3.837,
+  "unique_target_boundary_points_found": 833,
+  "initial_boundary_success_count": 170,
+  "success_rate_excluding_initial_boundary": 0.9626506024096385,
+  "mean_steps_excluding_initial_boundary": 3.4568210262828534,
+  "epsilon": 0,
+  "model": "dqn_best.pt",
+  "episode": 2000
+}

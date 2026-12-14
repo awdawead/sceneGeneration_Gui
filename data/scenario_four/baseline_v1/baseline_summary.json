@@ -1,0 +1,42 @@
+{
+  "model_version": "dqn_baseline_v1",
+  "task_id": "interference_boundary_search",
+  "dimension": 5,
+  "state_dim": 5,
+  "action_dim": 10,
+  "decision_space_shape": [
+    6,
+    5,
+    7,
+    12,
+    12
+  ],
+  "target_label": 1,
+  "training_episodes": 2000,
+  "training_seed": 44,
+  "evaluation_seed": 42,
+  "evaluation_episodes": 1000,
+  "model_file": "dqn_best.pt",
+  "config_file": "dqn_config.json",
+  "created_from": [
+    "models/dqn_best.pt",
+    "configs/dqn_config.json",
+    "configs/decision_space_config.json",
+    "outputs/dqn_training_log.csv",
+    "outputs/dqn_evaluation_report.json",
+    "outputs/dqn_vs_random_report.json"
+  ],
+  "sha256": {
+    "dqn_best.pt": "2d0a860497e93fb07377e67a118334677b833308533bcbac27ffc8bb5e514e43",
+    "dqn_config.json": "50e305df876959155b49d7c84092846925eb50a58b26325d871ab569251ce90d",
+    "decision_space_config.json": "ec2cdf73a34056130f051d17dba1a2d37ce88c70bd1d27c01230bd6f74cac78d",
+    "dqn_training_log.csv": "2c25456a20bd83f5401111eb96ed8b26bc4b658cd567ffeb4524f4e0afdd7438",
+    "dqn_evaluation_report.json": "c9353f958307ea0f8d969e114022b53ca8b71fec285822cf708ad2a436e52012",
+    "dqn_vs_random_report.json": "b7eebc42b9c0c8ced2d647e9888d1e29fe00a8ab001dddfec4aaecae09abc7bd"
+  },
+  "decision_space_sha256": "7df4eae0f454bc7d2fc17c893c4db88f3dd2c0677d509cc11cd24603c47b51cc",
+  "boundary_find_rate": 0.969,
+  "mean_steps_success": 2.850361197110423,
+  "success_rate_excluding_initial_boundary": 0.9626506024096385,
+  "mean_steps_excluding_initial_boundary": 3.4568210262828534
+}

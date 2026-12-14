@@ -1,0 +1,217 @@
+测试场景优化模块——离线下载与安装命令
+====================================
+
+适用环境：Windows 10/11，x64，Python 3.11。
+本说明按当前已验证的 Python 3.11.7 64位环境准备。
+新电脑已有其他版本 Python 时，可以另外安装3.11并为本项目建立独立虚拟环境。
+本说明不适用于直接把cp311依赖包安装到Python 3.10、3.12等其他小版本。
+
+下面所有命令均在 PowerShell 中执行，不需要激活虚拟环境。
+各步骤中的命令逐条执行。某一步报错时先解决报错，不要继续后面的步骤。
+本文只是操作命令，生成本文时尚未实际下载或打包依赖。
+
+一、在当前可联网电脑准备离线依赖
+--------------------------------
+
+1. 进入当前项目根目录：
+
+Set-Location 'D:\wzw\sceneGeneration_Gui'
+
+2. 指定当前已安装项目依赖的解释器，并检查版本及位数：
+
+$sourcePython = 'D:\python311\python.exe'
+& $sourcePython -c "import sys,struct; print(sys.version); print('bits:',struct.calcsize('P')*8)"
+
+应为Python 3.11、64位。不要使用另一套缺少项目依赖的解释器导出版本。
+
+3. 创建离线包目录：
+
+New-Item -ItemType Directory -Force -Path '.\offline_bundle\wheels' | Out-Null
+
+4. 锁定当前环境的实际依赖版本：
+
+& $sourcePython -m pip freeze | Out-File -Encoding utf8 '.\offline_bundle\requirements-lock.txt'
+
+5. 下载锁定版本及其依赖的Windows x64、Python 3.11安装包：
+
+& $sourcePython -m pip download --only-binary=:all: --platform win_amd64 --python-version 3.11 --implementation cp --abi cp311 --dest '.\offline_bundle\wheels' --requirement '.\offline_bundle\requirements-lock.txt' --index-url 'https://pypi.org/simple'
+
+说明：
+- 本步骤需要联网，只下载依赖包，不修改当前项目环境。
+- --only-binary=:all:只收集预编译wheel，避免新电脑离线编译源码。
+- 应包含PyQt6、Qt运行库、NumPy、PyTorch、Stable-Baselines3及全部传递依赖。
+- PyTorch等包体积较大，需要等待下载完成。
+- 如果出现No matching distribution或网络错误，先解决问题再迁移。
+- 不要为了下载成功而随意删除锁定依赖或改变版本；新版本需重新验证。
+
+6. 下载与当前已验证环境相同的Python完整安装程序：
+
+Invoke-WebRequest -Uri 'https://www.python.org/ftp/python/3.11.7/python-3.11.7-amd64.exe' -OutFile '.\offline_bundle\python-3.11.7-amd64.exe'
+
+这里选择3.11.7是为了复现现有项目环境，不代表它是最新Python版本。
+应下载amd64.exe完整安装程序，不使用embeddable压缩包或依赖联网的安装管理器。
+
+7. 查看已经准备的文件：
+
+Get-ChildItem '.\offline_bundle'
+Get-ChildItem '.\offline_bundle\wheels' -Filter '*.whl' | Select-Object Name,Length
+
+二、在旧电脑预先验证离线包是否齐全
+--------------------------------
+
+建议在复制之前执行一次，安装命令强制只使用本地wheel目录。
+.venv-offline-check应为本项目新建的验证环境，不要指向其他项目已有的环境。
+
+& $sourcePython -m venv '.venv-offline-check'
+& '.\.venv-offline-check\Scripts\python.exe' -m pip --disable-pip-version-check install --no-index --find-links '.\offline_bundle\wheels' --requirement '.\offline_bundle\requirements-lock.txt'
+& '.\.venv-offline-check\Scripts\python.exe' -m pip check
+& '.\.venv-offline-check\Scripts\python.exe' -m pytest
+& '.\.venv-offline-check\Scripts\python.exe' main.py
+
+只有依赖安装、pip check、项目测试和实际启动均通过后，再复制到新电脑。
+先使用项目现有CSV验证基线环境；更换CSV后的数据检查见后文。
+
+三、复制到新电脑的文件
+--------------------
+
+将完整项目文件夹复制过去，至少包含：
+
+sceneGeneration_Gui\
+  main.py
+  app\
+  data\
+  tests\
+  tools\
+  requirements.txt
+  pyproject.toml
+  offline_bundle\
+    requirements-lock.txt
+    python-3.11.7-amd64.exe
+    wheels\
+      若干.whl文件
+
+data目录中的训练模型、配置和uuv_boundary_localization代码也要完整复制。
+需要保留Git历史时，一起复制隐藏的.git文件夹。
+需要历史结果时，一起复制output和outputs文件夹。
+不要依赖复制旧电脑的.venv或.venv-offline-check运行，应在新电脑重新创建环境。
+Git、PyCharm不是软件运行的必需依赖，安装它们属于单独的开发环境配置。
+
+四、在新电脑执行离线安装
+----------------------
+
+以下路径假设项目仍放在D:\wzw\sceneGeneration_Gui。
+如果实际放在其他目录，只需将Set-Location改成新项目目录。
+
+1. 进入项目根目录：
+
+Set-Location 'D:\wzw\sceneGeneration_Gui'
+
+2. 安装Python 3.11.7 64位：
+
+Start-Process -FilePath '.\offline_bundle\python-3.11.7-amd64.exe' -Wait
+
+这是可见的交互式安装程序，按界面完成安装即可。
+保留pip等默认组件，使用当前用户默认安装目录。
+不需要卸载新电脑已有的其他版本Python，也不需要修改全局PATH。
+如果已经安装了可用的Python 3.11 x64，可以跳过安装程序并指定其实际路径。
+
+3. 指定新安装的Python，确认版本及位数：
+
+$migrationPython = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python311\python.exe'
+& $migrationPython -c "import sys,struct; print(sys.version); print('bits:',struct.calcsize('P')*8)"
+
+上面的目录是官方安装程序常用的当前用户默认位置。
+如果安装时选择了自定义路径，请将$migrationPython改为实际python.exe完整路径。
+输出应为Python 3.11、64位，不能直接使用其他小版本解释器安装本套依赖。
+
+4. 为项目创建新虚拟环境：
+
+& $migrationPython -m venv '.venv'
+
+5. 完全离线安装依赖：
+
+& '.\.venv\Scripts\python.exe' -m pip --disable-pip-version-check install --no-index --find-links '.\offline_bundle\wheels' --requirement '.\offline_bundle\requirements-lock.txt'
+
+--no-index禁止访问软件包索引，--find-links指定本地安装包目录。
+不需要在新电脑执行在线pip升级命令。
+
+6. 验证并启动：
+
+& '.\.venv\Scripts\python.exe' -m pip check
+& '.\.venv\Scripts\python.exe' -m pytest
+& '.\.venv\Scripts\python.exe' main.py
+
+软件关闭后，以后启动只需：
+
+Set-Location 'D:\wzw\sceneGeneration_Gui'
+& '.\.venv\Scripts\python.exe' main.py
+
+如使用PyCharm，将项目解释器设置为新电脑项目下的.venv\Scripts\python.exe。
+
+五、更换同格式CSV
+----------------
+
+当前程序固定读取：
+data\scene_datasets\scenario_01.csv
+
+先关闭软件，备份旧CSV，再将新的CSV复制到上述路径并保持文件名一致。
+新文件至少包含以下字段，允许另外包含grid_row、grid_col等列：
+
+scenario_id,a,b,binary_result
+
+规则：
+- 场景1的scenario_id必须为1。
+- binary_result只能是0或1。
+- a、b必须是有限数值，同一个(a,b)不能重复。
+- 文件必须包含a轴与b轴所有组合，构成完整笛卡尔网格。
+- CSV建议使用UTF-8编码。
+- 不要求新数据仍然恰好有两个连通区域或20%的标签1。
+
+更换后，用下面的命令检查CSV基础格式：
+
+& '.\.venv\Scripts\python.exe' -c "from app.scenarios.scenario_one import load_truth; d=load_truth(); print('scenario:',d.scenario_id,'shape:',d.shape,'points:',len(d.values))"
+
+然后启动软件，将a、b范围和间隔设置为新数据支持的坐标，点击“应用”。
+算法只会从当前生效网格中取点；网格坐标缺少评价结果时会提示，不会自动补造标签。
+此检查只验证文件格式，不能替代启动算法时对当前决策网格覆盖范围的校验。
+
+项目部分测试专门验证原始固定测试数据的网格规模和标签分布。
+请先用原CSV完成迁移测试；替换CSV后，不要仅根据这些原数据断言是否通过判断安装成败。
+已有模型文件继续保留，不需要因为文件名相同就重新训练；新数据上的效果仍需实际试验验证。
+
+六、常见问题
+------------
+
+1. 找不到Python：
+检查$sourcePython或$migrationPython是否指向实际存在的python.exe。
+本文所有运行命令都使用明确的解释器路径，不依赖终端默认python版本。
+
+2. 找不到匹配的离线包：
+检查新电脑是不是Windows x64、Python 3.11，并确认wheels目录和锁定文件完整复制。
+不要将cp311的包直接安装到Python 3.10或3.12。
+
+3. 离线安装仍尝试联网：
+确认使用了--no-index和本地--find-links，且锁定文件没有指向外部下载地址。
+如果pip freeze产生某个“包名 @ URL/本地路径”的条目，迁移前需要单独准备该依赖并验证。
+
+4. PyTorch或Qt提示DLL加载失败：
+记录完整报错。除了Python库之外，某些系统还需要Microsoft Visual C++ x64运行库。
+该运行库属于Windows系统依赖，不能通过复制Python的site-packages解决。
+若新电脑缺少运行库，需要另行从微软官方下载相应x64完整安装程序并携带过去。
+
+七、官方命令依据与下载地址
+------------------------
+
+pip download：
+https://pip.pypa.io/en/stable/cli/pip_download/
+
+pip install（--no-index、--find-links）：
+https://pip.pypa.io/en/stable/cli/pip_install/
+
+Python 3.11.7官方文件目录：
+https://www.python.org/ftp/python/3.11.7/
+
+Python 3.11.7 Windows x64完整安装程序：
+https://www.python.org/ftp/python/3.11.7/python-3.11.7-amd64.exe
+
+本文只说明下载、迁移和安装，不执行git add、git commit或git push。

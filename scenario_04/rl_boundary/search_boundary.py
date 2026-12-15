@@ -40,6 +40,23 @@ def boundary_pair(env, state, result):
     }
 
 
+def resolve_target_boundary(env, state):
+    state = tuple(state)
+    current_label = env.get_label(state)
+
+    for neighbor in env.get_neighbors(state):
+        neighbor = tuple(neighbor)
+        neighbor_label = env.get_label(neighbor)
+
+        if current_label == env.target_label and neighbor_label != env.target_label:
+            return state
+
+        if current_label != env.target_label and neighbor_label == env.target_label:
+            return neighbor
+
+    return None
+
+
 def find_boundary(*, config=None, model=None, max_steps=None, seed=None, start_state=None,
                   environment=None, checkpoint=None, progress=None):
     """Run the delivered greedy policy without writing files or changing global imports."""
@@ -102,13 +119,15 @@ def find_boundary(*, config=None, model=None, max_steps=None, seed=None, start_s
     state, steps = start, 0
     trajectory = [start]
     stopped = False
+    target_state = None
     if progress:
         progress("seed_step", dict(step=0, state=start, physical_parameters=env.get_physical_values(start)))
     while steps < limit:
         if checkpoint and not checkpoint():
             stopped = True
             break
-        if env.is_target_boundary(state):
+        target_state = resolve_target_boundary(env, state)
+        if target_state is not None:
             break
         action = choose(env, state, model, 0, "cpu")
         if action is None:
@@ -121,14 +140,16 @@ def find_boundary(*, config=None, model=None, max_steps=None, seed=None, start_s
                                        physical_parameters=env.get_physical_values(state)))
     if checkpoint and not checkpoint():
         stopped = True
-    success = not stopped and env.is_target_boundary(state)
+    if not stopped and target_state is None:
+        target_state = resolve_target_boundary(env, state)
+    success = not stopped and target_state is not None
     result = dict(task_id=space["task_id"], model_version=version, success=success,
-                  steps=steps, label=env.get_label(state) if success else None,
+                  steps=steps, label=env.get_label(target_state) if success else None,
                   is_boundary=success, boundary_side=f"{env.target_label}-side" if success else None,
-                  state_index=list(state) if success else None,
-                  physical_parameters=env.get_physical_values(state) if success else None,
+                  state_index=list(target_state) if success else None,
+                  physical_parameters=env.get_physical_values(target_state) if success else None,
                   start_state_index=list(start), decision_space_shape=list(env.shape), source="dqn")
-    result["boundary_pair"] = boundary_pair(env, state, result) if success else None
+    result["boundary_pair"] = boundary_pair(env, target_state, result) if success else None
     result["trajectory"] = trajectory
     result["data_sha256"] = hashlib.sha256(data.read_bytes()).hexdigest()
     result["selected_axis_indices"] = getattr(env, "selected_axes", [list(range(n)) for n in env.shape])

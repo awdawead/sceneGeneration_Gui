@@ -27,7 +27,8 @@ def ordered_neighbors(env, center):
     return sorted(env.get_neighbors(center), key=order)
 
 
-def search(env, seeds, cfg, *, origin="direct", observe=None, checkpoint=None, on_query=None):
+def search(env, seeds, cfg, *, origin="direct", observe=None, checkpoint=None, on_query=None,
+           allow_random_initial=False):
     validate(cfg)
     supplied = [tuple(s) for s in seeds]
     if any(not env.is_valid_state(s) for s in supplied):
@@ -38,6 +39,10 @@ def search(env, seeds, cfg, *, origin="direct", observe=None, checkpoint=None, o
         raise ValueError("Budget smaller than unique seed count")
     rng = np.random.RandomState(cfg["random_seed"])
     valid = env.valid_states
+    stopped = bool(checkpoint and not checkpoint())
+    random_initial = not initial and allow_random_initial and not stopped and cap != 0
+    if random_initial:
+        initial = [valid[int(rng.randint(len(valid)))]]
     # Deletion preserves the exact index-to-state mapping of the old filtered list.
     unseen = list(valid)
     active = []
@@ -48,12 +53,13 @@ def search(env, seeds, cfg, *, origin="direct", observe=None, checkpoint=None, o
                  local_queries=0, global_queries=0, invalid_candidates=0,
                  batch_duplicates=0, cached_neighbor_skips=0, neighborhood_builds=0,
                  center_scans=0, retired_centers=0,
-                 cache_hits=len(supplied)-len(initial), truncated_candidates=0)
+                 cache_hits=len(supplied)-len(set(supplied)), truncated_candidates=0)
 
     def evaluate(state, source):
         if state in cache or (cap is not None and len(cache) >= cap):
             raise RuntimeError("Duplicate or over-budget query")
         label = env.get_label(state)
+        is_initial = source in ("initial_seed", "random_initial")
         if source == "initial_seed" and label != 1:
             raise ValueError(f"Initial seed is not label 1: {state}")
         cache[state] = label
@@ -61,25 +67,30 @@ def search(env, seeds, cfg, *, origin="direct", observe=None, checkpoint=None, o
         if label == 1:
             critical.add(state)
             insort(active, state)
-        if source != "initial_seed":
+        if not is_initial:
             stats[source + "_queries"] += 1
         history.append(dict(query=len(cache), round=rounds, source=source, state=state,
                             label=label, actual_query=True, cache_hit=False,
-                            seed_validation=source == "initial_seed",
-                            new_critical=label == 1 and source != "initial_seed"))
+                            seed_validation=is_initial,
+                            new_critical=label == 1 and not is_initial))
         if on_query:
             on_query(dict(history[-1], physical_parameters=env.get_physical_values(state)))
 
-    if initial:
+    if initial and not stopped:
         rounds = 1
         for state in initial:
-            evaluate(state, "initial_seed")
+            evaluate(state, "random_initial" if random_initial else "initial_seed")
+    evaluated_initial = len(cache)
+    initial_positive = len(critical)
     while True:
-        if checkpoint and not checkpoint():
+        if stopped or (checkpoint and not checkpoint()):
             reason = "stopped"
             break
         if not initial:
-            reason = "dqn_no_boundary" if origin == "dqn" else "no_initial_seed"
+            if allow_random_initial and cap == 0:
+                reason = "max_queries"
+            else:
+                reason = "dqn_no_boundary" if origin == "dqn" else "no_initial_seed"
             break
         if misses >= cfg["max_no_improvement"]:
             reason = "max_no_improvement"
@@ -159,12 +170,13 @@ def search(env, seeds, cfg, *, origin="direct", observe=None, checkpoint=None, o
         if observe:
             observe(scanned, local, draw, critical.copy(), misses)
 
-    return dict(status="completed" if initial else "skipped", termination_reason=reason,
-                seed_source=origin, initial_seeds=initial, supplied_seed_count=len(supplied),
-                initial_seed_count=len(initial), seed_validation_queries=len(initial),
+    return dict(status="completed" if evaluated_initial else "skipped", termination_reason=reason,
+                seed_source="random_grid" if random_initial else origin,
+                initial_seeds=initial[:evaluated_initial], supplied_seed_count=len(supplied),
+                initial_seed_count=evaluated_initial, seed_validation_queries=evaluated_initial,
                 iterations=rounds, no_improvement_rounds=misses, shape=env.shape,
                 valid_state_count=len(valid), max_queries=cap, query_count=len(cache),
-                unique_query_count=len(cache), queries_after_validation=len(cache)-len(initial),
+                unique_query_count=len(cache), queries_after_validation=len(cache)-evaluated_initial,
                 label_1_count=len(critical), label_0_count=len(cache)-len(critical),
-                critical_scene_count=len(critical), new_critical_count=len(critical)-len(initial),
+                critical_scene_count=len(critical), new_critical_count=len(critical)-initial_positive,
                 **stats), history

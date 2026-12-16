@@ -51,8 +51,8 @@ class ScenarioFourRunner:
             boundary_record=None, checkpoint=None, progress=None):
         """Run seed/full/fill; fill requires a previously exported boundary record.
 
-        DQN steps are policy moves, not unique black-box queries. Failed DQN
-        searches retain the delivered skip behavior; no random seed is injected.
+        DQN steps count policy moves. A completed search without a boundary
+        can start filling from a randomly sampled feasible node.
         """
         if mode not in ("seed", "full", "fill"):
             raise ValueError("mode must be seed, full or fill")
@@ -126,12 +126,13 @@ class ScenarioFourRunner:
             if progress:
                 progress("fill_start", {})
             filling, history = search(env, seeds, effective, origin="dqn", checkpoint=checkpoint,
+                                      allow_random_initial=boundary["success"] is False,
                                       on_query=(lambda p: progress("fill_query", p)) if progress else None)
         metadata = dict(scenario_id=4, mode=mode, inputs=provenance,
                         started_at=started.isoformat(), elapsed_s=perf_counter()-clock,
                         effective_filling_config=effective,
                         dqn_steps_meaning="policy movements, not label queries",
-                        no_boundary_behavior="skip_filling",
+                        no_boundary_behavior="random_grid_seed",
                         domain=domain, selected_axis_indices=env.selected_axes,
                         selected_shape=list(map(len, env.selected_axes)),
                         label_meaning="source success flag; target label 1")

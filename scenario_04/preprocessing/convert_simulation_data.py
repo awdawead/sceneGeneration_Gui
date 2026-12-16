@@ -3,11 +3,17 @@ import argparse
 import csv
 import json
 import math
+import sys
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from itertools import product
 from pathlib import Path
 from uuid import uuid4
+
+if __name__ == "__main__" and not __package__:
+    # An IDE can run this file directly, without setting the package context.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    __package__ = "scenario_04.preprocessing"
 
 from .generate_decision_space_config import analyze
 from .preprocess_data import write_csv, write_json

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from scenario_04.domain import default_domain
 from scenario_04.paths import ASSET_ROOT, SCENARIO_ROOT
 from scenario_04.runner import ScenarioFourRunner
 from scenario_04.seed_filling.search import search
@@ -49,15 +50,28 @@ def test_real_model_full_run_and_separate_fill_export(tmp_path):
     assert hashlib.sha256(data.read_bytes()).digest() == original_hash
 
 
-def test_failed_dqn_keeps_skip_behavior_without_random_seed(monkeypatch):
+def test_unsuccessful_dqn_uses_a_feasible_random_seed_even_if_its_label_is_zero(monkeypatch):
     record = dict(source="dqn", task_id="interference_boundary_search",
                   decision_space_shape=[6, 5, 7, 12, 12], success=False,
-                  boundary_pair=None, is_boundary=False, state_index=None, label=None)
-    monkeypatch.setattr("scenario_04.runner.find_boundary", lambda **kw: record)
-    result = ScenarioFourRunner().run(export=False)
-    assert result["filling"]["status"] == "skipped"
-    assert result["filling"]["termination_reason"] == "dqn_no_boundary"
-    assert result["filling_history"] == []
+                  boundary_pair=None, is_boundary=False, state_index=None, label=None,
+                  termination_reason="no_boundary")
+    monkeypatch.setattr("scenario_04.runner.find_boundary",
+                        lambda **kw: dict(record, selected_axis_indices=kw["environment"].selected_axes))
+    runner = ScenarioFourRunner()
+    domain = default_domain(runner.describe())
+    domain[0] = dict(minimum=8, maximum=16, step=4)
+    result = runner.run(export=False, domain=domain, random_seed=25, filling_overrides={"max_iterations": 5})
+    history = result["filling_history"]
+    filling = result["filling"]
+    assert result["boundary"]["success"] is False
+    assert filling["seed_source"] == "random_grid"
+    assert filling["supplied_seed_count"] == 0
+    assert history[0]["state"] == (4, 3, 2, 4, 4)
+    assert history[0]["source"] == "random_initial" and history[0]["label"] == 0
+    assert history[1]["source"] == "global"
+    assert all(event["state"][0] in {0, 2, 4} for event in history)
+    assert filling["query_count"] == len(history) > 1
+    assert filling["new_critical_count"] == filling["label_1_count"]
 
 
 def test_invalid_request_does_not_silently_run_another_mode():

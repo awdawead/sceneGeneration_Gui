@@ -46,7 +46,10 @@ def main(argv=None):
     env, seeds, cfg, paths, record = load_inputs(args.config, args.seed_file)
     sources = {k: dict(path=str(p.resolve()), sha256=hashlib.sha256(p.read_bytes()).hexdigest())
                for k, p in paths.items()}
-    result, history = search(env, seeds, cfg, origin="dqn")
+    stopped = record.get("termination_reason") == "stopped"
+    result, history = search(env, seeds, cfg, origin="dqn",
+                             checkpoint=(lambda: False) if stopped else None,
+                             allow_random_initial=not stopped and record["success"] is False)
     folder = OUTPUT_ROOT / "seed_filling" / f"run_{started:%Y%m%d_%H%M%S}_{uuid4().hex[:8]}"
     metadata = dict(effective_config=cfg, inputs=sources, task_id=record["task_id"],
                     model_version=record["model_version"], dqn_summary=record.get("search_summary"),

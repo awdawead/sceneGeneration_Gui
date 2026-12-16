@@ -124,7 +124,9 @@ class ScenarioFourPage(QWidget):
         self.thread = self.worker = None
         self.pause_event, self.stop_event = Event(), Event()
         self.result = self.boundary = None
-        self.steps = self.rounds = self.queries = self.positive = 0
+        self.steps = self.rounds = self.queries = self.trial_count = 0
+        self.filling_started = False
+        self._positive_states = set()
         self._build()
         self._update_controls()
 
@@ -304,10 +306,12 @@ class ScenarioFourPage(QWidget):
         column.setSpacing(10)
         self.metric_steps = QLabel()
         self.metric_seeds = QLabel()
+        self.metric_trials = QLabel()
         self.metric_queries = QLabel()
         self.metric_positive = QLabel()
         self.state_label = QLabel("状态：空闲")
-        for label in (self.metric_steps, self.metric_seeds, self.metric_queries, self.metric_positive, self.state_label):
+        for label in (self.metric_steps, self.metric_seeds, self.metric_trials,
+                      self.metric_queries, self.metric_positive, self.state_label):
             label.setProperty("metric", True)
             label.setWordWrap(True)
             column.addWidget(label)
@@ -347,6 +351,10 @@ class ScenarioFourPage(QWidget):
     def _is_applied(self):
         return self.domain_values() == self._applied_values
 
+    def _has_completed_seed_search(self):
+        return bool(self.boundary and self.boundary.get("termination_reason") != "stopped"
+                    and (self.boundary.get("success") or self.boundary.get("termination_reason") == "no_boundary"))
+
     def _clear_trial_result(self, *_):
         self.trial_result.setText("结果：—")
 
@@ -372,7 +380,8 @@ class ScenarioFourPage(QWidget):
             QMessageBox.warning(self, "单次试验失败", str(exc))
             return
         self.trial_result.setText(f"结果：{result['label']}")
-        self.query_model.append([dict(result, stage=SINGLE_TRIAL_STAGE)])
+        self._append_evaluations([dict(result, stage=SINGLE_TRIAL_STAGE)])
+        self._update_metrics()
         self.tabs.setCurrentWidget(self.tables[1])
         self.tables[1].scrollToBottom()
         self.state_label.setText("状态：单次试验完成")
@@ -406,16 +415,16 @@ class ScenarioFourPage(QWidget):
         if not self._is_applied():
             QMessageBox.information(self, "参数尚未应用", "请先应用取值域，再运行试验。")
             return
-        if mode == "fill" and not (self.boundary and self.boundary.get("success")):
-            QMessageBox.information(self, "缺少初值", "请先通过强化学习生成有效初值。")
+        if mode == "fill" and not self._has_completed_seed_search():
+            QMessageBox.information(self, "尚未完成初值搜索", "请先运行强化学习初值生成，或点击运行完整试验。")
             return
         if mode != "fill":
             self._reset_results(keep_trials=True)
         else:
-            self.query_model.replace([r for r in self.query_model.rows
-                                      if r["stage"] in ("强化学习评价", SINGLE_TRIAL_STAGE)])
-            self.positive_model.replace([])
-            self.queries = self.rounds = self.positive = 0
+            self._replace_evaluations([r for r in self.query_model.rows
+                                       if r["stage"] in ("强化学习评价", SINGLE_TRIAL_STAGE)])
+            self.queries = self.rounds = 0
+            self.filling_started = False
         self.result = None
         self.pause_event.clear()
         self.stop_event.clear()
@@ -439,12 +448,13 @@ class ScenarioFourPage(QWidget):
         self.thread.finished.connect(self._finished)
         self.state_label.setText("状态：种子填充优化中" if mode == "fill" else "状态：强化学习初值生成中")
         self.logs.append("开始种子填充优化" if mode == "fill" else "开始强化学习初值生成")
+        self._update_metrics()
         self._update_controls()
         self.busy_changed.emit()
         self.thread.start()
 
     def _progress(self, batch):
-        records, positive = [], []
+        records = []
         for kind, data in batch:
             if kind == "seed_step":
                 self.steps = data["step"]
@@ -453,43 +463,77 @@ class ScenarioFourPage(QWidget):
             elif kind == "seed_complete":
                 self.boundary = data
                 self.steps = data.get("steps", 0)
+                self.initial_model.replace([])
                 if data.get("success"):
                     physical = data["physical_parameters"]
                     self.initial_model.replace([dict(physical_parameters=physical, label=data["label"], stage="边界初值", step=self.steps)])
-            elif kind == "fill_start" and not (self.pause_event.is_set() or self.stop_event.is_set()):
-                self.state_label.setText("状态：种子填充优化中")
+            elif kind == "fill_start":
+                self.filling_started = True
+                if not (self.pause_event.is_set() or self.stop_event.is_set()):
+                    self.state_label.setText("状态：种子填充优化中")
             elif kind == "fill_query":
-                event = dict(data, stage="种子填充")
+                if data["source"] == "random_initial":
+                    event = dict(data, stage="随机初值")
+                    self.initial_model.replace([event])
+                    self.logs.append(f"强化学习未找到边界，使用随机初值（标签 {data['label']}）")
+                else:
+                    event = dict(data, stage="种子填充")
                 records.append(event)
                 self.queries, self.rounds = data["query"], data["round"]
-                if data["label"] == 1:
-                    positive.append(event)
-                    self.positive += 1
+        self._append_evaluations(records)
+        self._update_metrics()
+
+    def _append_evaluations(self, records):
+        positive = []
+        for record in records:
+            if record["stage"] == SINGLE_TRIAL_STAGE:
+                self.trial_count += 1
+            node = tuple(record["state"])
+            if record["label"] == 1 and node not in self._positive_states:
+                self._positive_states.add(node)
+                positive.append(record)
         self.query_model.append(records)
         self.positive_model.append(positive)
-        self._update_metrics()
+
+    def _replace_evaluations(self, records):
+        self.query_model.replace([])
+        self.positive_model.replace([])
+        self._positive_states.clear()
+        self.trial_count = 0
+        self._append_evaluations(records)
 
     def _update_metrics(self):
         self.metric_steps.setText(f"强化学习决策步数：{self.steps}")
         self.metric_seeds.setText(f"已确认初值数：{self.initial_model.rowCount()}")
-        self.metric_queries.setText(f"填充评价次数：{self.queries}")
-        self.metric_positive.setText(f"已发现标签1点：{self.positive}")
+        self.metric_trials.setText(f"单次试验次数：{self.trial_count}")
+        self.metric_queries.setText(f"填充评价次数：{self.queries}" if self.filling_started else "填充评价次数：未执行")
+        self.metric_positive.setText(f"已发现标签1点：{len(self._positive_states)}")
         self.progress_bar.setValue(self.rounds)
 
     def _completed(self, result):
         self.result, self.boundary = result, result["boundary"]
         filling = result.get("filling") or {}
+        if filling:
+            self.filling_started = filling["status"] != "skipped"
+            self.queries = filling["query_count"]
+            self.rounds = filling["iterations"]
+        self._update_metrics()
         reason = filling.get("termination_reason", self.boundary.get("termination_reason"))
         meanings = {"max_iterations": "达到填充轮数上限", "max_no_improvement": "连续无新增", "max_queries": "达到评价上限",
-                    "all_cells_evaluated": "当前网格已全部评价", "dqn_no_boundary": "未找到边界初值", "stopped": "已停止",
-                    "boundary_found": "初值已生成", "no_boundary": "未找到边界初值"}
+                    "all_cells_evaluated": "当前网格已全部评价", "stopped": "已停止",
+                    "boundary_found": "初值已生成，可运行种子填充",
+                    "no_boundary": "未找到边界，可用随机初值继续填充"}
         text = meanings.get(reason, reason or "已完成")
+        if filling.get("seed_source") == "random_grid":
+            text = f"随机初值填充 · {text}"
         self.state_label.setText(f"状态：{text}")
         self.logs.append(text)
         self.logs.append(f"结果已保存：{result['output_directory']}")
         self.status_changed.emit(f"场景4 · {text}")
 
     def _failed(self, text):
+        if self.boundary and not self.boundary.get("success"):
+            self.boundary = None
         self.state_label.setText("状态：运行失败")
         self.logs.append(f"运行失败：{text}")
         self.status_changed.emit(f"场景4 · 运行失败：{text}")
@@ -508,7 +552,7 @@ class ScenarioFourPage(QWidget):
             widget.setEnabled(not self.busy)
         for widget in (self.full_button, self.seed_button, self.trial_button, *self.trial_inputs):
             widget.setEnabled(not self.busy and self._is_applied())
-        self.fill_button.setEnabled(not self.busy and self._is_applied() and bool(self.boundary and self.boundary.get("success")))
+        self.fill_button.setEnabled(not self.busy and self._is_applied() and self._has_completed_seed_search())
         self.pause_button.setEnabled(self.busy and not self.pause_event.is_set() and not self.stop_event.is_set())
         self.resume_button.setEnabled(self.busy and self.pause_event.is_set() and not self.stop_event.is_set())
         self.stop_button.setEnabled(self.busy and not self.stop_event.is_set())
@@ -543,10 +587,10 @@ class ScenarioFourPage(QWidget):
     def _reset_results(self, *, keep_trials):
         trials = [row for row in self.query_model.rows if row["stage"] == SINGLE_TRIAL_STAGE] if keep_trials else []
         self.result = self.boundary = None
-        self.steps = self.rounds = self.queries = self.positive = 0
-        self.query_model.replace(trials)
-        for model in (self.initial_model, self.positive_model):
-            model.replace([])
+        self.steps = self.rounds = self.queries = 0
+        self.filling_started = False
+        self._replace_evaluations(trials)
+        self.initial_model.replace([])
         if not keep_trials:
             self._clear_trial_result()
         self.state_label.setText("状态：空闲")

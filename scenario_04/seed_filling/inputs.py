@@ -45,6 +45,9 @@ def load_inputs(config, seed_file=None):
                  seed=Path(seed_file) if seed_file else OUTPUT_ROOT / "boundary_seed.json")
     env = BoundaryEnvironment(paths["data"], paths["space"])
     record = read(paths["seed"])
+    full_axes = [list(range(n)) for n in env.shape]
+    if record.get("selected_axis_indices", full_axes) != full_axes:
+        raise ValueError("此初值对应的是界面中选定的子网格，请在同一取值域下执行种子填充")
     if "data_sha256" in record and record["data_sha256"] != hashlib.sha256(paths["data"].read_bytes()).hexdigest():
         raise ValueError("评价数据已变化，请重新生成初值")
     seeds = dqn_seeds(env, read(paths["space"])["task_id"], record)

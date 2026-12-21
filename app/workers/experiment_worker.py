@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+import logging
 from threading import Event
 
 from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
@@ -14,6 +15,8 @@ from app.algorithms.seed_filling import SeedFillingRunner
 class ExperimentWorker(QObject):
     seed_progress = pyqtSignal(int, object)
     search_progress = pyqtSignal(int, object)
+    frame_ready = pyqtSignal(object)
+    saved = pyqtSignal(str)
     phase_changed = pyqtSignal(str)
     completed = pyqtSignal(object, object, object)
     failed = pyqtSignal(str)
@@ -24,8 +27,35 @@ class ExperimentWorker(QObject):
         self.scenario, self.config, self.pause, self.stop = scenario, config, pause, stop
         self.mode = mode
         self.initial_seeds = list(initial_seeds or [])
+        self.animate = False
+        self._frame = []
+        self._next_frame = 0.0
         self.seed_metadata = dict(seed_metadata or {})
         self.previous_results = list(previous_results or [])
+
+    def _progress(self, iteration, point):
+        if not self.animate:
+            self.search_progress.emit(iteration, point)
+            return
+        self._frame.append((iteration, point))
+        if point.stage != "seed_filling" or iteration == 0 or len(self._frame) >= 32 or time.monotonic() >= self._next_frame:
+            self._flush_frame()
+
+    def _flush_frame(self):
+        if self._frame:
+            self.stop.wait(max(0, self._next_frame - time.monotonic()))
+            self.frame_ready.emit(self._frame)
+            self._frame = []
+            self._next_frame = time.monotonic() + 0.04
+
+    @pyqtSlot(object)
+    def save(self, export):
+        try:
+            export()
+            self.saved.emit("试验结果已保存")
+        except Exception:
+            logging.exception("Experiment export failed")
+            self.saved.emit("自动保存失败，当前结果仍保留，可重试导出")
 
     @pyqtSlot()
     def run(self) -> None:
@@ -40,7 +70,7 @@ class ExperimentWorker(QObject):
                 seeds, results = runner.run(
                     1, self.config, self.pause, self.stop,
                     lambda i, p: self.seed_progress.emit(i, p),
-                    lambda i, p: self.search_progress.emit(i, p),
+                    self._progress,
                     decision_grid=self.scenario.decision_grid,
                 )
                 metadata = runner.last_metadata
@@ -53,7 +83,7 @@ class ExperimentWorker(QObject):
                 filler = SeedFillingRunner()
                 filling_results = filler.run(
                     self.config, seeds, self.pause, self.stop,
-                    lambda i, p: self.search_progress.emit(i, p), metadata.get("csv_sha256"),
+                    self._progress, metadata.get("csv_sha256"),
                     decision_grid=self.scenario.decision_grid,
                     allow_random_initial=True,
                 )
@@ -65,7 +95,9 @@ class ExperimentWorker(QObject):
                 metadata["seed_filling"] = filler.last_metadata
                 metadata["termination_reason"] = filler.last_metadata["termination_reason"]
                 metadata["optimization_executed"] = True
+            self._flush_frame()
             self.completed.emit(seeds, results, metadata)
         except Exception as exc:  # worker boundary: report to UI
+            self._flush_frame()
             self.failed.emit(str(exc))
 

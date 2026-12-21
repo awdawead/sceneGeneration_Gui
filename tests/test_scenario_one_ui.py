@@ -18,8 +18,14 @@ def test_ui_worker_csv_and_export(monkeypatch, tmp_path):
     window.resize(1366, 768)
     window.show()
     app.processEvents()
-    assert window.seed_canvas.kind == "trajectory"
-    assert window.confirmed_canvas.kind == "scatter"
+    search = window.search_view
+    truth = window.truth_view.canvas
+    assert search.canvas.kind == "trajectory"
+    assert truth.kind == "truth"
+    assert {point: value for value, layer in enumerate(truth.truth_layers)
+            for point in layer} == load_truth().values
+    counts = []
+    search.progress.valueChanged.connect(counts.append)
     assert not window.optimization_button.isEnabled()
     window._query()
     assert window.query_result.text() == str(load_truth().query(0, 2))
@@ -83,9 +89,12 @@ def test_ui_worker_csv_and_export(monkeypatch, tmp_path):
     assert final.metadata["optimization_executed"]
     assert final.filling_results[0].grid_row == next(s.grid_row for s in final.seeds if s.score == 1)
     assert window.critical_model.rowCount() == sum(p.is_critical for p in final.filling_results)
-    assert window.seed_canvas.results == final.seed_results
-    assert window.confirmed_canvas.results == final.filling_results
+    assert search.canvas.results == final.seed_results
+    assert search.canvas.filling == final.filling_results
+    assert search.progress.value() == sum(not p.cache_hit for p in final.seed_results + final.filling_results)
+    assert counts == sorted(counts)
     assert len(list(tmp_path.glob("scenario_01/run_*/search_process.gif"))) == 1
+    counts.clear()
     window.filling_iterations.setValue(8)
     window._start("full")
     timeout.start(20000)
@@ -99,6 +108,11 @@ def test_ui_worker_csv_and_export(monkeypatch, tmp_path):
     assert window.controller.snapshot.filling_results
     assert window.controller.snapshot.metadata["seed_selection_reason"] == "boundary_found"
     assert window.controller.snapshot.metadata["seed_filling"]["iterations"] == 8
+    assert counts == sorted(counts)
+    assert search.canvas.results == window.controller.snapshot.seed_results
+    assert search.canvas.filling == window.controller.snapshot.filling_results
+    assert search.progress.value() == sum(not p.cache_hit for p in search.canvas.results + search.canvas.filling)
+    assert not search.canvas.grab().isNull()
     # Product labels, tooltips and logs must not expose the storage backend.
     from PyQt6.QtWidgets import QLabel, QPushButton, QGroupBox
     texts = [w.text() for cls in (QLabel, QPushButton) for w in window.findChildren(cls)]
@@ -136,11 +150,14 @@ def test_ui_worker_csv_and_export(monkeypatch, tmp_path):
     assert "决策变量网格" not in [window.tabs.tabText(i) for i in range(window.tabs.count())]
     assert window.controller.scenario.dataset.shape == (136, 31)
     assert window.controller.scenario.decision_grid.shape == (41, 12)
-    assert len(window.seed_canvas.decision_grid.points) == 492
-    assert window.confirmed_canvas.decision_grid is window.seed_canvas.decision_grid
+    assert len(search.canvas.decision_grid.points) == 492
+    assert truth.decision_grid is search.canvas.decision_grid
     assert window.controller.snapshot.seeds == []
-    assert window.seed_canvas.a_max == 2000
-    assert window.confirmed_canvas.b_max == 4.6
+    assert search.canvas.a_max == 2000
+    assert truth.b_max == 4.6
+    assert sum(map(len, truth.truth_layers)) == 492
+    assert not search.canvas.results and not search.canvas.filling
+    assert search.progress.value() == 0
     assert window.budget_spin.maximum() == 492
     window.direction_combo.setCurrentText("最小化")
     import app.integrations.case2_agent as agent_module

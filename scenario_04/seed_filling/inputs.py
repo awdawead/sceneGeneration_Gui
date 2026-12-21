@@ -10,6 +10,23 @@ def read(path):
     return json.loads(Path(path).read_text(encoding="utf-8-sig"))
 
 
+def select_boundary_side(record, label):
+    """Keep the model trajectory intact and select the requested endpoint for filling."""
+    if type(label) is not int or label not in (0, 1):
+        raise ValueError("target_label must be 0 or 1")
+    pair = record["boundary_pair"]
+    if record["success"] and pair and record["label"] != label:
+        current, other = pair["target_side"], pair["opposite_side"]
+        if other["label"] != label or any(record[k] != current[k] for k in
+                                          ("state_index", "label", "physical_parameters")):
+            raise ValueError("Inconsistent boundary pair")
+        pair = dict(pair, target_side=other, opposite_side=current)
+        return dict(record, boundary_pair=pair, boundary_side=f"{label}-side",
+                    state_index=other["state_index"], label=label,
+                    physical_parameters=other["physical_parameters"])
+    return record
+
+
 def dqn_seeds(env, task, record):
     if (record["source"] != "dqn" or record["task_id"] != task
             or record["decision_space_shape"] != list(env.shape) or env.target_label != 1):
@@ -22,7 +39,10 @@ def dqn_seeds(env, task, record):
     if record["success"] is not True or record["is_boundary"] is not True or not pair:
         raise ValueError("Malformed DQN success")
     target, other = pair["target_side"], pair["opposite_side"]
-    for point, expected in ((target, 1), (other, 0)):
+    label = record["label"]
+    if type(label) is not int or label not in (0, 1):
+        raise ValueError("Invalid boundary label")
+    for point, expected in ((target, label), (other, 1-label)):
         state = point["state_index"]
         if (not isinstance(state, list) or not env.is_valid_state(state)
                 or type(point["label"]) is not int or point["label"] != expected
@@ -50,5 +70,7 @@ def load_inputs(config, seed_file=None):
         raise ValueError("此初值对应的是界面中选定的子网格，请在同一取值域下执行种子填充")
     if "data_sha256" in record and record["data_sha256"] != hashlib.sha256(paths["data"].read_bytes()).hexdigest():
         raise ValueError("评价数据已变化，请重新生成初值")
+    cfg = read(paths["config"])
+    record = select_boundary_side(record, cfg["target_label"])
     seeds = dqn_seeds(env, read(paths["space"])["task_id"], record)
-    return env, seeds, read(paths["config"]), paths, record
+    return env, seeds, cfg, paths, record

@@ -15,7 +15,7 @@ import numpy as np
 from app.core.models import ExperimentConfig, SearchPoint, SeedPoint
 from app.core.enums import ObjectiveDirection
 from app.core.decision_grid import DecisionGrid
-from app.scenarios.scenario_one import PROJECT_ROOT, load_truth
+from app.scenarios.scenario_one import PROJECT_ROOT, dataset_grid, load_truth
 
 
 class AgentRunStopped(Exception):
@@ -58,7 +58,7 @@ class Case2AgentRunner:
             raise ValueError("最大决策次数至少为1")
 
         dataset = load_truth()
-        grid = decision_grid or DecisionGrid.from_parameters()
+        grid = decision_grid or dataset_grid(dataset)
         grid.require_evaluation_points(dataset.values)
         self.last_metadata = {}
         if str(self.case_root) not in sys.path:
@@ -194,7 +194,7 @@ class Case2AgentRunner:
             "model_sha256": hashlib.sha256(self.model_path.read_bytes()).hexdigest(),
             "algorithm_source": str(Path(agent.__file__).resolve()),
             "csv_path": str(dataset.path), "csv_sha256": map_info.sha256,
-            "truth_labels": "two_connected_regions", "grid_shape": list(grid.shape),
+            "truth_labels": "csv", "grid_shape": list(grid.shape),
             "decision_grid": grid.parameters,
             "objective_direction": config.direction.value,
             "axis_mapping": {"a": "release_time_list (row)", "b": "speed_list (col)"},

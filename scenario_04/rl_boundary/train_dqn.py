@@ -18,6 +18,19 @@ else:
     from evaluate_dqn import evaluate
 
 
+def resolve_target_boundary(env, state):
+    state = tuple(state)
+    current_label = env.get_label(state)
+    for neighbor in env.get_neighbors(state):
+        neighbor = tuple(neighbor)
+        neighbor_label = env.get_label(neighbor)
+        if current_label == env.target_label and neighbor_label != env.target_label:
+            return state
+        if current_label != env.target_label and neighbor_label == env.target_label:
+            return neighbor
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
@@ -70,7 +83,8 @@ def main():
             state = env.reset()
             seen = {state}
             initial = env.get_label(state)
-            success = env.is_target_boundary(state)
+            target_state = resolve_target_boundary(env, state)
+            success = target_state is not None
             total = steps = 0
             losses, qs = [], []
             epsilon = cfg["epsilon_end"] + (cfg["epsilon_start"]-cfg["epsilon_end"])*max(0, 1-step/cfg["epsilon_decay"])
@@ -82,7 +96,8 @@ def main():
                 step += 1
                 valid = env.get_action_mask(state)[action]
                 nxt = env.next_state(state, action) if valid else state
-                success = env.is_target_boundary(nxt)
+                target_state = resolve_target_boundary(env, nxt)
+                success = target_state is not None
                 kind = "invalid" if not valid else "success" if success else "repeat" if nxt in seen else "move"
                 reward = rewards[kind]
                 if steps == limit and not success:

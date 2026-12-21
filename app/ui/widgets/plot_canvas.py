@@ -13,9 +13,12 @@ class PlotCanvas(QWidget):
 
     def __init__(self, title: str, kind: str = "scatter", parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self.speed_unit = "kn"
         self.title, self.kind = title, kind
         self.seeds: list[object] = []
         self.results: list[object] = []
+        self.filling = []
+        self.truth_layers = ([], [])
         self.decision_grid = None
         self._grid_cache = None
         self._grid_cache_key = None
@@ -35,19 +38,34 @@ class PlotCanvas(QWidget):
             self._grid_cache_key = None
             self.update()
 
-    def set_data(self, seeds: list[object], results: list[object]) -> None:
+    def set_truth_layers(self, layers):
+        self.truth_layers = layers
+        self._grid_cache_key = None
+        self.update()
+
+    def set_data(self, seeds: list[object], results: list[object], filling=()) -> None:
         self.seeds, self.results = seeds, results
+        self.filling = list(filling)
         self.update()
 
     def _map(self, x: float, y: float, left: float, top: float, width: float, height: float) -> QPointF:
-        x_ratio = (x - self.a_min) / max(1e-9, self.a_max - self.a_min)
-        y_ratio = (y - self.b_min) / max(1e-9, self.b_max - self.b_min)
+        x_ratio = (x - self.a_min) / max(1e-10, self.a_max - self.a_min)
+        y_ratio = (y - self.b_min) / max(1e-10, self.b_max - self.b_min)
         return QPointF(left + x_ratio * width, top + (1.0 - y_ratio) * height)
+
+    def _speed_label(self, speed):
+        knots = speed if self.speed_unit == "kn" else speed * 3600 / 1852
+        return f"{knots:.2f}"
+
+    def _left_margin(self):
+        metrics = self.fontMetrics()
+        labels = [self._speed_label(self.b_min + (self.b_max - self.b_min) * i / 4) for i in range(5)]
+        return max(42, 12 + max(metrics.horizontalAdvance(label) for label in labels))
 
     def paintEvent(self, event) -> None:  # noqa: N802
         painter = QPainter(self); painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.fillRect(self.rect(), QColor("#061a2b"))
-        left, top, right, bottom = 42, 30, 16, 34
+        left, top, right, bottom = self._left_margin(), 30, 16, 44
         width, height = max(1, self.width() - left - right), max(1, self.height() - top - bottom)
         painter.setPen(QPen(QColor("#86a8bd"), 1)); painter.drawText(12, 19, self.title)
         painter.setPen(QPen(QColor("#1b3c53"), 1))
@@ -55,14 +73,39 @@ class PlotCanvas(QWidget):
             x = left + width * step / 4; y = top + height * step / 4
             painter.drawLine(QPointF(x, top), QPointF(x, top + height)); painter.drawLine(QPointF(left, y), QPointF(left + width, y))
         painter.setPen(QPen(QColor("#7c9bb0"), 1)); painter.drawLine(left, top, left, top + height); painter.drawLine(left, top + height, left + width, top + height)
-        painter.drawText(left - 8, top + height + 20, f"{self.a_min:g}"); painter.drawText(left + width - 18, top + height + 20, f"{self.a_max:g}")
-        painter.drawText(8, top + height + 2, f"{self.b_min:g}"); painter.drawText(8, top + 4, f"{self.b_max:g}")
+        base = top + height
+        center = Qt.AlignmentFlag.AlignCenter
+        for step in range(5):
+            fraction = step / 4
+            x, y = left + width * fraction, base - height * fraction
+            a = self.a_min + (self.a_max - self.a_min) * fraction
+            b = self.b_min + (self.b_max - self.b_min) * fraction
+            painter.drawLine(QPointF(x, base), QPointF(x, base + 4))
+            painter.drawLine(QPointF(left - 4, y), QPointF(left, y))
+            label = f"{a:.10g}"
+            span = painter.fontMetrics().horizontalAdvance(label) + 4
+            start = max(0, min(x - span / 2, self.width() - span))
+            painter.drawText(QRectF(start, base + 5, span, 20), center, label)
+            painter.drawText(QRectF(0, y - 10, left - 6, 20),
+                             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, self._speed_label(b))
+        painter.setPen(QColor("#90e6fa"))
+        painter.drawText(QRectF(4, top - 28, 90, 20), center, "速度 (kn)")
+        painter.drawText(QRectF(left + width / 2 - 50, base + 21, 100, 20), center, "释放时间 (s)")
         if self.decision_grid is not None:
             self._draw_decision_grid(painter, left, top, width, height)
         if self.kind == "curve":
             self._draw_curve(painter, left, top, width, height)
         elif self.kind == "trajectory":
+            if self.filling:
+                self._draw_points(painter, self.filling, left, top, width, height, 2.7)
             self._draw_trajectory(painter, left, top, width, height)
+            if self.filling:
+                seed = self.filling[0]
+                center = self._map(seed.a, seed.b, left, top, width, height)
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                for color, weight in (("#071a2b", 4), ("#ffd166", 2)):
+                    painter.setPen(QPen(QColor(color), weight))
+                    painter.drawEllipse(center, 11, 11)
         else:
             self._draw_scatter(painter, left, top, width, height)
 
@@ -72,7 +115,7 @@ class PlotCanvas(QWidget):
             return QColor("#c592ff"), Qt.PenStyle.DotLine, "边界细化"
         if point.action == 8:
             return QColor("#ffb55e"), Qt.PenStyle.DashLine, "全局跳转"
-        return QColor("#59b8ff"), Qt.PenStyle.SolidLine, "策略查询"
+        return QColor("#48def7"), Qt.PenStyle.SolidLine, "策略查询"
 
     def _draw_trajectory(self, painter, left, top, width, height):
         painter.save()
@@ -126,6 +169,8 @@ class PlotCanvas(QWidget):
             visits[(event.a, event.b)].append(index)
         occupied = []
         label_every = max(1, math.ceil(len(self.results) / 40))
+        if self.filling:
+            label_every = len(mapped)
         for indices in visits.values():
             if not any(i in (0, len(mapped)-1) or i % label_every == 0 for i in indices):
                 continue
@@ -165,18 +210,19 @@ class PlotCanvas(QWidget):
         if self.kind != "trajectory" or not self.results:
             return super().mouseMoveEvent(event)
         cursor = event.position()
-        width, height = max(1, self.width()-58), max(1, self.height()-64)
+        left = self._left_margin()
+        width, height = max(1, self.width()-left-16), max(1, self.height()-74)
         nearest = min(self.results, key=lambda p: math.hypot(
-            self._map(p.a, p.b, 42, 30, width, height).x()-cursor.x(),
-            self._map(p.a, p.b, 42, 30, width, height).y()-cursor.y()))
-        location = self._map(nearest.a, nearest.b, 42, 30, width, height)
+            self._map(p.a, p.b, left, 30, width, height).x()-cursor.x(),
+            self._map(p.a, p.b, left, 30, width, height).y()-cursor.y()))
+        location = self._map(nearest.a, nearest.b, left, 30, width, height)
         if math.hypot(location.x()-cursor.x(), location.y()-cursor.y()) <= 10:
             entries = []
             for index, point in enumerate(self.results):
                 if (point.a, point.b) == (nearest.a, nearest.b):
                     kind = "起点" if point.kind == "start" else self._segment_style(point)[2]
                     entries.append(f"{index+1}：{kind}" + ("（缓存命中）" if point.cache_hit else ""))
-            self.setToolTip(f"a={nearest.a:g}，b={nearest.b:g}，结果={nearest.target_value:g}\n"
+            self.setToolTip(f"释放时间={nearest.a:g} s，速度={self._speed_label(nearest.b)} kn，结果={nearest.target_value:g}\n"
                             + "\n".join(entries))
         else:
             self.setToolTip("箭头表示查询先后；连线不代表中间节点已被评估。\n"
@@ -189,24 +235,39 @@ class PlotCanvas(QWidget):
             self._grid_cache = QPixmap(self.size())
             self._grid_cache.fill(Qt.GlobalColor.transparent)
             grid_painter = QPainter(self._grid_cache)
-            grid_painter.setPen(QPen(QColor("#2b4a60"), 1))
-            grid_painter.drawPoints(QPolygonF([
-                self._map(a, b, left, top, width, height)
-                for a, b in self.decision_grid.points
-            ]))
+            if self.kind == "truth":
+                rows, cols = self.decision_grid.shape
+                diameter = max(1.0, min(7.0, width / rows * 0.92, height / cols * 0.92))
+                grid_painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+                for color, points in zip(("#347de0", "#f25499"), self.truth_layers):
+                    pen = QPen(QColor(color), diameter)
+                    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+                    grid_painter.setPen(pen)
+                    grid_painter.drawPoints(QPolygonF([self._map(a, b, left, top, width, height)
+                                                       for a, b in points]))
+            else:
+                grid_painter.setPen(QPen(QColor("#2b4a60"), 1))
+                grid_painter.drawPoints(QPolygonF([
+                    self._map(a, b, left, top, width, height)
+                    for a, b in self.decision_grid.points
+                ]))
             grid_painter.end()
             self._grid_cache_key = key
         painter.drawPixmap(0, 0, self._grid_cache)
 
     def _draw_scatter(self, painter: QPainter, left: float, top: float, width: float, height: float) -> None:
-        results = self.results
-        for point in results:
-            p = self._map(point.a, point.b, left, top, width, height)
-            color = QColor("#ec4899") if point.target_value == 1 else QColor("#2563eb")
-            painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(QBrush(color)); painter.drawEllipse(p, 3.3, 3.3)
+        self._draw_points(painter, self.results, left, top, width, height, 3.3)
         for point in self.seeds:
             p = self._map(point.a, point.b, left, top, width, height)
             painter.setPen(QPen(QColor("#ec4899"), 2)); painter.setBrush(Qt.BrushStyle.NoBrush); painter.drawEllipse(p, 6, 6)
+
+    def _draw_points(self, painter, results, left, top, width, height, radius):
+        colors = (QColor("#347de0"), QColor("#f25499"))
+        painter.setPen(Qt.PenStyle.NoPen)
+        for point in results:
+            p = self._map(point.a, point.b, left, top, width, height)
+            painter.setBrush(colors[point.target_value == 1])
+            painter.drawEllipse(p, radius, radius)
 
     def _draw_curve(self, painter: QPainter, left: float, top: float, width: float, height: float) -> None:
         if not self.results:

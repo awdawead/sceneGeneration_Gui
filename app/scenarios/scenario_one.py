@@ -1,20 +1,49 @@
 """Independent decision grid backed by a fixed, read-only evaluation table."""
 
+import json
+from functools import lru_cache
 from pathlib import Path
 
 from app.core.models import ScenarioConfig
-from app.core.decision_grid import DEFAULT_GRID, DecisionGrid, axis_values
+from app.core.decision_grid import DecisionGrid
 from app.services.csv_dataset import CsvGridDataset, load_csv_dataset
-from .base import BaseScenario, grid_axis
+from .base import BaseScenario
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-TRUTH_PATH = PROJECT_ROOT / "data/scene_datasets/scenario_01.csv"
-A_VALUES = tuple(grid_axis(0, 2700, 20))
-B_VALUES = tuple(grid_axis(2, 5, 0.1))
+CONFIG_PATH = Path(__file__).with_suffix(".json")
 
 
-def load_truth(path: Path = TRUTH_PATH) -> CsvGridDataset:
-    dataset = load_csv_dataset(path)
+@lru_cache(maxsize=1)
+def data_settings():
+    # Keep the GUI and both workers on the same source for this session.
+    try:
+        cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"无法读取 {CONFIG_PATH}：{exc}") from exc
+    if not isinstance(cfg, dict) or cfg.get("speed_unit") not in ("kn", "m/s"):
+        raise ValueError(f"{CONFIG_PATH} 的 speed_unit 必须为 kn 或 m/s")
+    path = cfg.get("csv_path")
+    if not isinstance(path, str) or not path.strip():
+        raise ValueError(f"{CONFIG_PATH} 缺少有效的 csv_path")
+    return (PROJECT_ROOT / path).resolve(), cfg["speed_unit"]
+
+
+def dataset_grid(dataset):
+    for name, axis in (("释放时间", dataset.axis_a), ("速度", dataset.axis_b)):
+        if len(axis) < 2:
+            raise ValueError(f"{name}至少需要两个不同的取值")
+    grid = DecisionGrid(dataset.axis_a, dataset.axis_b)
+    try:
+        rebuilt = DecisionGrid.from_parameters(grid.parameters)
+    except ValueError as exc:
+        raise ValueError(f"CSV 必须为等间隔规则网格：{exc}") from exc
+    if rebuilt != grid:
+        raise ValueError("CSV 释放时间或速度间隔不一致，无法生成对应网格")
+    return grid
+
+
+def load_truth(path: Path | None = None) -> CsvGridDataset:
+    dataset = load_csv_dataset(data_settings()[0] if path is None else path)
     if dataset.scenario_id != 1:
         raise ValueError("评价数据不属于场景1")
     return dataset
@@ -22,12 +51,13 @@ def load_truth(path: Path = TRUTH_PATH) -> CsvGridDataset:
 
 class ScenarioOne(BaseScenario):
     def __init__(self) -> None:
+        path, self.speed_unit = data_settings()
+        self.dataset = load_truth(path)
+        self.decision_grid = dataset_grid(self.dataset)
         super().__init__(ScenarioConfig(
             1, "场景1", "强化学习与种子填充",
-            **DEFAULT_GRID,
+            **self.decision_grid.parameters,
         ))
-        self.dataset = load_truth()
-        self.decision_grid = DecisionGrid.from_parameters()
 
     def configure_grid(self, grid: dict) -> bool:
         new_grid = DecisionGrid.from_parameters(grid)

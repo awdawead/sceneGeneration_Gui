@@ -20,12 +20,12 @@ def write_results(folder, env, result, history, metadata):
     if len(set(fields)) != len(fields):
         raise ValueError("Physical column conflicts with trajectory fields")
     folder.mkdir(parents=True, exist_ok=False)
-    for filename, critical_only in (("trajectory.csv", False), ("critical_scenes.csv", True)):
+    for filename, critical_only in (("trajectory.csv", False), ("filling_critical_scenes.csv", True)):
         with (folder / filename).open("x", encoding="utf-8-sig", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=fields)
             writer.writeheader()
             for event in history:
-                if critical_only and not event["label"]:
+                if critical_only and event["label"] != result["target_label"]:
                     continue
                 row = event.copy()
                 state = row.pop("state")

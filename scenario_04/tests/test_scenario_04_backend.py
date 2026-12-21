@@ -89,4 +89,24 @@ def test_filling_query_budget_and_unsupported_target():
     assert result["filling"]["termination_reason"] == "max_queries"
     cfg = json.loads((ASSET_ROOT / "configs/seed_filling_config.json").read_text())
     with pytest.raises(ValueError):
-        search(None, [], dict(cfg, target_label=0))
+        search(None, [], dict(cfg, target_label=2))
+
+
+def test_zero_target_and_combined_export(tmp_path):
+    runner = ScenarioFourRunner()
+    result = runner.run(output_root=tmp_path, random_seed=42,
+                        filling_overrides={"target_label": 0, "max_iterations": 50})
+    boundary, history = result["boundary"], result["filling_history"]
+    assert boundary["label"] == history[0]["label"] == 0
+    assert tuple(boundary["state_index"]) == history[0]["state"]
+    assert result["filling"]["label_0_count"] == result["filling"]["critical_scene_count"]
+    folder = Path(result["output_directory"])
+    for filename, events in (("critical_scenes.csv", boundary["label_reads"] + history),
+                             ("filling/filling_critical_scenes.csv", history)):
+        expected = {tuple(e["state"]) for e in events if e["label"] == 0}
+        with (folder / filename).open(encoding="utf-8-sig", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        assert len(rows) == len(expected) > 0
+        assert all(row["label"] == "0" for row in rows)
+        assert {tuple(int(row[f"i{i}"]) for i in range(1, 6)) for row in rows} == expected
+

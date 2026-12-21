@@ -41,6 +41,8 @@ def load_csv_dataset(path: str | Path) -> CsvGridDataset:
         if not required.issubset(reader.fieldnames or set()):
             raise ValueError(f"{path.name} 缺少字段：{sorted(required)}")
         for row in reader:
+            if any(not (row[key] or "").strip() for key in required):
+                raise ValueError(f"{path.name} 第 {reader.line_num} 行缺少必要字段值")
             current_id = int(row["scenario_id"])
             if scenario_id is None:
                 scenario_id = current_id

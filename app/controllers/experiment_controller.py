@@ -17,6 +17,7 @@ class ExperimentController(QObject):
     snapshot_changed = pyqtSignal(object)
     log_message = pyqtSignal(str)
     state_changed = pyqtSignal(object)
+    _save_requested = pyqtSignal(object)
 
     def __init__(self) -> None:
         super().__init__()
@@ -27,7 +28,9 @@ class ExperimentController(QObject):
                                   max_evaluations=200, search_iterations=200, seed_count=2)
             for sid in self.scenarios
         }
-        self.snapshots = {sid: ExperimentSnapshot(total_iterations=200) for sid in self.scenarios}
+        self.config.max_evaluations = min(self.config.max_evaluations, len(self.scenario.decision_grid.points))
+        self.snapshots = {sid: ExperimentSnapshot(total_iterations=cfg.max_evaluations)
+                          for sid, cfg in self.configs.items()}
         self.thread = None
         self.worker = None
         self.pause_event, self.stop_event = Event(), Event()
@@ -136,13 +139,16 @@ class ExperimentController(QObject):
         self.worker.moveToThread(self.thread)
         self.thread.started.connect(self.worker.run)
         self.worker.seed_progress.connect(self._on_seed)
-        self.worker.search_progress.connect(self._on_query)
+        self.worker.animate = True
+        self.worker.frame_ready.connect(self._on_frame)
         self.worker.phase_changed.connect(self._on_phase)
         self.worker.completed.connect(self._on_completed)
         self.worker.failed.connect(self._on_failed)
-        self.worker.completed.connect(self.worker.deleteLater)
+        self._save_requested.connect(self.worker.save)
+        self.worker.saved.connect(self._on_saved)
+        self.worker.saved.connect(self.worker.deleteLater)
         self.worker.failed.connect(self.worker.deleteLater)
-        self.worker.completed.connect(self.thread.quit)
+        self.worker.saved.connect(self.thread.quit)
         self.worker.failed.connect(self.thread.quit)
         self.thread.finished.connect(self._thread_finished)
         self.log_message.emit("开始种子填充场景优化" if mode == "fill" else "开始强化学习初值生成")
@@ -189,6 +195,11 @@ class ExperimentController(QObject):
         self.snapshot.seeds.append(point)
         self.snapshot_changed.emit(self.snapshot)
 
+    def _on_frame(self, frame) -> None:
+        for iteration, point in frame:
+            self._on_query(iteration, point)
+        self.snapshot_changed.emit(self.snapshot)
+
     def _on_query(self, iteration, point) -> None:
         self.snapshot.results.append(point)
         if point.stage == "seed_filling":
@@ -204,7 +215,6 @@ class ExperimentController(QObject):
             })
         self.snapshot.score = point.score
         self.snapshot.best_score = max(self.snapshot.best_score, point.score)
-        self.snapshot_changed.emit(self.snapshot)
 
     def _on_completed(self, seeds, results, metadata) -> None:
         self.snapshot.seeds, self.snapshot.results = seeds, results
@@ -228,15 +238,14 @@ class ExperimentController(QObject):
             "stopped": "任务已停止",
         }
         self.log_message.emit(messages.get(reason, "试验已结束"))
-        try:
-            run_dir = make_run_dir(self.current_id)
-            export_results(run_dir, self.config, seeds, results, self.scenario.config, metadata)
-            self.log_message.emit("试验结果已保存")
-        except Exception:
-            logging.exception("Experiment export failed")
-            self.log_message.emit("自动保存失败，当前结果仍保留，可重试导出")
+        sid, config, scenario_config = self.current_id, self.config, self.scenario.config
+        self._save_requested.emit(lambda: export_results(
+            make_run_dir(sid), config, seeds, results, scenario_config, metadata))
         self.snapshot_changed.emit(self.snapshot)
         self.state_changed.emit(self.snapshot)
+
+    def _on_saved(self, message):
+        self.log_message.emit(message)
 
     def _on_failed(self, message) -> None:
         self.snapshot.state = RunState.ERROR

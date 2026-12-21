@@ -65,8 +65,9 @@ def test_scene_four_gui_full_seed_fill_domain_export_and_isolation(monkeypatch, 
     page = window.scenario_four_page
     assert page is not None
     assert "场景4" in window.scene_badge.text()
-    assert page.tabs.count() == 4
-    assert all(t.minimumHeight() >= 10*32 for t in page.tables)
+    assert page.tabs.count() == 8
+    assert page.slice_settings.dimensions == (2, 3)
+    assert len(page.truth_view.canvas.nodes) == 84
     original_run = page.runner.run
     monkeypatch.setattr(page.runner, "run", lambda **kw: original_run(output_root=tmp_path, **kw))
     notices = []
@@ -89,11 +90,11 @@ def test_scene_four_gui_full_seed_fill_domain_export_and_isolation(monkeypatch, 
     assert trial["stage"] == "单次试验"
     assert trial["state"][0] == 2 and trial["label"] == environment().get_label(trial["state"])
     assert page.trial_result.text() == f"结果：{trial['label']}"
-    assert page.metric_trials.text().endswith("1")
-    assert page.metric_queries.text().endswith("未执行")
-    assert page.metric_positive.text().endswith("1")
+    assert page.trial_count == 1
+    assert not page.filling_started
+    assert page.metrics["已发现成功场景次数"].text() == "0"
     page.trial_button.click()
-    assert page.metric_trials.text().endswith("2")
+    assert page.trial_count == 2
     assert page.positive_model.rowCount() == 1
     assert not page.busy and not page.fill_button.isEnabled()
     assert page.export_button.isEnabled()
@@ -110,11 +111,18 @@ def test_scene_four_gui_full_seed_fill_domain_export_and_isolation(monkeypatch, 
     assert page.result["filling"]["iterations"] == 15
     assert page.query_model.rows[0] == trial
     assert page.query_model.rowCount() > page.result["filling"]["query_count"]
-    assert page.metric_queries.text() == f"填充评价次数：{page.result['filling']['query_count']}"
+    assert page.queries == page.result["filling"]["query_count"]
     expected_positive = {tuple(r["state"]) for r in page.query_model.rows if r["label"] == 1}
     assert {tuple(r["state"]) for r in page.positive_model.rows} == expected_positive
     assert page.positive_model.rowCount() == len(expected_positive)
-    assert page.metric_positive.text() == f"已发现标签1点：{len(expected_positive)}"
+    assert int(page.metrics["已发现成功场景次数"].text()) == sum(page.searched.values())
+    calls = sum(not e.get("cache_hit") for e in page.query_model.rows if e["stage"] != "单次试验")
+    assert int(page.metrics["仿真试验调用次数"].text()) == calls
+    page.slice_settings.x.setCurrentIndex(3)
+    assert page.slice_settings.dimensions == (3, 2)
+    page.slice_settings.locate.click()
+    assert tuple(page.query_model.rows[-1]["state"]) in page.search_view.canvas.nodes
+    assert int(page.metrics["仿真试验调用次数"].text()) == calls
     assert all(row["state"][0] in {0, 2, 4} for row in page.query_model.rows)
     assert page.fill_button.isEnabled()
     assert page.export_button.isEnabled()
@@ -123,7 +131,7 @@ def test_scene_four_gui_full_seed_fill_domain_export_and_isolation(monkeypatch, 
     wait_for_page(app, page)
     assert page.result["metadata"]["mode"] == "fill"
     assert page.result["filling"]["iterations"] == 15
-    assert page.metric_trials.text().endswith("2")
+    assert page.trial_count == 2
     assert hashlib.sha256(data.read_bytes()).digest() == original_hash
     window._select_scene(1)
     assert window.controller.snapshot is scene_one_snapshot
@@ -166,6 +174,8 @@ def test_gui_uses_random_seed_when_no_boundary_is_found(monkeypatch, tmp_path, f
     page = window.scenario_four_page
     original = page.runner.run
     monkeypatch.setattr(page.runner, "run", lambda **kw: original(output_root=tmp_path, **kw))
+    # Seed 42 already resolves a boundary at step zero on the bundled grid.
+    page.settings["random_seed"].setValue(1)
     page.settings["max_steps"].setValue(0)
     page.settings["max_iterations"].setValue(5)
     if full_run:
@@ -173,7 +183,7 @@ def test_gui_uses_random_seed_when_no_boundary_is_found(monkeypatch, tmp_path, f
     else:
         page.start("seed")
         wait_for_page(app, page)
-        assert page.metric_queries.text().endswith("未执行")
+        assert not page.filling_started
         assert page.fill_button.isEnabled()
         page.start("fill")
     wait_for_page(app, page)

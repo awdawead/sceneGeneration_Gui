@@ -17,7 +17,7 @@ from app.core.models import ExperimentConfig, SearchPoint, SeedPoint
 from app.core.enums import ObjectiveDirection
 from app.core.decision_grid import DecisionGrid
 from app.integrations.case2_agent import AgentRunStopped
-from app.scenarios.scenario_one import load_truth
+from app.scenarios.scenario_one import dataset_grid, load_truth
 
 
 class SeedFillingRunner:
@@ -37,7 +37,7 @@ class SeedFillingRunner:
         if config.filling_max_iterations < 1 or config.filling_max_no_improvement < 1:
             raise ValueError("迭代上限和连续无新增上限必须为正整数")
         dataset = load_truth()
-        grid = decision_grid or DecisionGrid.from_parameters()
+        grid = decision_grid or dataset_grid(dataset)
         grid.require_evaluation_points(dataset.values)
         digest = hashlib.sha256(dataset.path.read_bytes()).hexdigest()
         if expected_truth_sha256 and digest != expected_truth_sha256:

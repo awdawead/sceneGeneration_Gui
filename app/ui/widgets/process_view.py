@@ -1,7 +1,7 @@
-"""Reusable live process panel with independent progress and recorded replay."""
+"""Live process panel with independent progress."""
 
-from PyQt6.QtCore import Qt, QTimer, QSize
-from PyQt6.QtWidgets import QFrame, QLabel, QPushButton, QProgressBar, QSlider, QHBoxLayout, QVBoxLayout
+from PyQt6.QtCore import QSize
+from PyQt6.QtWidgets import QFrame, QLabel, QProgressBar, QHBoxLayout, QVBoxLayout
 
 from .plot_canvas import PlotCanvas
 from .visuals import tech_icon
@@ -12,8 +12,8 @@ class ProcessView(QFrame):
         super().__init__()
         self.setObjectName("card")
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 10, 14, 10)
-        layout.setSpacing(6)
+        layout.setContentsMargins(14, 7, 14, 7)
+        layout.setSpacing(4)
         title_row = QHBoxLayout()
         title_row.setSpacing(10)
         mark = QLabel()
@@ -27,90 +27,81 @@ class ProcessView(QFrame):
         divider.setObjectName("processDivider")
         divider.setFixedHeight(1)
         layout.addWidget(divider)
-        self.progress_text = QLabel()
-        self.progress_text.setObjectName("progressText")
-        layout.addWidget(self.progress_text)
-        self.progress = QProgressBar()
-        self.progress.setFixedHeight(20)
-        layout.addWidget(self.progress)
-        self.canvas = PlotCanvas("", kind="trajectory" if trajectory else "scatter")
-        self.canvas.setMinimumHeight(280)
+        self.canvas = PlotCanvas("", kind="trajectory" if trajectory else "truth")
+        self.canvas.setMinimumHeight(420)
         layout.addWidget(self.canvas, 1)
-        legend = ("蓝色实线：策略查询；橙色虚线：全局跳转；紫色点线：边界细化。\n"
-                  "箭头与编号表示查询顺序；绿色方框为起点，白色菱形为当前末点。"
-                  if trajectory else
-                  "蓝色点：结果0；粉色点：结果1（关键场景）；粉色空心圈：本次填充初值。\n")
-        # legend += "\n悬停查询点可查看访问明细。" if trajectory else ""
+        self.summary = QLabel()
+        self.summary.setObjectName("progressText")
+        layout.addWidget(self.summary)
+        if trajectory:
+            self.summary.setFixedHeight(18)
+            self.run_limits = None
+            self.progress = QProgressBar()
+            self.progress.setFixedHeight(20)
+            layout.addWidget(self.progress)
+            legend = ("青实线：策略调用　橙虚线：全局跳转　紫点线：边界细化　箭头：调用方向\n"
+                      "绿框：智能体起点　白菱形：智能体末点　金环：填充起点　蓝点：0　粉点：1")
+        else:
+            self.distribution = QLabel()
+            self.distribution.setObjectName("progressText")
+            layout.addWidget(self.distribution)
+            legend = "蓝点：结果 0 · 粉点：结果 1（关键场景）"
         self.legend = QLabel(legend)
         self.legend.setWordWrap(True)
-        self.legend.setObjectName("muted")
-        self.legend.setMinimumHeight(34)
-        layout.addWidget(self.legend)
-        row = QHBoxLayout()
-        row.setSpacing(8)
-        self.play = QPushButton("回放")
-        self.live = QPushButton("显示全部")
-        self.slider = QSlider(Qt.Orientation.Horizontal)
-        self.position = QLabel("0 / 0")
-        row.addWidget(self.play)
-        row.addWidget(self.slider, 1)
-        row.addWidget(self.position)
-        row.addWidget(self.live)
-        layout.addLayout(row)
-        self.timer = QTimer(self)
-        self.timer.setInterval(180)
-        self.timer.timeout.connect(self._advance)
-        self.play.clicked.connect(self._toggle)
-        self.live.clicked.connect(self.show_all)
-        self.slider.valueChanged.connect(self._render)
-        self.points, self.seeds = [], []
-        self._identity = ()
-
-    def set_history(self, seeds, points, busy=False):
-        identity = tuple(id(p) for p in points)
-        changed = identity != self._identity
-        self.points, self.seeds = list(points), list(seeds)
-        self._identity = identity
-        if changed or busy:
-            self.timer.stop()
-            self.play.setText("回放")
-            self.slider.blockSignals(True)
-            self.slider.setRange(0, len(points))
-            self.slider.setValue(len(points))
-            self.slider.blockSignals(False)
-        self.play.setEnabled(bool(points) and not busy)
-        self.slider.setEnabled(bool(points) and not busy)
-        self.live.setEnabled(bool(points) and not busy)
-        self._render(self.slider.value())
-
-    def set_progress(self, name, value, maximum, unit):
-        self.progress.setRange(0, maximum if maximum is not None else 0)
-        if maximum is not None:
-            self.progress.setValue(value)
-        self.progress_text.setText(f"{name}：{value} / {maximum if maximum is not None else '未定义'} {unit}")
-
-    def _render(self, end):
-        # Confirmed initials become visible only on the complete frame.
-        self.canvas.set_data(self.seeds if end == len(self.points) else [], self.points[:end])
-        self.position.setText(f"{end} / {len(self.points)}")
-
-    def _toggle(self):
-        if self.timer.isActive():
-            self.timer.stop()
-            self.play.setText("继续回放")
+        self.legend.setObjectName("muted" if trajectory else "progressText")
+        if not trajectory:
+            for label in (self.summary, self.distribution, self.legend):
+                label.setFixedHeight(24)
         else:
-            if self.slider.value() == len(self.points):
-                self.slider.setValue(0)
-            self.timer.start()
-            self.play.setText("暂停回放")
+            self.legend.setMinimumHeight(34)
+        layout.addWidget(self.legend)
 
-    def _advance(self):
-        self.slider.setValue(min(len(self.points), self.slider.value() + 1))
-        if self.slider.value() == len(self.points):
-            self.timer.stop()
-            self.play.setText("重新回放")
+    def set_truth(self, dataset, grid):
+        layers = ([], [])
+        for a, b in grid.points:
+            value = dataset.values.get((round(a, 10), round(b, 10)))
+            if value is not None:
+                layers[value].append((a, b))
+        self.canvas.set_truth_layers(layers)
+        zeros, ones = map(len, layers)
+        self.truth_counts = zeros, ones
+        missing = len(grid.points) - zeros - ones
+        self.summary.setText(f"网格：{grid.shape[0]} × {grid.shape[1]}   ·   共 {len(grid.points)} 个节点")
+        ratio = f"{ones / (zeros + ones):.2%}" if zeros + ones else "—"
+        self.distribution.setText(f"结果 0：{zeros}    ·    结果 1：{ones}    ·    结果 1 占比：{ratio}"
+                                  + (f"    ·    无数据：{missing}" if missing else ""))
 
-    def show_all(self):
-        self.timer.stop()
-        self.play.setText("回放")
-        self.slider.setValue(len(self.points))
+    @staticmethod
+    def filling_limit(nodes, rounds):
+        return min(nodes, 1 + 4 * (rounds - 1))
+
+    def set_limit(self, config):
+        nodes = len(self.canvas.decision_grid.points)
+        budget, fill = self.run_limits or (
+            config.max_evaluations, self.filling_limit(nodes, config.filling_max_iterations))
+        self.progress.setToolTip(
+            f"智能体预算 {budget} 次 + 本次计入的填充上限 {fill} 次。\n"
+            "填充上限取节点数与 1 + 4 ×（轮数上限 − 1）的较小值。跨阶段复验计次，缓存命中不计。\n"
+            "一次决策或填充迭代可调用多次。算法可提前结束，预算使用率不一定达到 100%。")
+        self.progress.setRange(0, budget + fill)
+        self._show_calls(max(0, self.progress.value()))
+
+    def _show_calls(self, total):
+        limit = self.progress.maximum()
+        self.progress.setValue(total)
+        self.progress.setFormat(f"累计实际调用 / 理论调用上限   {total} / {limit} 次  ({total/limit:.2%})")
+
+    def set_search(self, trajectory, filling, config):
+        self.canvas.set_data([], list(trajectory), filling)
+        agent = sum(not p.cache_hit for p in trajectory)
+        fill = sum(not p.cache_hit for p in filling)
+        total = agent + fill
+        self.set_limit(config)
+        origin = ""
+        if filling:
+            seed = filling[0]
+            source = "随机初值" if seed.kind == "random_initial" else "智能体初值"
+            origin = f"   ·   {source} ({seed.a:g} s, {seed.b:g} {self.canvas.speed_unit})"
+        self.summary.setText(f"累计实际调用：{total} 次   ·   智能体 {agent} 次 + 种子填充 {fill} 次{origin}")
+        self._show_calls(total)
+        return total

@@ -49,4 +49,4 @@ def summarize(snapshot, total, mode=EvaluationMode.BINARY):
 
 def trial_description(value):
     meaning = "关键场景" if value == 1 else "非关键场景" if value == 0 else "未定义的评价结果"
-    return f"{meaning}；0：试验成功；1：试验失败"
+    return f"{meaning}；0：试验失败；1：试验成功"

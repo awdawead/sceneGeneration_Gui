@@ -15,6 +15,19 @@ else:
     from dqn_agent import choose, network
 
 
+def resolve_target_boundary(env, state):
+    state = tuple(state)
+    current_label = env.get_label(state)
+    for neighbor in env.get_neighbors(state):
+        neighbor = tuple(neighbor)
+        neighbor_label = env.get_label(neighbor)
+        if current_label == env.target_label and neighbor_label != env.target_label:
+            return state
+        if current_label != env.target_label and neighbor_label == env.target_label:
+            return neighbor
+    return None
+
+
 def evaluate(model, episodes, limit, seed, device):
     env = BoundaryEnvironment(seed=seed)
     rng = random.Random(seed)
@@ -23,9 +36,10 @@ def evaluate(model, episodes, limit, seed, device):
         state = env.reset()
         seen = {state}
         for step in range(limit + 1):
-            if env.is_target_boundary(state):
+            target_state = resolve_target_boundary(env, state)
+            if target_state is not None:
                 lengths.append(step)
-                found.add(state)
+                found.add(target_state)
                 break
             if step == limit:
                 break

@@ -5,12 +5,14 @@ import numpy as np
 
 
 def validate(cfg):
-    for key in ("max_iterations", "max_no_improvement", "target_label",
+    for key in ("max_iterations", "max_no_improvement",
                 "local_candidates_per_iteration", "global_samples_per_iteration"):
         if type(cfg[key]) is not int or cfg[key] <= 0:
             raise ValueError(key)
-    if cfg["target_label"] != 1 or cfg["global_samples_per_iteration"] != 1:
-        raise ValueError("Only target 1 and one global draw are supported")
+    if type(cfg["target_label"]) is not int or cfg["target_label"] not in (0, 1):
+        raise ValueError("target_label must be 0 or 1")
+    if cfg["global_samples_per_iteration"] != 1:
+        raise ValueError("Only one global draw is supported")
     if cfg["local_candidates_per_iteration"] > 3:
         raise ValueError("At most three local candidates")
     if type(cfg["random_seed"]) is not int or not 0 <= cfg["random_seed"] < 2**32:
@@ -30,6 +32,7 @@ def ordered_neighbors(env, center):
 def search(env, seeds, cfg, *, origin="direct", observe=None, checkpoint=None, on_query=None,
            allow_random_initial=False):
     validate(cfg)
+    target = cfg["target_label"]
     supplied = [tuple(s) for s in seeds]
     if any(not env.is_valid_state(s) for s in supplied):
         raise ValueError("Invalid initial seed")
@@ -60,11 +63,11 @@ def search(env, seeds, cfg, *, origin="direct", observe=None, checkpoint=None, o
             raise RuntimeError("Duplicate or over-budget query")
         label = env.get_label(state)
         is_initial = source in ("initial_seed", "random_initial")
-        if source == "initial_seed" and label != 1:
-            raise ValueError(f"Initial seed is not label 1: {state}")
+        if source == "initial_seed" and label != target:
+            raise ValueError(f"Initial seed is not label {target}: {state}")
         cache[state] = label
         unseen.pop(bisect_left(unseen, state))
-        if label == 1:
+        if label == target:
             critical.add(state)
             insort(active, state)
         if not is_initial:
@@ -72,7 +75,7 @@ def search(env, seeds, cfg, *, origin="direct", observe=None, checkpoint=None, o
         history.append(dict(query=len(cache), round=rounds, source=source, state=state,
                             label=label, actual_query=True, cache_hit=False,
                             seed_validation=is_initial,
-                            new_critical=label == 1 and not is_initial))
+                            new_critical=label == target and not is_initial))
         if on_query:
             on_query(dict(history[-1], physical_parameters=env.get_physical_values(state)))
 
@@ -170,13 +173,14 @@ def search(env, seeds, cfg, *, origin="direct", observe=None, checkpoint=None, o
         if observe:
             observe(scanned, local, draw, critical.copy(), misses)
 
-    return dict(status="completed" if evaluated_initial else "skipped", termination_reason=reason,
+    ones = sum(cache.values())
+    return dict(target_label=target, status="completed" if evaluated_initial else "skipped", termination_reason=reason,
                 seed_source="random_grid" if random_initial else origin,
                 initial_seeds=initial[:evaluated_initial], supplied_seed_count=len(supplied),
                 initial_seed_count=evaluated_initial, seed_validation_queries=evaluated_initial,
                 iterations=rounds, no_improvement_rounds=misses, shape=env.shape,
                 valid_state_count=len(valid), max_queries=cap, query_count=len(cache),
                 unique_query_count=len(cache), queries_after_validation=len(cache)-evaluated_initial,
-                label_1_count=len(critical), label_0_count=len(cache)-len(critical),
+                label_1_count=ones, label_0_count=len(cache)-ones,
                 critical_scene_count=len(critical), new_critical_count=len(critical)-initial_positive,
                 **stats), history

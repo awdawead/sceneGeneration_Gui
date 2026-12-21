@@ -40,7 +40,7 @@ def test_display_discovery_round_uses_original_decision():
     assert all(name not in model.headers for name in ("动作", "关键场景", "行", "列"))
 
 
-def test_panel_navigation_replay_and_configuration_isolation(monkeypatch):
+def test_panel_navigation_overlay_and_configuration_isolation(monkeypatch):
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
     app = QApplication.instance() or QApplication([])
     from app.ui.main_window import MainWindow
@@ -50,15 +50,15 @@ def test_panel_navigation_replay_and_configuration_isolation(monkeypatch):
     buttons = (window.pause_button, window.resume_button, window.stop_button, window.reset_button)
     assert len({b.y() for b in buttons}) == 1
     assert max(b.width() for b in buttons)-min(b.width() for b in buttons) <= 1
-    assert window.seed_canvas.height() >= 280 and window.confirmed_canvas.height() >= 280
-    assert window.seed_view.size() == window.filling_view.size()
+    assert window.search_view.canvas.height() == window.truth_view.canvas.height()
+    assert window.search_view.height() == window.truth_view.height()
     window.seed_spin.setValue(123)
     window.filling_iterations.setValue(27)
     window._query()
     snapshot = window.controller.snapshot
-    for name, button in window.page_buttons.items():
-        button.click()
-        assert window.tabs.currentWidget() is window.data_pages[name]
+    for index in range(window.tabs.count()):
+        window.tabs.setCurrentIndex(index)
+        assert window.tabs.currentIndex() == index
         assert window.controller.snapshot is snapshot
     window._select_scene(2)
     assert window.controller.config.random_seed == 42
@@ -67,22 +67,23 @@ def test_panel_navigation_replay_and_configuration_isolation(monkeypatch):
     assert window.controller.snapshot is snapshot
     assert window.query_result.text() == "0"
     points = [SearchPoint(i, 20*i, 2.2, 0, 0, False) for i in range(1, 4)]
-    view = window.seed_view
-    view.set_history([], points)
-    view.play.click()
-    view._advance()
-    assert len(view.canvas.results) == 1
-    view.play.click()
-    assert not view.timer.isActive()
-    view.show_all()
+    view = window.search_view
+    assert view.progress.value() == 0
+    points[1].cache_hit = True
+    view.set_search(points, [], window.controller.config)
+    assert view.progress.value() == 2
+    view.set_search(points, [points[0]], window.controller.config)
     assert view.canvas.results == points
+    assert view.canvas.filling == [points[0]]
+    assert view.progress.value() == 3
     assert snapshot.results != points
     # Controls moved without duplicate business signal connections.
     assert window.run_box.isAncestorOf(window.query_button)
     assert window.run_box.isAncestorOf(window.export_button)
     assert window.parameter_box.isAncestorOf(window.seed_spin)
     assert window.parameter_box.isAncestorOf(window.filling_iterations)
-    assert window.seed_view.progress is not window.filling_view.progress
+    from PyQt6.QtWidgets import QProgressBar
+    assert window.truth_view.findChild(QProgressBar) is None
     window.close()
 
 
@@ -102,17 +103,19 @@ def test_reference_layout_resizes_without_horizontal_overflow(monkeypatch):
             window.resize(width, height)
             app.processEvents()
             assert window.content_scroll.horizontalScrollBar().maximum() == 0
-            assert abs(window.seed_view.width()-window.filling_view.width()) <= 1
-            assert window.seed_view.height() == window.filling_view.height()
-            assert 0.12 <= window.sidebar.width()/window.width() <= 0.15
+            assert abs(window.search_view.width()-window.truth_view.width()) <= 1
+            assert window.search_view.height() == window.truth_view.height()
+            assert window.search_view.canvas.height() == window.truth_view.canvas.height()
             buttons = (window.pause_button, window.resume_button, window.stop_button, window.reset_button)
             assert len({button.y() for button in buttons}) == 1
             assert max(b.width() for b in buttons)-min(b.width() for b in buttons) <= 1
             assert not window.optimization_button.isEnabled()
             assert window.query_a.decimals() == 2
             assert window.grid_inputs["a_max"].value() == 2700
-            table = window.tabs.widget(0)
-            assert table.visualRect(window.table_model.index(9, 0)).bottom() < table.viewport().height()
+            table = window.tab_pages["优化过程数据"]
+            window.tabs.setCurrentWidget(table)
+            app.processEvents()
+            assert table.verticalScrollBar().maximum() > 0
     finally:
         window.close()
         app.setStyleSheet(old_style)

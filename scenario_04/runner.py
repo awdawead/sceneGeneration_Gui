@@ -1,5 +1,6 @@
 """Scenario 4 service API. No dependency on Qt or scenario 1's a/b models."""
 from datetime import datetime
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -9,7 +10,7 @@ from uuid import uuid4
 from .paths import ASSET_ROOT, FILLING_CONFIG, OUTPUT_ROOT, SEARCH_CONFIG, search_inputs
 from .domain import DecisionDomainEnvironment
 from .rl_boundary.search_boundary import find_boundary
-from .seed_filling.inputs import dqn_seeds, read
+from .seed_filling.inputs import dqn_seeds, read, select_boundary_side
 from .seed_filling.run_seed_filling import write_results
 from .seed_filling.search import search
 
@@ -110,14 +111,19 @@ class ScenarioFourRunner:
             raise ValueError("取值域已变化，请重新生成初值")
         if boundary.get("data_sha256", provenance["decision_space"]["sha256"]) != provenance["decision_space"]["sha256"]:
             raise ValueError("评价数据已变化，请重新生成初值")
+        config = read(self.filling_config)
+        overrides = dict(filling_overrides or {})
+        if mode == "fill" and boundary.get("success"):
+            overrides.setdefault("target_label", boundary["label"])
+        target = overrides.get("target_label", config["target_label"])
+        boundary = select_boundary_side(boundary, target)
         if progress:
             progress("seed_complete", boundary)
         filling, history, effective = None, [], None
         if mode in ("full", "fill") and boundary.get("termination_reason") != "stopped":
             env = DecisionDomainEnvironment(paths["decision_space"], paths["space_config"], domain=domain)
             seeds = dqn_seeds(env, read(paths["space_config"])["task_id"], boundary)
-            effective = read(self.filling_config)
-            overrides = dict(filling_overrides or {})
+            effective = config
             if set(overrides) - set(effective):
                 raise ValueError("Unknown filling configuration fields")
             effective.update(overrides)
@@ -135,7 +141,7 @@ class ScenarioFourRunner:
                         no_boundary_behavior="random_grid_seed",
                         domain=domain, selected_axis_indices=env.selected_axes,
                         selected_shape=list(map(len, env.selected_axes)),
-                        label_meaning="source success flag; target label 1")
+                        target_label=target, label_meaning=f"source success flag; target label {target}")
         result = dict(scenario_id=4, boundary=boundary, filling=filling,
                       filling_history=history, metadata=metadata, output_directory=None)
         if export:
@@ -148,6 +154,20 @@ class ScenarioFourRunner:
             for name, obj in (("boundary_seed.json", boundary), ("run_metadata.json", metadata)):
                 (folder / name).write_text(json.dumps(obj, ensure_ascii=False, indent=2,
                                                      allow_nan=False) + "\n", encoding="utf8")
+            # Preserve the filling-only CSV and also export the union of both search stages.
+            columns = [v["source_column"] for v in env.variables]
+            indices = [f"i{i+1}" for i in range(env.dimension)]
+            with (folder / "critical_scenes.csv").open("x", encoding="utf-8-sig", newline="") as file:
+                writer = csv.DictWriter(file, fieldnames=[*indices, *columns, "label"])
+                writer.writeheader()
+                written = set()
+                for events in (boundary.get("label_reads", []), history):
+                    for event in events:
+                        state = tuple(event["state"])
+                        if event["label"] == target and state not in written:
+                            written.add(state)
+                            writer.writerow({**dict(zip(indices, state)), **env.get_physical_values(state),
+                                             "label": target})
             if filling is not None:
                 write_results(folder / "filling", env, filling, history, metadata)
             result["output_directory"] = str(folder.resolve())

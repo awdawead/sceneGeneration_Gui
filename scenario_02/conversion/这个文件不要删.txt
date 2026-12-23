@@ -1,0 +1,28 @@
+conversion这个文件夹以及其中的convert_dataset.py是不是就没用了，是之前写的，现在已经更新到了data_conversion这个文件夹中对吗？
+
+目前应区分为：
+
+- `scenario_02/data_conversion/`
+  - 这是现在用于真实仿真数据转换的正式模块。
+  - 入口是：
+    ```powershell
+    python -m scenario_02.data_conversion.convert_simulation
+    ```
+  - 已支持真实 `109×108` 经纬度轴、CSV内容判定、2100秒双目标规则、缺失/重复检查等。
+
+- `scenario_02/conversion/convert_dataset.py`
+  - 这是之前的旧版转换器，主要用于旧代理数据或原始布尔字段转换。
+  - 当前 `test_scenario_02.py` 和 `test_gui.py` 仍然引用它。
+  - `README.md` 中也仍保留旧命令说明。
+
+所以结论是：
+
+> 真实仿真数据转换已经更新到 `data_conversion`，但 `conversion/convert_dataset.py` 目前仍被历史回归测试依赖，不能直接删除。
+
+如果要彻底废弃旧目录，需要同步修改：
+
+- `scenario_02/test_scenario_02.py`
+- `scenario_02/test_gui.py`
+- `scenario_02/README.md`
+
+在当前阶段建议先保留，避免影响已有代理数据回归和测试。

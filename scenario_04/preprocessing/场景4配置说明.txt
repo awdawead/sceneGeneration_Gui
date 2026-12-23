@@ -1,0 +1,121 @@
+
+> **把本机最新的 `scenario_04` 整个文件夹复制到仿真电脑对应位置。**
+
+不过和场景2相比，场景4有一个区别：它已经有现场真实数据、现场模型和现场配置，所以**不能无脑覆盖掉现场资源**。
+
+最稳的迁移方式是：
+
+```text
+本机：
+D:\RL_Boundary\scenario_04
+
+→
+
+仿真电脑：
+E:\RL\RL_Boundary\scenario_04
+```
+
+但迁移前先备份仿真电脑当前：
+
+```text
+E:\RL\RL_Boundary\scenario_04
+```
+
+例如改成：
+
+```text
+scenario_04_backup
+```
+
+然后把本机最新版整个 `scenario_04` 复制过去。
+
+复制完之后，重点恢复/核对这些现场资源：
+
+```text
+scenario_04\data\run_20261215_004033_272264d4\
+scenario_04\assets\baseline_v1\dqn_best.pt
+scenario_04\assets\configs\search_config.json
+scenario_04\assets\configs\seed_filling_config.json
+scenario_04\assets\configs\situation_config.json
+scenario_04\paths.json
+```
+
+其中最关键的是 `search_config.json`。
+
+确认：
+
+```text
+decision_space_path
+decision_space_config_path
+model_path
+```
+
+仍然指向仿真电脑当前正式数据和模型，比如：
+
+```text
+E:\RL\RL_Boundary\scenario_04\data\run_20261215_004033_272264d4\decision_space.csv
+E:\RL\RL_Boundary\scenario_04\data\run_20261215_004033_272264d4\decision_space_config.json
+```
+
+以及：
+
+```text
+model_path = baseline_v1/dqn_best.pt
+```
+
+然后检查：
+
+```text
+scenario_04\assets\configs\situation_config.json
+```
+
+里面主要是：
+
+```text
+searcher_initial
+target_initial
+waypoint_latitude
+```
+
+当前航路点纬度：
+
+```text
+24.588586
+```
+
+如果现场场景没变，这个也不用改。
+
+`paths.json` 一般不用调整，因为现在基本都是相对路径。
+
+所以场景4以后可以记成：
+
+```text
+本机更新 scenario_04
+↓
+备份仿真电脑原 scenario_04
+↓
+整个 scenario_04 替换
+↓
+恢复/核对现场 data run
+↓
+恢复/核对现场模型
+↓
+核对 search_config.json
+↓
+核对 seed_filling_config.json
+↓
+核对 situation_config.json
+↓
+python main.py
+```
+
+
+```text
+真实 data/run
+模型
+search_config.json
+seed_filling_config.json
+situation_config.json
+```
+
+这些不要因为整体覆盖而丢掉。

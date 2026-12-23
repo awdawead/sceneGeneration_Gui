@@ -1,0 +1,9 @@
+{
+  "target_label": 0,
+  "max_iterations": 1000,
+  "max_no_improvement": 50,
+  "local_candidates_per_iteration": 3,
+  "global_samples_per_iteration": 4,
+  "max_queries": null,
+  "random_seed": 42
+}

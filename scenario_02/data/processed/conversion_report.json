@@ -1,0 +1,17 @@
+{
+  "source_file": "D:\\RL_Boundary\\scenario_02\\data\\raw\\trap_center_sweep.csv",
+  "coordinate_type": "longitude_latitude",
+  "conversion_passed": true,
+  "errors": [],
+  "warnings": [],
+  "duplicate_nodes": 0,
+  "invalid_rows": 0,
+  "missing_grid_nodes": 0,
+  "total_nodes": 11881,
+  "feasible_nodes": 8935,
+  "infeasible_nodes": 2946,
+  "label_0_nodes": 809,
+  "label_1_nodes": 8126,
+  "axis_x_count": 109,
+  "axis_y_count": 109
+}

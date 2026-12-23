@@ -1,0 +1,102 @@
+场景1：先从 E:\RL\RL_Boundary_backup 恢复现场真实数据、模型和配置。重点确认这些内容是否已经复制到新版相同位置：
+- data\scene_datasets\run_20261208_012851_7102fd45\
+- data\test_case_2\models\final_model.zip
+- data\test_case_2\configs\config.json
+然后编辑：
+E:\RL\RL_Boundary\app\scenarios\scenario_one.json
+
+建议内容保持：
+{
+  "csv_path": "data/scene_datasets/run_20261208_012851_7102fd45/case_results.csv",
+  "speed_unit": "m/s"
+}
+
+场景1这里不要再改 scenario_one.py，也不要手工改网格。新版会从真实 CSV 自动读取网格。
+
+==========================================（最简单的就是把原本正常的那个csv_dataset.py
+中的一个函数def load_csv_dataset(path: str | Path) -> CsvGridDataset:替换到最新版就可以了）=============================================
+
+
+如果你现在只考虑**仿真电脑现场能正常运行**，那就不用兼容 `scenario_01.csv`，直接把场景1读取器改成现场 `case_results.csv` 的字段即可。
+
+在 PyCharm 打开：
+
+```text
+E:\RL\RL_Boundary\app\services\csv_dataset.py
+```
+
+找到当前类似这一段：
+
+```python
+required = {"scenario_id", "a", "b", "binary_result"}
+```
+
+改成：
+
+```python
+required = {"row", "col", "release_time_s", "speed_mps", "label"}
+```
+
+然后继续在这个文件里找到类似：
+
+```python
+current_id = int(row["scenario_id"])
+a = float(row["a"])
+b = float(row["b"])
+result = int(row["binary_result"])
+```
+
+改成：
+
+```python
+current_id = 1
+a = float(row["release_time_s"])
+b = float(row["speed_mps"])
+result = int(row["label"])
+```
+
+也就是说，现场字段对应关系就是：
+
+```text
+程序内部 a              ← release_time_s
+程序内部 b              ← speed_mps
+程序内部 binary_result  ← label
+程序内部 scenario_id    ← 固定设为 1
+```
+
+你的 `row`、`col` 暂时不用拿来替换 `a`、`b`。它们只是 CSV 中的网格索引，而真正的两个决策变量仍然是：
+
+```text
+release_time_s
+speed_mps
+```
+
+`scenario_one.json` 你已经确认是：
+
+```json
+{
+  "csv_path": "data/scene_datasets/run_20261208_012851_7102fd45/case_results.csv",
+  "speed_unit": "m/s"
+}
+```
+
+这个不用再改。
+
+修改完成后保存文件，**完全关闭当前 GUI，再重新执行 `main.py`**：
+
+```bat
+cd /d E:\RL\RL_Boundary
+python main.py
+```
+
+如果场景1能够正常初始化，就说明这个字段映射已经解决。
+
+另外提醒一点：你截图里的现场 CSV 是：
+
+```text
+row,col,release_time_s,speed_mps,label,source_file,match_count
+```
+
+其中 `source_file`、`match_count` 当前场景1初始化不需要使用，可以保留，不用删除。
+
+所以你现在只需要改 **`csv_dataset.py` 一个文件中的字段名称映射**，不要改真实 CSV，也不用动RL、GUI或模型。

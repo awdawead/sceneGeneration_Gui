@@ -1,0 +1,75 @@
+{
+  "seed": 42,
+  "pretrained": null,
+  "resume": null,
+  "sha": "375cc4d979b75f55e68f2cc53e2d40f5584e3d87db6de177cf9e9ab0c2c998bf",
+  "validation": [
+    {
+      "steps": 0,
+      "episodes": 0,
+      "count": 50,
+      "success_rate": 0.96,
+      "mean": 39.5,
+      "median": 15.0,
+      "maximum": 200,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "steps": 1205,
+      "episodes": 64,
+      "count": 50,
+      "success_rate": 1.0,
+      "mean": 16.48,
+      "median": 16.0,
+      "maximum": 43,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "steps": 2410,
+      "episodes": 158,
+      "count": 50,
+      "success_rate": 1.0,
+      "mean": 15.44,
+      "median": 14.5,
+      "maximum": 54,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "steps": 3603,
+      "episodes": 292,
+      "count": 50,
+      "success_rate": 1.0,
+      "mean": 12.14,
+      "median": 11.0,
+      "maximum": 33,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "steps": 4813,
+      "episodes": 446,
+      "count": 50,
+      "success_rate": 1.0,
+      "mean": 12.72,
+      "median": 12.0,
+      "maximum": 32,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "steps": 6005,
+      "episodes": 611,
+      "count": 50,
+      "success_rate": 1.0,
+      "mean": 11.96,
+      "median": 11.0,
+      "maximum": 30,
+      "invalid": 0,
+      "infeasible": 0
+    }
+  ],
+  "best_step": 6005
+}

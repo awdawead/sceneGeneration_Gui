@@ -1,0 +1,6086 @@
+{
+  "overall": {
+    "count": 500,
+    "success_rate": 1.0,
+    "mean": 11.962,
+    "median": 10.0,
+    "maximum": 63,
+    "invalid": 0,
+    "infeasible": 0
+  },
+  "near": {
+    "count": 250,
+    "success_rate": 1.0,
+    "mean": 11.44,
+    "median": 9.0,
+    "maximum": 63,
+    "invalid": 0,
+    "infeasible": 0
+  },
+  "random": {
+    "count": 250,
+    "success_rate": 1.0,
+    "mean": 12.484,
+    "median": 10.0,
+    "maximum": 48,
+    "invalid": 0,
+    "infeasible": 0
+  },
+  "by_seed": {
+    "101": {
+      "count": 100,
+      "success_rate": 1.0,
+      "mean": 12.54,
+      "median": 10.0,
+      "maximum": 48,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    "202": {
+      "count": 100,
+      "success_rate": 1.0,
+      "mean": 12.45,
+      "median": 10.0,
+      "maximum": 46,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    "303": {
+      "count": 100,
+      "success_rate": 1.0,
+      "mean": 10.85,
+      "median": 9.5,
+      "maximum": 31,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    "404": {
+      "count": 100,
+      "success_rate": 1.0,
+      "mean": 11.91,
+      "median": 10.0,
+      "maximum": 40,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    "505": {
+      "count": 100,
+      "success_rate": 1.0,
+      "mean": 12.06,
+      "median": 9.0,
+      "maximum": 63,
+      "invalid": 0,
+      "infeasible": 0
+    }
+  },
+  "protocol": {
+    "seed": 42,
+    "max_steps": 200,
+    "max_queries": 200,
+    "start_mode": "random"
+  },
+  "data_sha256": "375cc4d979b75f55e68f2cc53e2d40f5584e3d87db6de177cf9e9ab0c2c998bf",
+  "episodes": [
+    {
+      "seed": 101,
+      "start": [
+        40,
+        28
+      ],
+      "near": false,
+      "success": true,
+      "calls": 37,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        107,
+        6
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        71,
+        82
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        89,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 27,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        8,
+        46
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        96,
+        37
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        44,
+        80
+      ],
+      "near": false,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        107,
+        70
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        46,
+        9
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        48,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        98,
+        89
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        29,
+        37
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        64,
+        91
+      ],
+      "near": false,
+      "success": true,
+      "calls": 21,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        81,
+        53
+      ],
+      "near": true,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        11,
+        106
+      ],
+      "near": false,
+      "success": true,
+      "calls": 19,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        40,
+        40
+      ],
+      "near": true,
+      "success": true,
+      "calls": 43,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        40,
+        4
+      ],
+      "near": false,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        16,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        15,
+        75
+      ],
+      "near": false,
+      "success": true,
+      "calls": 23,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        83,
+        14
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        106,
+        83
+      ],
+      "near": false,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        63,
+        17
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        39,
+        84
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        90,
+        18
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        64,
+        11
+      ],
+      "near": false,
+      "success": true,
+      "calls": 20,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        36,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        82,
+        79
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        77,
+        53
+      ],
+      "near": true,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        43,
+        27
+      ],
+      "near": false,
+      "success": true,
+      "calls": 48,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        1,
+        65
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        88,
+        78
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        89,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 45,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        59,
+        84
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        29,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        20,
+        27
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        107,
+        93
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        64,
+        83
+      ],
+      "near": false,
+      "success": true,
+      "calls": 12,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        43,
+        42
+      ],
+      "near": true,
+      "success": true,
+      "calls": 16,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        80,
+        63
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        66,
+        51
+      ],
+      "near": true,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        47,
+        46
+      ],
+      "near": false,
+      "success": true,
+      "calls": 20,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        77,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        13,
+        17
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        73,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 24,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        85,
+        106
+      ],
+      "near": false,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        1,
+        7
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        95,
+        53
+      ],
+      "near": false,
+      "success": true,
+      "calls": 12,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        30,
+        37
+      ],
+      "near": true,
+      "success": true,
+      "calls": 26,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        106,
+        46
+      ],
+      "near": false,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        1,
+        97
+      ],
+      "near": true,
+      "success": true,
+      "calls": 22,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        68,
+        73
+      ],
+      "near": false,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        1,
+        23
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        74,
+        78
+      ],
+      "near": false,
+      "success": true,
+      "calls": 12,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        61,
+        46
+      ],
+      "near": true,
+      "success": true,
+      "calls": 39,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        2,
+        48
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        42,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        30,
+        37
+      ],
+      "near": false,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        1,
+        36
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        88,
+        105
+      ],
+      "near": false,
+      "success": true,
+      "calls": 18,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        21,
+        39
+      ],
+      "near": true,
+      "success": true,
+      "calls": 19,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        55,
+        30
+      ],
+      "near": false,
+      "success": true,
+      "calls": 18,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        1,
+        68
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        29,
+        102
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        73,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        72,
+        81
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        107,
+        36
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        97,
+        27
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        17,
+        74
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        100,
+        88
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        97,
+        31
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        61,
+        8
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        21,
+        39
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        105,
+        79
+      ],
+      "near": false,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        1,
+        7
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        14,
+        77
+      ],
+      "near": false,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        1,
+        68
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        5,
+        97
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        107,
+        43
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        68,
+        78
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        107,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        91,
+        16
+      ],
+      "near": false,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        9,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        94,
+        88
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        107,
+        106
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        27,
+        24
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        20,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        41,
+        88
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        107,
+        14
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        92,
+        5
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        11,
+        50
+      ],
+      "near": true,
+      "success": true,
+      "calls": 25,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        14,
+        5
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        13,
+        46
+      ],
+      "near": true,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        61,
+        18
+      ],
+      "near": false,
+      "success": true,
+      "calls": 29,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        57,
+        26
+      ],
+      "near": true,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        75,
+        79
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        1,
+        70
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        10,
+        14
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        107,
+        15
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        69,
+        83
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 101,
+      "start": [
+        88,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 40,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        78,
+        10
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        89,
+        49
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        83,
+        100
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        25,
+        78
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        40,
+        82
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        71,
+        13
+      ],
+      "near": true,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        9,
+        65
+      ],
+      "near": false,
+      "success": true,
+      "calls": 20,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        79,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 20,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        91,
+        49
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        85,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        6,
+        57
+      ],
+      "near": false,
+      "success": true,
+      "calls": 24,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        103,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 3,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        64,
+        11
+      ],
+      "near": false,
+      "success": true,
+      "calls": 16,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        26,
+        78
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        49,
+        3
+      ],
+      "near": false,
+      "success": true,
+      "calls": 24,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        95,
+        25
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        104,
+        62
+      ],
+      "near": false,
+      "success": true,
+      "calls": 3,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        24,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        82,
+        13
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        56,
+        31
+      ],
+      "near": true,
+      "success": true,
+      "calls": 12,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        97,
+        43
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        10,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        87,
+        79
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        88,
+        50
+      ],
+      "near": true,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        6,
+        68
+      ],
+      "near": false,
+      "success": true,
+      "calls": 24,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        100,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        50,
+        87
+      ],
+      "near": false,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        40,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        92,
+        12
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        90,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 12,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        99,
+        94
+      ],
+      "near": false,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        44,
+        43
+      ],
+      "near": true,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        8,
+        3
+      ],
+      "near": false,
+      "success": true,
+      "calls": 30,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        20,
+        40
+      ],
+      "near": true,
+      "success": true,
+      "calls": 19,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        17,
+        102
+      ],
+      "near": false,
+      "success": true,
+      "calls": 22,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        1,
+        40
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        76,
+        93
+      ],
+      "near": false,
+      "success": true,
+      "calls": 18,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        41,
+        75
+      ],
+      "near": true,
+      "success": true,
+      "calls": 46,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        2,
+        84
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        20,
+        40
+      ],
+      "near": true,
+      "success": true,
+      "calls": 42,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        44,
+        27
+      ],
+      "near": false,
+      "success": true,
+      "calls": 39,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        26,
+        78
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        23,
+        81
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        61,
+        19
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        24,
+        18
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        31,
+        37
+      ],
+      "near": true,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        41,
+        9
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        81,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        49,
+        8
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        50,
+        59
+      ],
+      "near": true,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        69,
+        88
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        24,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        58,
+        80
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        48,
+        67
+      ],
+      "near": true,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        66,
+        66
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        87,
+        16
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        49,
+        92
+      ],
+      "near": false,
+      "success": true,
+      "calls": 20,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        59,
+        22
+      ],
+      "near": true,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        9,
+        85
+      ],
+      "near": false,
+      "success": true,
+      "calls": 16,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        107,
+        81
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        40,
+        26
+      ],
+      "near": false,
+      "success": true,
+      "calls": 37,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        67,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        79,
+        80
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        100,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        68,
+        84
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        59,
+        22
+      ],
+      "near": true,
+      "success": true,
+      "calls": 18,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        83,
+        99
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        15,
+        44
+      ],
+      "near": true,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        49,
+        64
+      ],
+      "near": false,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        107,
+        23
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        69,
+        59
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        58,
+        41
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        20,
+        31
+      ],
+      "near": false,
+      "success": true,
+      "calls": 21,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        25,
+        78
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        63,
+        91
+      ],
+      "near": false,
+      "success": true,
+      "calls": 22,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        1,
+        16
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        13,
+        107
+      ],
+      "near": false,
+      "success": true,
+      "calls": 12,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        96,
+        38
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        79,
+        54
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        107,
+        37
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        62,
+        82
+      ],
+      "near": false,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        2,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        56,
+        90
+      ],
+      "near": false,
+      "success": true,
+      "calls": 19,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        18,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        51,
+        34
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        107,
+        62
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        100,
+        104
+      ],
+      "near": false,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        50,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        24,
+        80
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        107,
+        27
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        38,
+        13
+      ],
+      "near": false,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        107,
+        24
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        95,
+        97
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        10,
+        63
+      ],
+      "near": true,
+      "success": true,
+      "calls": 20,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        90,
+        81
+      ],
+      "near": false,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        1,
+        56
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        3,
+        41
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        19,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        68,
+        97
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 202,
+      "start": [
+        83,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 16,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        5,
+        91
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        36,
+        38
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        40,
+        31
+      ],
+      "near": false,
+      "success": true,
+      "calls": 19,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        1,
+        95
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        52,
+        39
+      ],
+      "near": false,
+      "success": true,
+      "calls": 29,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        107,
+        34
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        103,
+        59
+      ],
+      "near": false,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        71,
+        13
+      ],
+      "near": true,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        31,
+        81
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        74,
+        13
+      ],
+      "near": true,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        96,
+        97
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        107,
+        50
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        15,
+        39
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        40,
+        75
+      ],
+      "near": true,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        105,
+        46
+      ],
+      "near": false,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        107,
+        10
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        5,
+        100
+      ],
+      "near": false,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        107,
+        62
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        22,
+        95
+      ],
+      "near": false,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        69,
+        52
+      ],
+      "near": true,
+      "success": true,
+      "calls": 16,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        26,
+        96
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        95,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 12,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        57,
+        15
+      ],
+      "near": false,
+      "success": true,
+      "calls": 27,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        1,
+        5
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        84,
+        84
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        46,
+        46
+      ],
+      "near": true,
+      "success": true,
+      "calls": 31,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        6,
+        96
+      ],
+      "near": false,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        33,
+        78
+      ],
+      "near": true,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        44,
+        93
+      ],
+      "near": false,
+      "success": true,
+      "calls": 21,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        57,
+        26
+      ],
+      "near": true,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        29,
+        26
+      ],
+      "near": false,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        15,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        43,
+        22
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        107,
+        57
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        57,
+        89
+      ],
+      "near": false,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        3,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        50,
+        88
+      ],
+      "near": false,
+      "success": true,
+      "calls": 20,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        101,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        51,
+        28
+      ],
+      "near": false,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        102,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 4,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        50,
+        99
+      ],
+      "near": false,
+      "success": true,
+      "calls": 12,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        1,
+        22
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        54,
+        48
+      ],
+      "near": false,
+      "success": true,
+      "calls": 29,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        45,
+        44
+      ],
+      "near": true,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        24,
+        21
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        59,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 16,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        12,
+        25
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        95,
+        24
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        34,
+        18
+      ],
+      "near": false,
+      "success": true,
+      "calls": 21,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        44,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        27,
+        26
+      ],
+      "near": false,
+      "success": true,
+      "calls": 20,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        9,
+        57
+      ],
+      "near": true,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        35,
+        80
+      ],
+      "near": false,
+      "success": true,
+      "calls": 18,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        93,
+        44
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        16,
+        75
+      ],
+      "near": false,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        21,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 19,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        75,
+        86
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        1,
+        40
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        63,
+        61
+      ],
+      "near": false,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        107,
+        43
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        48,
+        87
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        17,
+        42
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        12,
+        31
+      ],
+      "near": false,
+      "success": true,
+      "calls": 12,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        79,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        1,
+        35
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        3,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        63,
+        87
+      ],
+      "near": false,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        10,
+        65
+      ],
+      "near": true,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        34,
+        22
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        39,
+        40
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        39,
+        87
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        1,
+        28
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        103,
+        18
+      ],
+      "near": false,
+      "success": true,
+      "calls": 3,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        107,
+        99
+      ],
+      "near": true,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        1,
+        68
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        41,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        106,
+        49
+      ],
+      "near": false,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        1,
+        29
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        10,
+        78
+      ],
+      "near": false,
+      "success": true,
+      "calls": 20,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        39,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 16,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        40,
+        5
+      ],
+      "near": false,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        96,
+        37
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        37,
+        81
+      ],
+      "near": false,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        65,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        7,
+        10
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        95,
+        25
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        101,
+        11
+      ],
+      "near": false,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        14,
+        45
+      ],
+      "near": true,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        38,
+        4
+      ],
+      "near": false,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        107,
+        45
+      ],
+      "near": true,
+      "success": true,
+      "calls": 4,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        10,
+        91
+      ],
+      "near": false,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        1,
+        73
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        98,
+        88
+      ],
+      "near": false,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        74,
+        53
+      ],
+      "near": true,
+      "success": true,
+      "calls": 21,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        29,
+        93
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        29,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 19,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        103,
+        63
+      ],
+      "near": false,
+      "success": true,
+      "calls": 3,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        84,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        69,
+        67
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 303,
+      "start": [
+        96,
+        28
+      ],
+      "near": true,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        15,
+        25
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        73,
+        13
+      ],
+      "near": true,
+      "success": true,
+      "calls": 12,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        1,
+        54
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        98,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        16,
+        73
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        107,
+        65
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        16,
+        102
+      ],
+      "near": false,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        56,
+        37
+      ],
+      "near": true,
+      "success": true,
+      "calls": 21,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        25,
+        95
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        70,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        17,
+        105
+      ],
+      "near": false,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        1,
+        22
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        97,
+        107
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        1,
+        93
+      ],
+      "near": true,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        105,
+        103
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        1,
+        8
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        36,
+        92
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        107,
+        53
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        37,
+        97
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        23,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        27,
+        80
+      ],
+      "near": false,
+      "success": true,
+      "calls": 16,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        96,
+        40
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        25,
+        31
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        50,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        83,
+        83
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        43,
+        42
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        8,
+        3
+      ],
+      "near": false,
+      "success": true,
+      "calls": 19,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        45,
+        71
+      ],
+      "near": true,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        67,
+        13
+      ],
+      "near": false,
+      "success": true,
+      "calls": 16,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        107,
+        13
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        43,
+        25
+      ],
+      "near": false,
+      "success": true,
+      "calls": 28,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        1,
+        77
+      ],
+      "near": true,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        9,
+        3
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        44,
+        72
+      ],
+      "near": true,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        16,
+        84
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        78,
+        12
+      ],
+      "near": true,
+      "success": true,
+      "calls": 40,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        90,
+        95
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        79,
+        13
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        32,
+        88
+      ],
+      "near": false,
+      "success": true,
+      "calls": 21,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        107,
+        14
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        78,
+        70
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        4,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        102,
+        19
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        29,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        58,
+        19
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        1,
+        31
+      ],
+      "near": true,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        104,
+        57
+      ],
+      "near": false,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        55,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        69,
+        54
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        39,
+        40
+      ],
+      "near": true,
+      "success": true,
+      "calls": 12,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        40,
+        98
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        76,
+        53
+      ],
+      "near": true,
+      "success": true,
+      "calls": 18,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        44,
+        8
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        88,
+        16
+      ],
+      "near": true,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        49,
+        39
+      ],
+      "near": false,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        81,
+        13
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        52,
+        33
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        39,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        102,
+        1
+      ],
+      "near": false,
+      "success": true,
+      "calls": 21,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        50,
+        58
+      ],
+      "near": true,
+      "success": true,
+      "calls": 20,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        40,
+        100
+      ],
+      "near": false,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        101,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 18,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        7,
+        60
+      ],
+      "near": false,
+      "success": true,
+      "calls": 31,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        12,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        70,
+        79
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        1,
+        76
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        94,
+        14
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        1,
+        12
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        98,
+        43
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        80,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 16,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        21,
+        2
+      ],
+      "near": false,
+      "success": true,
+      "calls": 18,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        1,
+        106
+      ],
+      "near": true,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        103,
+        20
+      ],
+      "near": false,
+      "success": true,
+      "calls": 4,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        59,
+        44
+      ],
+      "near": true,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        7,
+        50
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        44,
+        72
+      ],
+      "near": true,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        58,
+        22
+      ],
+      "near": false,
+      "success": true,
+      "calls": 21,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        107,
+        36
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        90,
+        8
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        47,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        41,
+        83
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        89,
+        17
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        3,
+        71
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        22,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        14,
+        103
+      ],
+      "near": false,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        107,
+        89
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        15,
+        107
+      ],
+      "near": false,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        42,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        88,
+        59
+      ],
+      "near": false,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        1,
+        100
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        51,
+        56
+      ],
+      "near": false,
+      "success": true,
+      "calls": 20,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        9,
+        55
+      ],
+      "near": true,
+      "success": true,
+      "calls": 33,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        83,
+        83
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        9,
+        60
+      ],
+      "near": true,
+      "success": true,
+      "calls": 24,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        47,
+        7
+      ],
+      "near": false,
+      "success": true,
+      "calls": 29,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        16,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        84,
+        6
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        25,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        51,
+        27
+      ],
+      "near": false,
+      "success": true,
+      "calls": 12,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 404,
+      "start": [
+        90,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 32,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        29,
+        83
+      ],
+      "near": false,
+      "success": true,
+      "calls": 30,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        40,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        58,
+        91
+      ],
+      "near": false,
+      "success": true,
+      "calls": 18,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        46,
+        70
+      ],
+      "near": true,
+      "success": true,
+      "calls": 22,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        66,
+        93
+      ],
+      "near": false,
+      "success": true,
+      "calls": 18,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        89,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        57,
+        92
+      ],
+      "near": false,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        106,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        106,
+        21
+      ],
+      "near": false,
+      "success": true,
+      "calls": 4,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        59,
+        43
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        10,
+        29
+      ],
+      "near": false,
+      "success": true,
+      "calls": 12,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        73,
+        53
+      ],
+      "near": true,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        82,
+        87
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        107,
+        61
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        106,
+        55
+      ],
+      "near": false,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        1,
+        102
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        65,
+        89
+      ],
+      "near": false,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        107,
+        18
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        94,
+        4
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        38,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 16,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        22,
+        97
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        1,
+        21
+      ],
+      "near": true,
+      "success": true,
+      "calls": 12,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        58,
+        20
+      ],
+      "near": false,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        46,
+        70
+      ],
+      "near": true,
+      "success": true,
+      "calls": 20,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        28,
+        13
+      ],
+      "near": false,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        29,
+        78
+      ],
+      "near": true,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        22,
+        105
+      ],
+      "near": false,
+      "success": true,
+      "calls": 22,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        79,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 63,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        105,
+        2
+      ],
+      "near": false,
+      "success": true,
+      "calls": 3,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        44,
+        43
+      ],
+      "near": true,
+      "success": true,
+      "calls": 22,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        9,
+        16
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        67,
+        15
+      ],
+      "near": true,
+      "success": true,
+      "calls": 16,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        58,
+        96
+      ],
+      "near": false,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        48,
+        66
+      ],
+      "near": true,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        61,
+        18
+      ],
+      "near": false,
+      "success": true,
+      "calls": 28,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        38,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        73,
+        63
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        22,
+        39
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        12,
+        29
+      ],
+      "near": false,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        65,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        88,
+        12
+      ],
+      "near": false,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        72,
+        53
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        75,
+        3
+      ],
+      "near": false,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        46,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        2,
+        22
+      ],
+      "near": false,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        15,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        34,
+        91
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        107,
+        78
+      ],
+      "near": true,
+      "success": true,
+      "calls": 2,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        61,
+        102
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        76,
+        53
+      ],
+      "near": true,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        2,
+        62
+      ],
+      "near": false,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        100,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        66,
+        88
+      ],
+      "near": false,
+      "success": true,
+      "calls": 11,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        107,
+        88
+      ],
+      "near": true,
+      "success": true,
+      "calls": 4,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        56,
+        6
+      ],
+      "near": false,
+      "success": true,
+      "calls": 21,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        1,
+        71
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        64,
+        97
+      ],
+      "near": false,
+      "success": true,
+      "calls": 18,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        70,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 15,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        101,
+        100
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        107,
+        37
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        20,
+        87
+      ],
+      "near": false,
+      "success": true,
+      "calls": 19,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        98,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 10,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        92,
+        49
+      ],
+      "near": false,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        1,
+        85
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        79,
+        61
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        57,
+        39
+      ],
+      "near": true,
+      "success": true,
+      "calls": 22,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        51,
+        7
+      ],
+      "near": false,
+      "success": true,
+      "calls": 23,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        93,
+        21
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        47,
+        35
+      ],
+      "near": false,
+      "success": true,
+      "calls": 25,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        107,
+        22
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        106,
+        12
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        11,
+        66
+      ],
+      "near": true,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        100,
+        91
+      ],
+      "near": false,
+      "success": true,
+      "calls": 13,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        97,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        22,
+        15
+      ],
+      "near": false,
+      "success": true,
+      "calls": 19,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        41,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        104,
+        106
+      ],
+      "near": false,
+      "success": true,
+      "calls": 3,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        67,
+        15
+      ],
+      "near": true,
+      "success": true,
+      "calls": 16,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        1,
+        85
+      ],
+      "near": false,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        21,
+        39
+      ],
+      "near": true,
+      "success": true,
+      "calls": 27,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        66,
+        12
+      ],
+      "near": false,
+      "success": true,
+      "calls": 18,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        46,
+        70
+      ],
+      "near": true,
+      "success": true,
+      "calls": 18,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        4,
+        27
+      ],
+      "near": false,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        45,
+        71
+      ],
+      "near": true,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        16,
+        84
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        95,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 5,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        12,
+        17
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        86,
+        15
+      ],
+      "near": true,
+      "success": true,
+      "calls": 17,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        98,
+        98
+      ],
+      "near": false,
+      "success": true,
+      "calls": 8,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        28,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        22,
+        97
+      ],
+      "near": false,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        107,
+        12
+      ],
+      "near": true,
+      "success": true,
+      "calls": 7,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        79,
+        93
+      ],
+      "near": false,
+      "success": true,
+      "calls": 14,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        19,
+        75
+      ],
+      "near": true,
+      "success": true,
+      "calls": 16,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        20,
+        81
+      ],
+      "near": false,
+      "success": true,
+      "calls": 20,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        1,
+        45
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        103,
+        73
+      ],
+      "near": false,
+      "success": true,
+      "calls": 9,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        42,
+        1
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        9,
+        66
+      ],
+      "near": false,
+      "success": true,
+      "calls": 18,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "seed": 505,
+      "start": [
+        92,
+        107
+      ],
+      "near": true,
+      "success": true,
+      "calls": 6,
+      "invalid": 0,
+      "infeasible": 0
+    }
+  ],
+  "model": "scenario_02/assets/models/transfer/scene02_transfer_best.pt"
+}

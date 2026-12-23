@@ -1,0 +1,75 @@
+{
+  "seed": 42,
+  "pretrained": "data/test_case_2/models/final_model.zip",
+  "resume": null,
+  "sha": "375cc4d979b75f55e68f2cc53e2d40f5584e3d87db6de177cf9e9ab0c2c998bf",
+  "validation": [
+    {
+      "steps": 0,
+      "episodes": 0,
+      "count": 50,
+      "success_rate": 1.0,
+      "mean": 39.5,
+      "median": 21.0,
+      "maximum": 164,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "steps": 1211,
+      "episodes": 58,
+      "count": 50,
+      "success_rate": 1.0,
+      "mean": 18.96,
+      "median": 14.0,
+      "maximum": 58,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "steps": 2407,
+      "episodes": 149,
+      "count": 50,
+      "success_rate": 1.0,
+      "mean": 17.94,
+      "median": 15.0,
+      "maximum": 75,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "steps": 3602,
+      "episodes": 263,
+      "count": 50,
+      "success_rate": 1.0,
+      "mean": 14.26,
+      "median": 12.5,
+      "maximum": 43,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "steps": 4806,
+      "episodes": 396,
+      "count": 50,
+      "success_rate": 1.0,
+      "mean": 12.56,
+      "median": 10.5,
+      "maximum": 33,
+      "invalid": 0,
+      "infeasible": 0
+    },
+    {
+      "steps": 6011,
+      "episodes": 529,
+      "count": 50,
+      "success_rate": 1.0,
+      "mean": 12.3,
+      "median": 10.0,
+      "maximum": 60,
+      "invalid": 0,
+      "infeasible": 0
+    }
+  ],
+  "best_step": 6011
+}

@@ -1,0 +1,42 @@
+{
+  "simulation_csv_dir": "E:/scene2_results",
+  "recursive": false,
+  "grid": {
+    "source": "simulation_filenames",
+    "expected_nx": 109,
+    "expected_ny": 108,
+    "longitude_min": 102.84800300,
+    "longitude_max": 102.85333574,
+    "latitude_min": 24.61401400,
+    "latitude_max": 24.61884395,
+    "filename_precision": 8
+  },
+  "decision_space": {
+    "center_lon": 102.85067205,
+    "center_lat": 24.61644034
+  },
+  "success_criteria": {
+    "time_column": "仿真时间",
+    "target_name_column": "目标名称",
+    "time_limit_seconds": 2100,
+    "required_targets": ["水下静目标_1", "水下静目标_2"]
+  },
+  "feasibility": {
+    "outer_boundary_already_applied": true,
+    "apply_internal_circles": true
+  },
+  "internal_infeasible_regions": {
+    "circles": [
+      {"name": "circle_1", "local_x_m": -122.2, "local_y_m": 19.0, "radius_m": 100.0},
+      {"name": "circle_2", "local_x_m": 111.5, "local_y_m": -105.4, "radius_m": 100.0}
+    ]
+  },
+  "validation": {
+    "fail_on_duplicate_node": true,
+    "fail_on_missing_grid_node": true,
+    "fail_on_csv_parse_error": true
+  },
+  "output": {
+    "output_root": "E:/scenario_02/data/simulation_processed"
+  }
+}

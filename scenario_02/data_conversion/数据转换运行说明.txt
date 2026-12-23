@@ -1,0 +1,93 @@
+E:\RL\RL_Boundary\scenario_02\assets\configs\simulation_conversion_config.json：中首先注意配置路径指向仿真数据位置和输出位置：
+"simulation_csv_dir": "E:/scene2_results",
+和
+"output_root": "E:/scenario_02/data/simulation_processed"
+
+
+比如你要把成功阈值从 35 min 改成 25 min：
+
+先打开：
+
+```text
+E:\RL\RL_Boundary\scenario_02\assets\configs\simulation_conversion_config.json
+```
+
+把：
+
+```json
+"time_limit_seconds": 2100
+```
+
+改成：
+
+```json
+"time_limit_seconds": 1500
+```
+
+因为：
+
+```text
+25 min = 1500 s
+```
+
+然后重新执行转换器。
+
+如果用 CMD：
+
+```bat
+cd /d E:\RL\RL_Boundary
+python -m scenario_02.data_conversion.convert_simulation --config scenario_02/assets/configs/simulation_conversion_config.json
+```
+
+运行成功后，会生成新的独立目录，例如：
+
+```text
+E:\RL\RL_Boundary\scenario_02\data\simulation_processed\
+└── run_20261219_xxxxxx_xxxxxxxx\
+    ├── decision_space.csv
+    ├── decision_space_config.json
+    ├── conversion_report.json
+    └── classification_details.csv
+```
+
+这套新数据就是按 **25 min阈值**重新判定出的0/1结果。
+
+然后打开：
+
+```text
+E:\RL\RL_Boundary\scenario_02\assets\configs\search_config.json
+```
+
+把数据路径改成刚生成的新 run，例如：
+
+```json
+"decision_space_path": "data/simulation_processed/run_20261219_xxxxxx_xxxxxxxx/decision_space.csv",
+"decision_space_config_path": "data/simulation_processed/run_20261219_xxxxxx_xxxxxxxx/decision_space_config.json"
+```
+
+`model_path` 如果暂时不换模型，就继续保持：
+
+```text
+assets/baseline_proxy/dqn_best.pt
+```
+
+最后启动主程序：
+
+```bat
+cd /d E:\RL\RL_Boundary
+python main.py
+```
+
+所以以后你可以记成很简单的四步：
+
+```text
+改 simulation_conversion_config.json
+↓
+重新运行 convert_simulation
+↓
+search_config.json 指向新的 run
+↓
+python main.py
+```
+
+唯一建议是：每次换阈值后，先快速看一下新 run 里的 `conversion_report.json`，确认 `label_0_count / label_1_count` 和没有解析错误，再启动 GUI。

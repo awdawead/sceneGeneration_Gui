@@ -1,0 +1,183 @@
+目前本地电脑两个文件已经替换：
+D:\RL_Boundary\scenario_04\rl_boundary\train_dqn.py
+D:\RL_Boundary\scenario_04\rl_boundary\evaluate_dqn.py
+
+这两个文件迁移到仿真电脑上就可以：
+E:\RL\sceneGeneration_Gui\scenario_04\rl_boundary\train_dqn.py
+E:\RL\sceneGeneration_Gui\scenario_04\rl_boundary\evaluate_dqn.py
+
+第一，备份当前模型目录：
+E:\RL\sceneGeneration_Gui\scenario_04\assets\models
+
+建议复制成：
+E:\RL\sceneGeneration_Gui\scenario_04\assets\models_backup_proxy
+
+第二，确认当前 search_config.json 指向的还是这次真实仿真数据生成的：
+decision_space.csv
+decision_space_config.json
+并且两者来自同一个 run_xxx 目录
+
+==============================================
+对，用 CMD 最方便，而且现在你已经把关键准备都做好了：旧模型已备份、`search_config.json` 已经指向真实仿真数据、训练代码也已经同步。接下来基本就是几条命令。
+
+先在仿真电脑打开 CMD，进入 GUI 工程根目录：
+
+```bat
+cd /d E:\RL\sceneGeneration_Gui
+```
+
+可以先做一次很安全的入口检查：
+
+```bat
+C:\Users\admin\Desktop\RL\boundary_rl_gui\python.exe -B -m scenario_04.rl_boundary.train_dqn --help
+```
+
+如果正常看到 `--resume`、`--pretrained` 等参数，说明训练入口和 Python 环境都没问题。
+
+然后第一次我建议直接做**基于旧代理模型的真实数据微调**，执行：
+
+```bat
+C:\Users\admin\Desktop\RL\boundary_rl_gui\python.exe -B -m scenario_04.rl_boundary.train_dqn --pretrained "E:\RL\sceneGeneration_Gui\scenario_04\assets\models_backup_proxy\dqn_best.pt"
+```
+
+这条命令的含义就是：
+
+```text
+加载：
+models_backup_proxy\dqn_best.pt
+        ↓
+使用 search_config.json 当前指向的真实仿真 decision_space
+        ↓
+读取 dqn_config.json 的训练参数
+        ↓
+继续学习，但不是恢复旧优化器状态
+        ↓
+生成新的模型
+```
+
+这里用 `--pretrained` 是对的，不要用 `--resume`。`--resume` 是同一次训练中断后继续使用的。
+
+### 训练过程中你会看到什么
+
+CMD 会逐步出现类似：
+
+```text
+100  xxxx  (...)  ...
+200  xxxx  (...)  ...
+300  xxxx  (...)  ...
+```
+
+你现在的训练代码会在达到验证间隔时输出：
+
+```text
+episode
+累计训练 step
+验证 score
+运行信息
+```
+
+其中最值得关注的是验证结果里的：
+
+```text
+boundary_find_rate
+```
+
+它表示验证阶段找到目标边界的成功率。
+
+训练模型会写到现有：
+
+```text
+E:\RL\sceneGeneration_Gui\scenario_04\assets\models\
+```
+
+主要包括：
+
+```text
+dqn_best.pt
+dqn_latest.pt
+dqn_checkpoint.pt
+```
+
+所以你之前备份：
+
+```text
+models_backup_proxy
+```
+
+非常重要。现在即使新模型效果不好，也随时能恢复原模型。
+
+### 有一点现在先确认清楚
+
+这次训练用的“随机种子”**不是 GUI 页面上那个 44**。
+
+训练程序读取的是：
+
+```text
+scenario_04\assets\configs\dqn_config.json
+```
+
+里面的：
+
+```json
+"seed": ...
+```
+
+而 GUI 页面里的随机种子主要用于搜索阶段的随机起点/搜索复现。
+
+所以第一次微调时，`dqn_config.json` 先不用为了 GUI 的 44 特意改动，保持当前训练配置即可。这样变量少，方便比较。
+
+### 训练完成以后不要马上做第二轮训练
+
+先直接用 GUI 测新生成的：
+
+```text
+assets\models\dqn_best.pt
+```
+
+如果你当前 `search_config.json` 的模型路径本来就是这个文件，那么重新启动 GUI 后就会直接使用新的微调模型。
+
+然后用我们之前已经测过的几个随机种子，比如：
+
+```text
+42
+44
+52
+```
+
+做同样的真实数据搜索。
+
+比如记录：
+
+| 模型 | seed 42 | seed 44 | seed 52 |
+|---|---|---|---|
+| 原代理模型 | 失败 | 成功 | 失败 |
+| 真实数据微调模型 | ? | ? | ? |
+
+如果微调以后明显变成：
+
+```text
+42 成功
+44 成功
+52 成功
+```
+
+或者成功率明显提高，就说明真实数据微调是有效的。
+
+如果反而变差，也没关系，因为旧模型完整保存在：
+
+```text
+models_backup_proxy
+```
+
+可以立即恢复。
+
+所以现在可以直接执行这三步：
+
+```bat
+cd /d E:\RL\sceneGeneration_Gui
+
+C:\Users\admin\Desktop\RL\boundary_rl_gui\python.exe -B -m scenario_04.rl_boundary.train_dqn --help
+
+C:\Users\admin\Desktop\RL\boundary_rl_gui\python.exe -B -m scenario_04.rl_boundary.train_dqn --pretrained "E:\RL\sceneGeneration_Gui\scenario_04\assets\models_backup_proxy\dqn_best.pt"
+```
+

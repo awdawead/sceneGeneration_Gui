@@ -26,6 +26,7 @@ from PyQt6.QtWidgets import (
     QMessageBox,
     QAbstractItemView,
     QScrollArea,
+    QHeaderView,
 )
 
 from app.ui.widgets.visuals import section_heading, tech_icon
@@ -207,15 +208,16 @@ class ScenarioTwoPage(QWidget):
             foot = QVBoxLayout(footer)
             foot.setContentsMargins(0, 0, 0, 0)
             foot.setSpacing(3)
-            legend = "蓝色：结果0　粉色：结果1　灰色：不可行"
+            legend = "蓝色点：失败场景　粉色点：成功场景　灰色：不可行"
             if plot.truth:
                 self.grid_summary, self.class_summary = QLabel(), QLabel()
+                self.grid_summary.setVisible(False)
                 foot.addWidget(self.grid_summary)
                 foot.addWidget(self.class_summary)
             else:
                 foot.addWidget(self.summary)
                 foot.addWidget(self.progress)
-                legend = "绿框：智能体起始点　白菱形：智能体终止点　金环：填充起点"
+                legend = "绿框：智能体起点　白菱形：智能体末点　金环：填充起点"
             text = QLabel(legend)
             text.setObjectName("muted")
             text.setWordWrap(True)
@@ -230,19 +232,23 @@ class ScenarioTwoPage(QWidget):
             "优化过程数据",
             "chart",
             [
-                "序号",
-                "阶段",
+                "评估序号",
                 "X",
                 "Y",
-                "可行性",
-                "结果",
-                "调用来源",
-                "目标命中",
+                "二值结果",
+                "行",
+                "列",
                 "决策/轮次",
-                "累计调用",
+                "动作",
+                "评估类型",
+                "缓存命中",
+                "确认种子",
+                "耗时(ms)",
+                "阶段",
+                "关键场景",
             ],
         )
-        self.seeds = self.table("已确认种子", "target", ["类型", "X", "Y", "结果", "目标标签"])
+        self.seeds = self.table("已确认种子点", "target", ["类型", "X", "Y", "结果", "目标标签"])
         self.targets = self.table(
             "关键场景集合", "layers", ["序号", "X", "Y", "结果", "发现来源", "决策/轮次"]
         )
@@ -258,7 +264,7 @@ class ScenarioTwoPage(QWidget):
         )
         self.initial_values = {key: box.value() for key, box in self.settings.items()}
         self._clear_results()
-        self.logs.append(f'已加载数据 {self.paths["decision_space_path"]}，有效节点 {n}')
+        self.logs.append(f'已加载数据 {self.paths["decision_space_path"]}，共 {n} 个场景')
         self.target.currentIndexChanged.connect(self.switch_target)
         for box in self.settings.values():
             box.valueChanged.connect(self.preview)
@@ -427,7 +433,9 @@ class ScenarioTwoPage(QWidget):
         view.setModel(model)
         view.verticalHeader().hide()
         view.setAlternatingRowColors(True)
+        view.setTextElideMode(Qt.TextElideMode.ElideNone)
         view.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        view.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         for i, name in enumerate(headers):
             view.setColumnWidth(
                 i,
@@ -454,7 +462,7 @@ class ScenarioTwoPage(QWidget):
         self.trial_count = QLabel("0")
         field(trial, "单次试验调用次数", self.trial_count)
         opt = group(self.controls, "优化试验")
-        self.seed_button = button("强化学习初始边界生成", lambda: self.start("seed"))
+        self.seed_button = button("强化学习初值生成", lambda: self.start("seed"))
         self.fill_button = button("种子填充场景优化", lambda: self.start("fill"))
         self.full_button = button("运行完整试验", lambda: self.start("full"))
         self.full_button.setObjectName("primary")
@@ -472,11 +480,11 @@ class ScenarioTwoPage(QWidget):
         opt.addWidget(self.export_button, 4, 0, 1, 2)
 
     def panel_status(self):
-        row = self.panel("运行状态", "pulse")
+        row = self.panel("技术指标", "pulse")
         for title, items in [
-            ("真值", ["遍历性场景总次数", "目标场景次数", "目标场景比例真值"]),
-            ("搜索结果", ["已发现目标场景次数", "已发现目标场景比例", "目标比例估计误差"]),
-            ("试验效率", ["仿真试验调用次数", "遍历性试验总次数", "数字试验效率提升"]),
+            ("真值", ["总场景个数", "成功场景个数", "成功率"]),
+            ("搜索结果", ["已发现目标场景个数", "成功率估计结果", "成功率估计误差"]),
+            ("试验效率", ["累计调用数字仿真次数", "遍历性场景总个数", "数字试验效率提升"]),
             ("运行概况", ["状态", "数字试验运行次数", "已生成初值个数"]),
         ]:
             grid = group(row, title)
@@ -485,13 +493,13 @@ class ScenarioTwoPage(QWidget):
                 label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 self.metrics[name] = label
                 field(grid, name, label)
-        self.metrics["目标比例估计误差"].setToolTip(
-            "真值比例与已发现比例之差的绝对值 ÷ 真值比例。已发现比例仅为下限。"
+        self.metrics["成功率估计误差"].setToolTip(
+            "真值成功率与已发现成功率之差的绝对值 ÷ 真值成功率。已发现比例仅为下限。"
         )
-        self.metrics["已发现目标场景比例"].setToolTip(
-            "已发现目标数 ÷ 有效节点数。属于目标比例的下限，不代表无偏概率估计。"
+        self.metrics["成功率估计结果"].setToolTip(
+            "已发现目标场景个数 ÷ 总场景个数。属于当前搜索结果的估计值。"
         )
-        self.metrics["数字试验效率提升"].setToolTip("（有效节点数 − 两阶段去重调用）÷ 有效节点数")
+        self.metrics["数字试验效率提升"].setToolTip("（总场景个数 − 累计调用数字仿真次数）÷ 总场景个数")
 
     def parameter_panel(self):
         grid = group(self.parameters, "决策变量（°）" if self.d.geographic else "决策变量")
@@ -521,7 +529,7 @@ class ScenarioTwoPage(QWidget):
         grid.setColumnStretch(3, 1)
         self.grid_info = QLabel()
         self.grid_info.setObjectName("muted")
-        self.grid_info.setText("经纬度范围从真实离散网格节点中选择；基础网格物理间隔为5 m。")
+        self.grid_info.setText("经纬度范围从真实离散网格场景中选择；基础网格物理间隔为5 m。")
         self.grid_info.setWordWrap(True)
         grid.addWidget(self.grid_info, 3, 0, 1, 4)
         self.apply_button = button("应用", self.apply_grid)
@@ -594,8 +602,8 @@ class ScenarioTwoPage(QWidget):
             indices = self.selection()
             a, b = map(len, indices)
             self.grid_info.setText(
-                f"决策网格：{a} × {b} = {a*b} 个节点。"
-                "经纬度范围从真实离散网格节点中选择；基础网格物理间隔为5 m。"
+                f"决策网格：{a} × {b} = {a*b} 个场景。"
+                "经纬度范围从真实离散网格场景中选择；基础网格物理间隔为5 m。"
             )
         except ValueError as exc:
             self.grid_info.setText(str(exc))
@@ -757,10 +765,9 @@ class ScenarioTwoPage(QWidget):
             f"网格 {self.d.shape[0]} × {self.d.shape[1]} = {info['total_nodes']}　·　有效 {n}　·　不可行 {info['infeasible_nodes']}"
         )
         self.class_summary.setText(
-            "　　".join(
-                f"结果 {i}：{info[f'label_{i}_nodes']}（{pct(info[f'label_{i}_nodes'],n)}）"
-                for i in (0, 1)
-            )
+            f"失败场景个数：{info['label_0_nodes']}　·　"
+            f"成功场景个数：{info['label_1_nodes']}　·　"
+            f"成功率：{pct(info['label_1_nodes'], n)}"
         )
         self.trials.clear()
         for entry, axis, i in zip(self.inputs, self.d.display_axes, self.d.valid[0]):
@@ -878,17 +885,16 @@ class ScenarioTwoPage(QWidget):
             i = len(self.process.rows) + len(rows) + 1
             v = e["binary_result"]
             hit = v == t
+            stage = "强化学习初值生成" if e["stage"] == "rl" else "种子填充场景优化"
+            self.counts.add(e, e["stage"] == "rl")
             rows.append(
                 (
                     i,
-                    "智能体" if e["stage"] == "rl" else "种子填充",
                     *self.coordinates(e),
-                    "可行",
                     v,
-                    source(e),
+                    e["index"][0], e["index"][1], e["round"],
+                    e.get("action", "—"), source(e), "否", "—", "—", stage,
                     "是" if hit else "否",
-                    e["round"],
-                    self.counts.add(e, e["stage"] == "rl"),
                 )
             )
             p = tuple(e["index"])
@@ -919,19 +925,21 @@ class ScenarioTwoPage(QWidget):
         found = len(self.found)
         usage = pct(calls, self.limit)
         self.summary.setText(
-            f"智能体新增 {self.counts.rl} 次 + 填充新增 {new_fill} 次　·　目标 {t}　·　已发现 {found} / {total}（{pct(found,total)}）"
+            f"累计调用数字仿真次数：{calls} 次　·　智能体 {self.counts.rl} 次 + 种子填充 {new_fill} 次　·　"
+            f"目标结果 {t}　·　已发现 {found} / {total}（{pct(found,total)}）"
         )
         self.progress.setRange(0, 10000)
         self.progress.setValue(round(10000 * calls / self.limit) if self.limit else 0)
         self.progress.setFormat(
-            f"累计实际调用 / 理论评价预算上限　{calls} / {self.limit} 次（{usage}）"
+            f"累计调用数字仿真次数 / 理论调用预算上限　{calls} / {self.limit} 次（{usage}）"
         )
         self.progress.setToolTip(
             "累计调用按两阶段唯一节点统计，预算为两阶段评价上限之和。智能体按实际调用预算，填充首轮 1 次，后续每轮最多局部候选＋全局采样，受可行数和额外预算限制。单次试验另计。"
         )
         self.stats = {
-            "总节点数": info["total_nodes"],
-            "有效节点数": n,
+            "总场景个数": info["total_nodes"],
+            "成功场景个数": info["label_1_nodes"],
+            "成功率": pct(info["label_1_nodes"], n),
             "不可行节点数": info["infeasible_nodes"],
             "结果0": info["label_0_nodes"],
             "结果1": info["label_1_nodes"],
@@ -939,10 +947,14 @@ class ScenarioTwoPage(QWidget):
             "目标真值数量": total,
             "已发现目标数量": found,
             "目标覆盖率": pct(found, total),
+            "已发现目标场景个数": found,
+            "成功率估计结果": pct(found, n),
+            # Keep the machine-readable field for existing exports/tests.
             "已发现目标场景比例": pct(found, n),
             "智能体实际调用": a,
             "填充实际调用": new_fill,
             "填充阶段评价次数": b,
+            "累计调用数字仿真次数": calls,
             "累计实际调用": calls,
             "理论调用上限": self.limit,
             "调用预算使用率": usage,
@@ -953,13 +965,9 @@ class ScenarioTwoPage(QWidget):
         }
         self.stats.update(
             {
-                "遍历性场景总次数": n,
-                "目标场景次数": total,
-                "目标场景比例真值": pct(total, n),
-                "已发现目标场景次数": found,
-                "目标比例估计误差": pct(abs(total - found), total),
-                "仿真试验调用次数": calls,
-                "遍历性试验总次数": n,
+                "遍历性场景总个数": n,
+                "已发现目标场景个数": found,
+                "成功率估计误差": pct(abs(total - found), total),
                 "数字试验运行次数": calls,
                 "已生成初值个数": int(self.boundary is not None),
             }

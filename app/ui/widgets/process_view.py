@@ -28,7 +28,7 @@ class ProcessView(QFrame):
         divider.setFixedHeight(1)
         layout.addWidget(divider)
         self.canvas = PlotCanvas("", kind="trajectory" if trajectory else "truth")
-        self.canvas.setMinimumHeight(420)
+        self.canvas.setFixedHeight(420)
         layout.addWidget(self.canvas, 1)
         self.summary = QLabel()
         self.summary.setObjectName("progressText")
@@ -40,12 +40,13 @@ class ProcessView(QFrame):
             self.progress.setFixedHeight(20)
             layout.addWidget(self.progress)
             legend = ("青实线：策略调用　橙虚线：全局跳转　紫点线：边界细化　箭头：调用方向\n"
-                      "绿框：智能体起点　白菱形：智能体末点　金环：填充起点　蓝点：0　粉点：1")
+                      "绿框：智能体起点　白菱形：智能体末点　金环：填充起点　蓝色点：失败场景　粉色点：成功场景（关键场景）")
         else:
+            self.summary.setVisible(False)
             self.distribution = QLabel()
             self.distribution.setObjectName("progressText")
             layout.addWidget(self.distribution)
-            legend = "蓝点：结果 0 · 粉点：结果 1（关键场景）"
+            legend = "蓝色点：失败场景 · 粉色点：成功场景（关键场景）"
         self.legend = QLabel(legend)
         self.legend.setWordWrap(True)
         self.legend.setObjectName("muted" if trajectory else "progressText")
@@ -55,6 +56,12 @@ class ProcessView(QFrame):
         else:
             self.legend.setMinimumHeight(34)
         layout.addWidget(self.legend)
+        self.recommendation = QLabel()
+        self.recommendation.setObjectName("progressText")
+        self.recommendation.setWordWrap(True)
+        self.recommendation.setMinimumHeight(42)
+        self.recommendation.setVisible(not trajectory)
+        layout.addWidget(self.recommendation)
 
     def set_truth(self, dataset, grid):
         layers = ([], [])
@@ -66,10 +73,49 @@ class ProcessView(QFrame):
         zeros, ones = map(len, layers)
         self.truth_counts = zeros, ones
         missing = len(grid.points) - zeros - ones
-        self.summary.setText(f"网格：{grid.shape[0]} × {grid.shape[1]}   ·   共 {len(grid.points)} 个节点")
+        self.summary.setText(f"网格：{grid.shape[0]} × {grid.shape[1]}   ·   共 {len(grid.points)} 个场景")
         ratio = f"{ones / (zeros + ones):.2%}" if zeros + ones else "—"
-        self.distribution.setText(f"结果 0：{zeros}    ·    结果 1：{ones}    ·    结果 1 占比：{ratio}"
+        self.distribution.setText(f"失败场景个数：{zeros}    ·    成功场景个数：{ones}    ·    成功率：{ratio}"
                                   + (f"    ·    无数据：{missing}" if missing else ""))
+        self.recommendation.setText(self._recommendation_text(layers[1], grid))
+
+    def _recommendation_text(self, successful_points, grid):
+        """Return up to two bounding-box suggestions for connected success areas."""
+        coordinates = {(round(a, 10), round(b, 10)): (row, col)
+                       for row, a in enumerate(grid.axis_a)
+                       for col, b in enumerate(grid.axis_b)}
+        positive = {coordinates[(round(a, 10), round(b, 10))]
+                    for a, b in successful_points
+                    if (round(a, 10), round(b, 10)) in coordinates}
+        components = []
+        while positive:
+            seed = positive.pop()
+            component = {seed}
+            stack = [seed]
+            while stack:
+                row, col = stack.pop()
+                for neighbor in ((row - 1, col), (row + 1, col),
+                                 (row, col - 1), (row, col + 1)):
+                    if neighbor in positive:
+                        positive.remove(neighbor)
+                        component.add(neighbor)
+                        stack.append(neighbor)
+            components.append(component)
+        components.sort(key=len, reverse=True)
+        if not components:
+            return "场景布放建议：暂无连续成功区域。"
+        suggestions = ["场景布放建议："]
+        for index, component in enumerate(components[:2], 1):
+            rows = [row for row, _ in component]
+            cols = [col for _, col in component]
+            a_min, a_max = grid.axis_a[min(rows)], grid.axis_a[max(rows)]
+            b_min, b_max = grid.axis_b[min(cols)], grid.axis_b[max(cols)]
+            unit = self.canvas.speed_unit
+            suggestions.append(
+                f"{index}. 建议布放速度为 {b_min:g}～{b_max:g} {unit}，"
+                f"释放时间为 {a_min:g}～{a_max:g} s 的区域（{len(component)} 个连续场景）"
+            )
+        return "\n".join(suggestions)
 
     @staticmethod
     def filling_limit(nodes, rounds):
@@ -81,7 +127,7 @@ class ProcessView(QFrame):
             config.max_evaluations, self.filling_limit(nodes, config.filling_max_iterations))
         self.progress.setToolTip(
             f"智能体预算 {budget} 次 + 本次计入的填充上限 {fill} 次。\n"
-            "填充上限取节点数与 1 + 4 ×（轮数上限 − 1）的较小值。跨阶段复验计次，缓存命中不计。\n"
+            "填充上限取场景数与 1 + 4 ×（轮数上限 − 1）的较小值。跨阶段复验计次，缓存命中不计。\n"
             "一次决策或填充迭代可调用多次。算法可提前结束，预算使用率不一定达到 100%。")
         self.progress.setRange(0, budget + fill)
         self._show_calls(max(0, self.progress.value()))
@@ -89,7 +135,7 @@ class ProcessView(QFrame):
     def _show_calls(self, total):
         limit = self.progress.maximum()
         self.progress.setValue(total)
-        self.progress.setFormat(f"累计实际调用 / 理论调用上限   {total} / {limit} 次  ({total/limit:.2%})")
+        self.progress.setFormat(f"累计调用数字仿真次数 / 理论调用上限   {total} / {limit} 次  ({total/limit:.2%})")
 
     def set_search(self, trajectory, filling, config):
         self.canvas.set_data([], list(trajectory), filling)
@@ -102,6 +148,6 @@ class ProcessView(QFrame):
             seed = filling[0]
             source = "随机初值" if seed.kind == "random_initial" else "智能体初值"
             origin = f"   ·   {source} ({seed.a:g} s, {seed.b:g} {self.canvas.speed_unit})"
-        self.summary.setText(f"累计实际调用：{total} 次   ·   智能体 {agent} 次 + 种子填充 {fill} 次{origin}")
+        self.summary.setText(f"累计调用数字仿真次数：{total} 次   ·   智能体 {agent} 次 + 种子填充 {fill} 次{origin}")
         self._show_calls(total)
         return total

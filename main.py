@@ -9,6 +9,24 @@ from app.ui.main_window import MainWindow
 from app.services.result_summary import APPLICATION_NAME
 
 
+def _set_dark_title_bar(window):
+    """Make the native Windows caption follow the application's dark theme."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        hwnd = int(window.winId())
+        dwmapi = ctypes.windll.dwmapi
+        # DWMWA_USE_IMMERSIVE_DARK_MODE, DWMWA_CAPTION_COLOR and
+        # DWMWA_TEXT_COLOR. COLORREF values are encoded as 0x00BBGGRR.
+        for attribute, value in ((20, 1), (35, 0x00261403), (36, 0x00FFF9F0)):
+            color = ctypes.c_int(value)
+            dwmapi.DwmSetWindowAttribute(hwnd, attribute, ctypes.byref(color), ctypes.sizeof(color))
+    except (AttributeError, OSError, TypeError):
+        pass
+
+
 def main() -> int:
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
@@ -22,6 +40,7 @@ def main() -> int:
         QMessageBox.critical(None, "场景1初始化失败", str(exc))
         return 1
     window.show()
+    _set_dark_title_bar(window)
     return app.exec()
 
 

@@ -20,7 +20,7 @@ class ScenarioThreeDomain:
     def __init__(self, config_path=CONFIG, decision_space_path=None):
         self.config_path = Path(config_path)
         self.config = json.loads(self.config_path.read_text(encoding="utf-8"))
-        if self.config.get("dimension") != 6 or self.config.get("num_positions") != 32:
+        if self.config.get("dimension") != 6 or self.config.get("num_positions", 0) < 3:
             raise ValueError("scenario_03 决策空间配置不匹配")
         scenario_root = self.config_path.parent.parent.parent
         path = Path(decision_space_path) if decision_space_path else scenario_root / self.config["decision_space_path"]
@@ -28,12 +28,16 @@ class ScenarioThreeDomain:
             path = scenario_root / path
         catalog_path = scenario_root / self.config["position_catalog_path"]
         self.positions = self._load_catalog(catalog_path)
+        if len(self.positions) != self.config["num_positions"]:
+            raise ValueError("位置目录与配置数量不一致")
         self.state_labels = {}
         self.valid_states = []
         with path.open(encoding="utf-8-sig", newline="") as stream:
             for row in csv.DictReader(stream):
                 state = tuple(int(row[f"i{i}"]) for i in range(1, 4))
                 valid = row["is_valid"] == "1"
+                if valid and not self.is_valid_state(state):
+                    raise ValueError(f"越界或重叠状态：{state}")
                 if valid:
                     if row["label"] not in {"0", "1"}:
                         raise ValueError(f"合法状态缺少有效标签：{state}")
@@ -41,6 +45,8 @@ class ScenarioThreeDomain:
                     self.state_labels[state] = int(row["label"])
                 elif row["label"].strip():
                     raise ValueError(f"非法状态不允许存在标签：{state}")
+        if not self.valid_states:
+            raise ValueError("没有可供搜索的有效场景，请检查转换报告")
         self.valid_states = tuple(self.valid_states)
         self._valid_set = frozenset(self.valid_states)
         self._id_to_index = {row["point_id"]: index for index, row in enumerate(self.positions)}
@@ -59,7 +65,7 @@ class ScenarioThreeDomain:
 
     def is_valid_state(self, state):
         state = tuple(state)
-        return len(state) == 3 and all(0 <= index < 32 for index in state) and len(set(state)) == 3
+        return len(state) == 3 and all(0 <= index < len(self.positions) for index in state) and len(set(state)) == 3
 
     def state_to_coordinates(self, state):
         if not self.is_valid_state(state):

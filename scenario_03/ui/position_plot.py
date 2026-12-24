@@ -309,7 +309,7 @@ class DecisionSlicePlot(QWidget):
     def _color_for_index(self, index):
         state = self._state_for_index(index)
         if state not in self.domain.state_labels:
-            return QColor("#536372")
+            return QColor("#a67549" if self.domain.is_valid_state(state) else "#536372")
         label = self.domain.state_labels[state] if self.truth else self.observed.get(state)
         return QColor({0: "#347fdf", 1: "#f14b9a"}.get(label, "#324e61"))
 

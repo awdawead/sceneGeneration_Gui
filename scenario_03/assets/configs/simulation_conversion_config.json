@@ -1,0 +1,8 @@
+{
+  "input_dir": "请填写仿真数据根目录",
+  "stop_speed": 0.02,
+  "min_stop_seconds": 9,
+  "position_tolerance_m": 10,
+  "missing_detection": "unknown",
+  "position_catalog_path": ""
+}

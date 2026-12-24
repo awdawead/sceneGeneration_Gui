@@ -231,7 +231,7 @@ class ScenarioThreePage(QWidget):
         self.total = len(self.domain.state_labels)
         self.ones = sum(self.domain.state_labels.values())
         n = len(self.position_names)
-        fields.addWidget(QLabel(f"合法组合：{n} × {n-1} × {n-2} = {self.total:,} 个场景"), 0, 0, 1, 4)
+        fields.addWidget(QLabel(f"理论合法：{n} × {n-1} × {n-2} = {n*(n-1)*(n-2):,} · 可搜索：{self.total:,}"), 0, 0, 1, 4)
         self.limit_hint = QLabel()
         fields.addWidget(self.limit_hint, 3, 0, 1, 4)
 
@@ -291,7 +291,7 @@ class ScenarioThreePage(QWidget):
         self.truth_plot = DecisionSlicePlot(self.domain, truth=True)
         self.truth_plot.point_clicked.connect(lambda index: self._show_slice_point(index, "真值切片"))
         truth_layout.addWidget(self.truth_plot, 1)
-        truth_hint = QLabel("蓝点：结果 0 · 粉点：结果 1 · 灰点：位置重叠")
+        truth_hint = QLabel("蓝点：结果 0 · 粉点：结果 1 · 灰点：位置重叠 · 棕点：缺测")
         truth_hint.setObjectName("muted")
         self.fixed_summary = QLabel()
         self.truth_summary = QLabel()
@@ -322,7 +322,7 @@ class ScenarioThreePage(QWidget):
         self.progress_text = QLabel()
         self.progress = QProgressBar()
         self.progress.setFixedHeight(21)
-        legend = QLabel("粉点：1 · 蓝点：0 · 深灰：未调用 · 浅灰：不可行 · 青环：选中点 · 白环：边界邻点 · 金环：填充起点")
+        legend = QLabel("粉点：1 · 蓝点：0 · 深灰：未调用 · 浅灰：不可行 · 棕点：缺测 · 青环：选中点 · 白环：边界邻点 · 金环：填充起点")
         legend.setObjectName("muted")
         for widget in (self.progress_text, self.progress, legend):
             footer.addWidget(widget)
@@ -518,7 +518,7 @@ class ScenarioThreePage(QWidget):
 
     def _trial(self):
         state = tuple(box.currentIndex() for box in self.single_boxes)
-        result = self.domain.state_labels.get(state, "位置重叠")
+        result = self.domain.state_labels.get(state, "缺测" if self.domain.is_valid_state(state) else "位置重叠")
         self.trial_result.setText(f"结果：{result}")
         if state in self.domain.state_labels:
             self._show_state_slice(state)

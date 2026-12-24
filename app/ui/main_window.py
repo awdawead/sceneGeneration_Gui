@@ -15,6 +15,7 @@ from app.controllers.experiment_controller import ExperimentController
 from app.core.enums import ObjectiveDirection, RunState
 from app.services.export_service import export_results
 from app.services.result_summary import APPLICATION_NAME, summarize, effective_initials, discovered_scenes
+from app.services.scenario_labels import scenario_name, scenario_title, variable_label
 from app.core.decision_grid import axis_values, MAX_GRID_POINTS
 from .widgets.experiment_log import ExperimentLog
 from .widgets.result_model import ResultTableModel
@@ -62,7 +63,7 @@ class MainWindow(QMainWindow):
         title.setObjectName("title")
         title_row.addWidget(title)
         title_row.addStretch()
-        self.scene_badge = QLabel("场景1 · 强化学习与种子优化")
+        self.scene_badge = QLabel(f"{scenario_name(1)} · {scenario_title(1, '强化学习与种子优化')}")
         self.scene_badge.setObjectName("sceneBadge")
         title_row.addWidget(self.scene_badge)
         layout.addWidget(banner)
@@ -110,6 +111,7 @@ class MainWindow(QMainWindow):
             view.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         plots.addWidget(self.truth_view, 1)
         plots.addWidget(self.search_view, 1)
+        self.search_view.full_button.clicked.connect(self.full_run_button.click)
         plots.setStretch(0, 1)
         plots.setStretch(1, 1)
         self.tabs = QTabWidget()
@@ -179,7 +181,9 @@ class MainWindow(QMainWindow):
         parameter_row = QHBoxLayout()
         column.addLayout(parameter_row)
         parameter_row.setSpacing(16)
-        variables = QGroupBox(f"决策变量（释放时间：s，速度：{self.speed_unit}）")
+        time_name = variable_label(1, "a", "释放时间")
+        speed_name = variable_label(1, "b", "速度")
+        variables = QGroupBox(f"决策变量（{time_name}：s，{speed_name}：{self.speed_unit}）")
         grid = QGridLayout(variables)
         grid.setContentsMargins(0, 0, 0, 0)
         grid.setHorizontalSpacing(8)
@@ -187,9 +191,9 @@ class MainWindow(QMainWindow):
         grid.setColumnStretch(1, 1)
         grid.setColumnStretch(3, 1)
         fields = [
-            ("释放时间最小值", "a_min"), ("释放时间最大值", "a_max"),
-            ("速度最小值", "b_min"), ("速度最大值", "b_max"),
-            ("释放时间间隔", "a_step"), ("速度间隔", "b_step"),
+            (f"{time_name}最小值", "a_min"), (f"{time_name}最大值", "a_max"),
+            (f"{speed_name}最小值", "b_min"), (f"{speed_name}最大值", "b_max"),
+            (f"{time_name}间隔", "a_step"), (f"{speed_name}间隔", "b_step"),
         ]
         self.grid_inputs = {}
         params = self.controller.scenario.decision_grid.parameters
@@ -261,7 +265,9 @@ class MainWindow(QMainWindow):
         layout = QHBoxLayout(box)
         layout.setContentsMargins(14, 10, 14, 10)
         layout.setSpacing(16)
-        trial = QGroupBox(f"单次试验（释放时间：s，速度：{self.speed_unit}）")
+        time_name = variable_label(1, "a", "释放时间")
+        speed_name = variable_label(1, "b", "速度")
+        trial = QGroupBox(f"单次试验（{time_name}：s，{speed_name}：{self.speed_unit}）")
         optimization = QGroupBox("优化试验")
         grid = QGridLayout(trial)
         commands = QGridLayout(optimization)
@@ -286,7 +292,7 @@ class MainWindow(QMainWindow):
         self.query_result.setReadOnly(True)
         self.query_description = QLabel("等待查询")
         self.query_description.setWordWrap(True)
-        fields = [(0, QLabel("释放时间当前值"), self.query_a), (1, QLabel("速度当前值"), self.query_b),
+        fields = [(0, QLabel(f"{time_name}当前值"), self.query_a), (1, QLabel(f"{speed_name}当前值"), self.query_b),
                   (3, QLabel("试验结果数值"), self.query_result), (4, QLabel("试验结果说明"), self.query_description)]
         label_width = max(label.sizeHint().width() for _, label, _ in fields)
         for row, label, field in fields:
@@ -439,6 +445,10 @@ class MainWindow(QMainWindow):
     def _show_data_page(self, name):
         if self.controller.current_id == 4 and self.scenario_four_page is not None:
             page = self.scenario_four_page
+            if name == "切片与布放":
+                if hasattr(page, "lower_scroll"):
+                    page.lower_scroll.verticalScrollBar().setValue(0)
+                return
             if name in page.data_pages:
                 page.lower_stack.setCurrentWidget(page.data_pages[name])
             self._sync_navigation()
@@ -465,7 +475,8 @@ class MainWindow(QMainWindow):
             point = self.controller.query_trial(a, b)
             from app.services.result_summary import trial_description
             self._append_log(
-                f"单次试验结果：释放时间 {point.a:g} s；速度 {point.b:g} {self.speed_unit}；"
+                f"单次试验结果：{variable_label(1, 'a', '释放时间')} {point.a:g} s；"
+                f"{variable_label(1, 'b', '速度')} {point.b:g} {self.speed_unit}；"
                 f"结果 {point.target_value:g}（{trial_description(point.target_value)}）"
             )
         except KeyError:
@@ -576,7 +587,11 @@ class MainWindow(QMainWindow):
                 view.set_limit(self.controller.config)
                 self.content_scroll.verticalScrollBar().setValue(0)
         except ValueError as exc:
-            QMessageBox.warning(self, "无法启动试验", str(exc).replace("a=", "释放时间=").replace("b=", "速度="))
+            QMessageBox.warning(
+                self, "无法启动试验",
+                str(exc).replace("a=", f"{variable_label(1, 'a', '释放时间')}=")
+                       .replace("b=", f"{variable_label(1, 'b', '速度')}="),
+            )
 
     def _run_configuration(self, mode):
         config = self.controller.config
@@ -584,8 +599,8 @@ class MainWindow(QMainWindow):
         mode_name = {"seed": "强化学习初值生成", "fill": "种子填充场景优化",
                      "full": "完整优化试验"}.get(mode, mode)
         return (
-            f"本轮配置：{mode_name}；释放时间 {scenario.a_min:g}～{scenario.a_max:g} s，"
-            f"步长 {scenario.a_step:g}；速度 {scenario.b_min:g}～{scenario.b_max:g} {self.speed_unit}，"
+            f"本轮配置：{mode_name}；{variable_label(1, 'a', '释放时间')} {scenario.a_min:g}～{scenario.a_max:g} s，"
+            f"步长 {scenario.a_step:g}；{variable_label(1, 'b', '速度')} {scenario.b_min:g}～{scenario.b_max:g} {self.speed_unit}，"
             f"步长 {scenario.b_step:g}；随机种子 {config.random_seed}；"
             f"查询预算 {config.max_evaluations}；填充迭代上限 {config.filling_max_iterations}；"
             f"连续无新增上限 {config.filling_max_no_improvement}；寻优目标 {config.direction.value}"
@@ -660,7 +675,7 @@ class MainWindow(QMainWindow):
                 self.content_stack.addWidget(self.scenario_two_scroll)
                 self.scenario_two_page.changed.connect(lambda: self._refresh_snapshot(self.controller.snapshot))
             self.content_stack.setCurrentWidget(self.scenario_two_scroll)
-            self.scene_badge.setText("场景2 · 二维强化学习与种子填充优化")
+            self.scene_badge.setText(f"{scenario_name(2)} · {scenario_title(2, '二维强化学习与种子填充优化')}")
             busy = self.scenario_two_page.busy
             for key, button in self.scene_buttons.items():
                 button.setChecked(key == 2)
@@ -688,7 +703,7 @@ class MainWindow(QMainWindow):
                 self.scenario_three_page.busy_changed.connect(lambda: self._refresh_snapshot(self.controller.snapshot))
                 self.scenario_three_page.status_changed.connect(self.statusBar().showMessage)
             self.content_stack.setCurrentWidget(self.scenario_three_scroll)
-            self.scene_badge.setText("场景3 · 六维强化学习与种子填充优化")
+            self.scene_badge.setText(f"{scenario_name(3)} · {scenario_title(3, '六维强化学习与种子填充优化')}")
             busy = self.scenario_three_page.busy
             for key, button in self.scene_buttons.items():
                 button.setChecked(key == 3)
@@ -719,7 +734,7 @@ class MainWindow(QMainWindow):
                 self.scenario_four_page.status_changed.connect(self.statusBar().showMessage)
                 self.scenario_four_page.lower_stack.currentChanged.connect(self._sync_navigation)
             self.content_stack.setCurrentWidget(self.scenario_four_scroll)
-            self.scene_badge.setText("场景4 · 五维强化学习与种子填充优化")
+            self.scene_badge.setText(f"{scenario_name(4)} · {scenario_title(4, '五维强化学习与种子填充优化')}")
             busy = self.scenario_four_page.busy
             for key, button in self.scene_buttons.items():
                 button.setChecked(key == 4)
@@ -731,8 +746,10 @@ class MainWindow(QMainWindow):
             return
         implemented = self.controller.scenario.config.implemented
         self.content_stack.setCurrentIndex(0 if implemented else 1)
-        self.pending_label.setText(f"场景{sid} · 待配置\n后续在此接入该场景的模型与算法")
-        self.scene_badge.setText(f"场景{sid} · xxx" if implemented else f"场景{sid} · 待配置")
+        name = scenario_name(sid)
+        title = scenario_title(sid, "待配置")
+        self.pending_label.setText(f"{name} · 待配置\n后续在此接入该场景的模型与算法")
+        self.scene_badge.setText(f"{name} · {title}" if implemented else f"{name} · 待配置")
         for key, button in self.scene_buttons.items():
             button.setChecked(key == sid)
             button.setEnabled(not self.controller.busy)
@@ -759,6 +776,8 @@ class MainWindow(QMainWindow):
         self.query_description.setToolTip(self.query_description.text())
         busy = self.controller.busy
         self.full_run_button.setEnabled(implemented and not busy)
+        if hasattr(self, "search_view"):
+            self.search_view.full_button.setEnabled(implemented and not busy)
         self.start_button.setEnabled(implemented and not busy)
         self.optimization_button.setEnabled(self.controller.can_start_filling)
         self.reset_button.setEnabled(not busy)

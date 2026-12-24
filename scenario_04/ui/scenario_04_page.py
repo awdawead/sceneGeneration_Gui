@@ -12,7 +12,7 @@ from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QObject, QSize, QThre
 from PyQt6.QtWidgets import (
     QAbstractItemView, QComboBox, QDoubleSpinBox, QFileDialog, QGridLayout, QHBoxLayout,
     QHeaderView, QLabel, QMessageBox, QFrame, QGroupBox, QPushButton, QSizePolicy,
-    QSpinBox, QStackedWidget, QTableView,
+    QScrollArea, QSpinBox, QStackedWidget, QTableView,
     QVBoxLayout, QWidget,
 )
 
@@ -206,9 +206,11 @@ class ScenarioFourPage(QWidget):
         self.truth_view = SliceView()
         self.search_view = SliceView(search=True)
         self.progress_bar = self.search_view.detail
+        self.truth_view.setFixedHeight(430)
+        self.search_view.setFixedHeight(430)
         panels.addWidget(self.truth_view, 1)
         panels.addWidget(self.search_view, 1)
-        layout.addLayout(panels, 58)
+        layout.addLayout(panels, 1)
         self.path = []
         self.searched = {}
         self.origin = None
@@ -236,6 +238,11 @@ class ScenarioFourPage(QWidget):
         with Path(paths["decision_space"]).open(encoding="utf-8-sig", newline="") as stream:
             self.scenario_ids = {tuple(int(row[key]) for key in indices): row["scenario_id"]
                                  for row in csv.DictReader(stream) if row.get("scenario_id")}
+        # The visualization remains visible while the experiment tabs scroll below it.
+        self.overview.setFixedHeight(300)
+        self.overview.setMaximumWidth(2460)
+        layout.setAlignment(self.overview, Qt.AlignmentFlag.AlignHCenter)
+        layout.addWidget(self.overview, 34)
         self._build_tools(layout)
         self.search_view.full_button.clicked.connect(self.full_button.click)
         for key in ("max_steps", "max_iterations"):
@@ -299,11 +306,11 @@ class ScenarioFourPage(QWidget):
         self._show_plots()
 
     def _show_plots(self):
-        self.lower_stack.setCurrentWidget(self.overview)
+        self.overview.show()
 
     def _pick_point(self, state, search):
         if state is not None:
-            self.lower_stack.setCurrentWidget(self.overview)
+            self.overview.show()
         scenario_id = self.scenario_ids.get(state)
         identifier = f"#{scenario_id}" if scenario_id else str(state)
         self.truth_view.selection.setText(f"已选中  ·  {identifier}" if state is not None else "")
@@ -568,12 +575,11 @@ class ScenarioFourPage(QWidget):
 
         self.lower_stack = QStackedWidget()
         self.lower_stack.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
-        layout.addWidget(self.lower_stack, 42)
         toolbar = QHBoxLayout()
         toolbar.setSpacing(6)
         self.tool_buttons = {}
         for page, title, icon in (
-            (self.overview, "切片与布放", "layers"), (self._run_panel(), "运行控制", "play"),
+            (self._run_panel(), "运行控制", "play"),
             (self._status_panel(), "技术指标", "pulse"), (self._parameter_panel(), "参数配置", "settings"),
             (self.tables[1], "优化过程数据", "chart"), (self.tables[0], "已确认种子", "target"),
             (self.tables[2], "关键场景集合", "layers"), (self.log_page, "运行日志", "log"),
@@ -588,6 +594,11 @@ class ScenarioFourPage(QWidget):
             self.tool_buttons[page] = button
             toolbar.addWidget(button, 1)
         layout.addLayout(toolbar)
+        layout.addWidget(self.lower_stack, 42)
+        self.data_pages = {"切片与布放": self.overview, "运行控制": self.lower_stack.widget(0),
+                          "技术指标": self.lower_stack.widget(1), "参数配置": self.lower_stack.widget(2),
+                          "优化过程数据": self.tables[1], "已确认种子点": self.tables[0],
+                          "关键场景集合": self.tables[2], "运行日志": self.log_page}
         self.lower_stack.currentChanged.connect(self._sync_tools)
         self._sync_tools()
 
@@ -866,6 +877,10 @@ class ScenarioFourPage(QWidget):
             f"去重后已评估 {unique} 个场景，失败场景 {unique-successes} 个，成功场景 {successes} 个，"
             f"已评估场景成功率 {rate}，真值成功率 {truth_rate}，耗时 {result['metadata']['elapsed_s']:.2f} 秒")
         if result["output_directory"]:
+            try:
+                self._save_result_images(Path(result["output_directory"]))
+            except OSError as exc:
+                self.log_page.append(f"结果图保存失败：{exc}")
             self.log_page.append(f"结果已保存：{result['output_directory']}")
         self.status_changed.emit(f"场景4 · {text}")
 
@@ -983,6 +998,7 @@ class ScenarioFourPage(QWidget):
                     target = Path(mkdtemp(prefix="single_trials_", dir=directory))
                 else:
                     return
+                self._save_result_images(target)
                 if trials:
                     columns = [variable["source_column"] for variable in self.space["variables"]]
                     with (target / "single_trials.csv").open("x", encoding="utf-8-sig", newline="") as file:
@@ -994,3 +1010,13 @@ class ScenarioFourPage(QWidget):
             except (OSError, ValueError) as exc:
                 self.log_page.append(f"导出失败：{exc}")
                 QMessageBox.warning(self, "导出失败", str(exc))
+
+    def _save_result_images(self, directory):
+        """Save the two currently displayed scenario-4 result views."""
+        directory = Path(directory)
+        directory.mkdir(parents=True, exist_ok=True)
+        for name, view in (("scenario_04_truth_slice.png", self.truth_view),
+                           ("scenario_04_search_slice.png", self.search_view)):
+            image = view.canvas.grab()
+            if image.isNull() or not image.save(str(directory / name)):
+                raise OSError(f"无法保存结果图：{name}")

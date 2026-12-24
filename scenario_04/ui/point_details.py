@@ -16,6 +16,8 @@ from PyQt6.QtWidgets import (
 )
 
 from ..paths import ASSET_ROOT
+from ..domain import VARIABLE_NAMES
+from app.services.scenario_labels import entity_label, variable_label
 from .task_area import TaskArea
 from .visuals import panel_heading
 
@@ -88,9 +90,9 @@ class Situation(QWidget):
     MARGIN = 9
     COLORS = {None: "#8199a9", 0: "#347de0", 1: "#f25499"}
     MARKERS = (
-        ("搜索者", "#48dfbc", [(0, -7), (-6, 5), (6, 5)]),
+        (entity_label(4, "searcher", "搜索者"), "#48dfbc", [(0, -7), (-6, 5), (6, 5)]),
         ("目标点", "#ffac58", [(0, -6), (6, 0), (0, 6), (-6, 0)]),
-        ("航路点", "#ffd166", [(0, -6), (6, 0), (0, 6), (-6, 0)]),
+        (entity_label(4, "waypoint", "航路点"), "#ffd166", [(0, -6), (6, 0), (0, 6), (-6, 0)]),
     )
 
     def __init__(self, area, fixed):
@@ -149,6 +151,20 @@ class Situation(QWidget):
         p.setPen(QPen(QColor("#388298"), 1))
         p.drawRect(rect)
 
+        # Geographic north is up in this task-area projection.
+        north_base = QPointF(rect.left() + 24, rect.top() + 38)
+        north_tip = north_base + QPointF(0, -20)
+        p.setPen(QPen(QColor("#8deaff"), 2))
+        p.drawLine(north_base, north_tip)
+        p.setBrush(QColor("#8deaff"))
+        p.drawPolygon(QPolygonF([
+            north_tip,
+            north_tip + QPointF(-5, 8),
+            north_tip + QPointF(5, 8),
+        ]))
+        p.setPen(QColor("#b9f2ff"))
+        p.drawText(QRectF(north_base.x() + 8, north_tip.y() - 2, 30, 20), "北")
+
         if source is not None and self.data:
             angle, speed, level, _ = self.data
             if angle is not None:
@@ -190,7 +206,8 @@ class SituationLegend(QWidget):
                 self.plot.draw_marker(p, QPointF(), marker)
             p.restore()
             p.setPen(QColor("#d4eeff"))
-            p.drawText(icon + QPointF(13, 4), marker[0] if marker else "诱饵（声源）")
+            p.drawText(icon + QPointF(13, 4), marker[0] if marker else
+                       f"{entity_label(4, 'decoy', '诱饵')}（{entity_label(4, 'source', '声源')}）")
 
 
 class PointDetails(QFrame):
@@ -235,8 +252,8 @@ class PointDetails(QFrame):
         grid.setHorizontalSpacing(6)
         grid.setColumnStretch(1, 1)
         self.fields = []
-        for i, name in enumerate(("声源级", "声源速度", "声源经度", "声源纬度", "航路点经度",
-                                  "航路点纬度", "初始航向", "场景结果")):
+        names = [*VARIABLE_NAMES, variable_label(4, "waypoint_latitude", "航路点纬度"), "初始航向", "场景结果"]
+        for i, name in enumerate(names):
             label = QLabel(name)
             label.setObjectName("muted")
             value = QLabel("—")

@@ -9,6 +9,8 @@ from collections import deque
 from decimal import Decimal
 from pathlib import Path
 
+from app.services.scenario_labels import variable_label
+
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "assets/configs/search_config.json"
 FILL = ROOT / "assets/configs/seed_filling_config.json"
@@ -145,6 +147,8 @@ class Domain:
                 if not isinstance(value, str):
                     raise ValueError(f"坐标轴 {key} 必须为文本")
                 axis[key] = supplied[key] = value
+        for key, axis in zip(("x", "y"), self.info["dimensions"]):
+            axis["display_name"] = variable_label(2, key, axis["display_name"])
         declared_grid = dict(declared)
         declared_grid.pop("model_axes", None)
         declared_grid.pop("coordinate_type", None)

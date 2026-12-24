@@ -8,6 +8,7 @@ from PyQt6.QtCore import QIODevice, QObject, QSaveFile, pyqtSignal
 from PyQt6.QtWidgets import (
     QDialog, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout,
 )
+from app.services.scenario_labels import entity_label
 
 
 class TaskArea(QObject):
@@ -68,7 +69,11 @@ class TaskArea(QObject):
             raise ValueError("请检查经纬度范围，西界应小于东界，南界应小于北界。")
         x0, x1, y0, y1 = self.extent
         if not (west <= x0 <= x1 <= east and south <= y0 <= y1 <= north):
-            raise ValueError("区域需覆盖搜索者、目标、航路点和全部诱饵位置。可点击“覆盖全部点位”恢复推荐范围。")
+            raise ValueError(
+                f"区域需覆盖{entity_label(4, 'searcher', '搜索者')}、目标、"
+                f"{entity_label(4, 'waypoint', '航路点')}和全部{entity_label(4, 'decoy', '诱饵')}位置。"
+                "可点击“覆盖全部点位”恢复推荐范围。"
+            )
 
     def save(self, bounds, size=None):
         self.validate(bounds)

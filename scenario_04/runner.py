@@ -8,6 +8,7 @@ from time import perf_counter
 from uuid import uuid4
 
 from .paths import ASSET_ROOT, FILLING_CONFIG, OUTPUT_ROOT, SEARCH_CONFIG, search_inputs
+from app.services.scenario_labels import scenario_name
 from .domain import DecisionDomainEnvironment
 from .rl_boundary.search_boundary import find_boundary
 from .seed_filling.inputs import dqn_seeds, read, select_boundary_side
@@ -32,7 +33,7 @@ class ScenarioFourRunner:
     def describe(self):
         paths = self._inputs()
         space = read(paths["space_config"])
-        return dict(scenario_id=4, name="场景4", task_id=space["task_id"],
+        return dict(scenario_id=4, name=scenario_name(4), task_id=space["task_id"],
                     dimension=space["dimension"], shape=space["shape"],
                     variables=space["variables"], target_label=space["target_label"],
                     frontend_connected=True)

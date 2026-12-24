@@ -3,9 +3,16 @@ from bisect import bisect_left
 import math
 
 from .rl_boundary.environment import BoundaryEnvironment
+from app.services.scenario_labels import variable_label
 
 
-VARIABLE_NAMES = ("声源级(dB)", "声源速度(kn)", "声源经度(°)", "声源纬度(°)", "航路点经度(°)")
+VARIABLE_NAMES = (
+    f"{variable_label(4, 'source_level', '声源级')}(dB)",
+    f"{variable_label(4, 'source_speed', '声源速度')}(kn)",
+    f"{variable_label(4, 'source_longitude', '声源经度')}(°)",
+    f"{variable_label(4, 'source_latitude', '声源纬度')}(°)",
+    f"{variable_label(4, 'waypoint_longitude', '航路点经度')}(°)",
+)
 
 
 def default_domain(space):

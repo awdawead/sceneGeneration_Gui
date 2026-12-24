@@ -1,5 +1,5 @@
 {
-  "target_label": 1,
+  "target_label": 0,
   "seed": 40,
   "max_steps": 200,
   "model_path": "assets/models/dqn_best.pt",

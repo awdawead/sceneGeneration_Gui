@@ -1,4 +1,5 @@
 from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt
+from app.services.scenario_labels import variable_label
 from app.services.result_summary import discovery_round
 
 
@@ -12,10 +13,13 @@ class ResultTableModel(QAbstractTableModel):
         self.critical_mode = critical_mode
         self.history = []
         self.headers = (
-            ["序号", "释放时间(s)", f"速度({speed_unit})", "二值结果", "发现轮次", "确认状态"]
-            if seed_mode else ["序号", "释放时间(s)", f"速度({speed_unit})", "二值结果", "发现轮次", "搜索策略", "耗时(ms)"]
+            ["序号", f"{variable_label(1, 'a', '释放时间')}(s)",
+             f"{variable_label(1, 'b', '速度')}({speed_unit})", "二值结果", "发现轮次", "确认状态"]
+            if seed_mode else ["序号", f"{variable_label(1, 'a', '释放时间')}(s)",
+                               f"{variable_label(1, 'b', '速度')}({speed_unit})", "二值结果", "发现轮次", "搜索策略", "耗时(ms)"]
             if critical_mode else
-            ["评估序号", "释放时间(s)", f"速度({speed_unit})", "二值结果", "行", "列", "决策/轮次", "动作", "评估类型", "缓存命中", "确认种子", "耗时(ms)", "阶段", "关键场景"]
+            ["评估序号", f"{variable_label(1, 'a', '释放时间')}(s)",
+             f"{variable_label(1, 'b', '速度')}({speed_unit})", "二值结果", "行", "列", "决策/轮次", "动作", "评估类型", "缓存命中", "确认种子", "耗时(ms)", "阶段", "关键场景"]
         )
 
     def set_rows(self, rows, history=()) -> None:

@@ -270,7 +270,7 @@ class DecisionSlicePlot(QWidget):
         self.fixed_state = (0, 1, 2)
         self.search_state = None
         self.boundary_pair = None
-        self.setMinimumHeight(330)
+        self.setMinimumHeight(420)
         self.observed = {}
         self.setMouseTracking(True)
 

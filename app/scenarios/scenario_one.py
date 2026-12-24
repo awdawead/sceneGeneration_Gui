@@ -7,6 +7,7 @@ from pathlib import Path
 from app.core.models import ScenarioConfig
 from app.core.decision_grid import DecisionGrid
 from app.services.csv_dataset import CsvGridDataset, load_csv_dataset
+from app.services.scenario_labels import scenario_name, scenario_title
 from .base import BaseScenario
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -55,7 +56,7 @@ class ScenarioOne(BaseScenario):
         self.dataset = load_truth(path)
         self.decision_grid = dataset_grid(self.dataset)
         super().__init__(ScenarioConfig(
-            1, "场景1", "强化学习与种子填充",
+            1, scenario_name(1), scenario_title(1, "强化学习与种子填充"),
             **self.decision_grid.parameters,
         ))
 

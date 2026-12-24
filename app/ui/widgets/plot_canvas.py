@@ -5,7 +5,8 @@ from collections import defaultdict
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPen, QBrush, QPolygonF, QPixmap
-from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QToolTip, QWidget
+from app.services.scenario_labels import variable_label
 
 
 class PlotCanvas(QWidget):
@@ -89,8 +90,10 @@ class PlotCanvas(QWidget):
             painter.drawText(QRectF(0, y - 10, left - 6, 20),
                              Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, self._speed_label(b))
         painter.setPen(QColor("#90e6fa"))
-        painter.drawText(QRectF(4, top - 28, 100, 20), center, f"速度 ({self.speed_unit})")
-        painter.drawText(QRectF(left + width / 2 - 50, base + 21, 100, 20), center, "释放时间 (s)")
+        painter.drawText(QRectF(4, top - 28, 100, 20), center,
+                         f"{variable_label(1, 'b', '速度')} ({self.speed_unit})")
+        painter.drawText(QRectF(left + width / 2 - 50, base + 21, 100, 20), center,
+                         f"{variable_label(1, 'a', '释放时间')} (s)")
         if self.decision_grid is not None:
             self._draw_decision_grid(painter, left, top, width, height)
         if self.kind == "curve":
@@ -227,6 +230,49 @@ class PlotCanvas(QWidget):
         else:
             self.setToolTip("箭头表示查询先后；连线不代表中间节点已被评估。\n"
                             "实线：策略查询；虚线：全局跳转；点线：边界细化。")
+
+    def mousePressEvent(self, event):
+        """Show the selected grid/trajectory point details on click."""
+        if event.button() != Qt.MouseButton.LeftButton:
+            return super().mousePressEvent(event)
+        left, top, right, bottom = self._left_margin(), 30, 16, 44
+        width = max(1, self.width() - left - right)
+        height = max(1, self.height() - top - bottom)
+        if self.kind == "trajectory" and self.results:
+            candidates = [(point.a, point.b, point) for point in self.results]
+        elif self.decision_grid is not None:
+            labels = {point: 0 for point in self.truth_layers[0]}
+            labels.update({point: 1 for point in self.truth_layers[1]})
+            candidates = [(a, b, labels.get((a, b))) for a, b in self.decision_grid.points]
+        else:
+            return
+        nearest = min(
+            candidates,
+            key=lambda item: math.hypot(
+                self._map(item[0], item[1], left, top, width, height).x() - event.position().x(),
+                self._map(item[0], item[1], left, top, width, height).y() - event.position().y(),
+            ),
+        )
+        point = self._map(nearest[0], nearest[1], left, top, width, height)
+        if math.hypot(point.x() - event.position().x(), point.y() - event.position().y()) > 14:
+            return
+        if self.kind == "trajectory":
+            item = nearest[2]
+            text = (
+                f"{variable_label(1, 'a', '释放时间')}：{item.a:g} s\n"
+                f"{variable_label(1, 'b', '速度')}：{self._speed_label(item.b)} {self.speed_unit}\n"
+                f"结果：{item.target_value:g}\n"
+                f"来源：{self._segment_style(item)[2]}"
+                + ("\n缓存命中" if item.cache_hit else "")
+            )
+        else:
+            label = nearest[2]
+            text = (
+                f"{variable_label(1, 'a', '释放时间')}：{nearest[0]:g} s\n"
+                f"{variable_label(1, 'b', '速度')}：{self._speed_label(nearest[1])} {self.speed_unit}\n"
+                f"结果：{label if label is not None else '无数据'}"
+            )
+        QToolTip.showText(event.globalPosition().toPoint(), text, self)
 
     def _draw_decision_grid(self, painter, left, top, width, height):
         key = (self.width(), self.height(), self.a_min, self.a_max, self.b_min, self.b_max,

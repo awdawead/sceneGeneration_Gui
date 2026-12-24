@@ -6,13 +6,16 @@ import math
 from copy import copy
 from pathlib import Path
 
+from app.services.scenario_labels import entity_label
+
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "assets/configs/decision_space_config.json"
 SEARCH_CONFIG = ROOT / "assets/configs/search_config.json"
 COORDINATES = ("longitude", "latitude")
+SEARCHER_NAME = entity_label(3, "searcher", "搜索者")
 VARIABLE_NAMES = tuple(
-    f"搜索者{i}{axis}(°)" for i in range(1, 4) for axis in ("经度", "纬度")
+    f"{SEARCHER_NAME}{i}{axis}(°)" for i in range(1, 4) for axis in ("经度", "纬度")
 )
 
 
@@ -92,7 +95,7 @@ class ScenarioThreeDomain:
 
     def restricted(self, ranges):
         if len(ranges) != 6:
-            raise ValueError("需要三个搜索者的六个坐标范围")
+            raise ValueError(f"需要三个{SEARCHER_NAME}的六个坐标范围")
         indices = []
         for axis_index in range(3):
             selected = set(self.position_indices[axis_index])
@@ -108,7 +111,7 @@ class ScenarioThreeDomain:
                     if point[key] in allowed
                 )
             if not selected:
-                raise ValueError(f"搜索者{axis_index + 1}：当前范围内没有配对位置")
+                raise ValueError(f"{SEARCHER_NAME}{axis_index + 1}：当前范围内没有配对位置")
             indices.append(tuple(sorted(selected)))
         view = copy(self)
         view.position_indices = tuple(indices)
@@ -116,7 +119,7 @@ class ScenarioThreeDomain:
             state for state in self.valid_states if view.is_valid_state(state)
         )
         if not view.valid_states:
-            raise ValueError("当前取值域没有三个搜索者位置互不重叠的场景")
+            raise ValueError(f"当前取值域没有三个{SEARCHER_NAME}位置互不重叠的场景")
         view._valid_set = frozenset(view.valid_states)
         view.state_labels = {state: self.state_labels[state] for state in view.valid_states}
         return view
@@ -139,7 +142,7 @@ class ScenarioThreeDomain:
 
     def state_to_coordinates(self, state):
         if not self.is_valid_state(state):
-            raise ValueError("状态非法或搜索者位置重叠")
+            raise ValueError(f"状态非法或{SEARCHER_NAME}位置重叠")
         return tuple(
             value
             for index in state
@@ -148,7 +151,7 @@ class ScenarioThreeDomain:
 
     def state_to_position_ids(self, state):
         if not self.is_valid_state(state):
-            raise ValueError("状态非法或搜索者位置重叠")
+            raise ValueError(f"状态非法或{SEARCHER_NAME}位置重叠")
         return tuple(self.positions[index]["point_id"] for index in state)
 
     def state_from_position_ids(self, point_ids):

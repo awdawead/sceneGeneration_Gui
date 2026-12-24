@@ -1,10 +1,11 @@
 """Live process panel with independent progress."""
 
 from PyQt6.QtCore import QSize
-from PyQt6.QtWidgets import QFrame, QLabel, QProgressBar, QHBoxLayout, QVBoxLayout
+from PyQt6.QtWidgets import QFrame, QLabel, QProgressBar, QHBoxLayout, QPushButton, QVBoxLayout
 
 from .plot_canvas import PlotCanvas
 from .visuals import tech_icon
+from app.services.scenario_labels import variable_label
 
 
 class ProcessView(QFrame):
@@ -22,6 +23,10 @@ class ProcessView(QFrame):
         heading.setObjectName("sectionTitle")
         title_row.addWidget(mark)
         title_row.addWidget(heading, 1)
+        if trajectory:
+            self.full_button = QPushButton("运行完整实验")
+            self.full_button.setObjectName("primary")
+            title_row.addWidget(self.full_button)
         layout.addLayout(title_row)
         divider = QFrame()
         divider.setObjectName("processDivider")
@@ -112,8 +117,8 @@ class ProcessView(QFrame):
             b_min, b_max = grid.axis_b[min(cols)], grid.axis_b[max(cols)]
             unit = self.canvas.speed_unit
             suggestions.append(
-                f"{index}. 建议布放速度为 {b_min:g}～{b_max:g} {unit}，"
-                f"释放时间为 {a_min:g}～{a_max:g} s 的区域（{len(component)} 个连续场景）"
+                f"{index}. 建议布放{variable_label(1, 'b', '速度')}为 {b_min:g}～{b_max:g} {unit}，"
+                f"{variable_label(1, 'a', '释放时间')}为 {a_min:g}～{a_max:g} s 的区域（{len(component)} 个连续场景）"
             )
         return "\n".join(suggestions)
 

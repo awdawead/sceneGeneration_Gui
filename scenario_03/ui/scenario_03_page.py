@@ -19,6 +19,7 @@ from app.ui.widgets.experiment_log import ExperimentLog
 from app.ui.widgets.parameter_panel import ParameterPanel
 from app.ui.widgets.visuals import section_heading, tech_icon, StatusDecoration
 from ..domain import ROOT, SEARCH_CONFIG, VARIABLE_NAMES, ScenarioThreeDomain
+from app.services.scenario_labels import entity_label
 from ..rl_boundary.search_boundary import search
 from ..seed_filling.search import GLOBAL_MISSES_PER_ORDER, fill, write_outputs
 from .point_details import PointDetails, PointDetailsDialog
@@ -189,6 +190,7 @@ class ScenarioThreePage(QWidget):
         self.setObjectName("experimentPage")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.root = ROOT
+        self.searcher_name = entity_label(3, "searcher", "搜索者")
         self.search_config_path = SEARCH_CONFIG
         self.search_config = _read_json(self.search_config_path)
         self.space_config_path = _resolve(self.root, self.search_config["decision_space_config_path"])
@@ -230,7 +232,7 @@ class ScenarioThreePage(QWidget):
             box = QComboBox()
             box.addItems(self.position_names)
             box.setCurrentIndex(i)
-            grid.addWidget(QLabel(f"搜索者{i+1}"), i, 0)
+            grid.addWidget(QLabel(f"{self.searcher_name}{i+1}"), i, 0)
             grid.addWidget(box, i, 1, 1, 2)
             self.single_boxes.append(box)
         self.trial_button = trial = QPushButton("运行单次试验")
@@ -295,8 +297,12 @@ class ScenarioThreePage(QWidget):
         search_card = QFrame(); search_card.setObjectName("card")
         search_layout = QVBoxLayout(search_card)
         heading = section_heading("搜索过程结果", "chart")
+        self.full_header_button = QPushButton("运行完整实验")
+        self.full_header_button.setObjectName("primary")
+        heading.layout().addWidget(self.full_header_button)
         self.locate_button = QPushButton("查看搜索切片")
         self.locate_button.clicked.connect(self._locate_latest)
+        self.full_header_button.clicked.connect(self.start_button.click)
         heading.layout().addWidget(self.locate_button)
         search_layout.addWidget(heading)
         self.search_plot = DecisionSlicePlot(self.domain)
@@ -311,7 +317,7 @@ class ScenarioThreePage(QWidget):
         self.progress_text = QLabel()
         self.progress = QProgressBar()
         self.progress.setFixedHeight(21)
-        legend = QLabel("粉点：成功场景 · 蓝点：失败场景 · 深灰：未调用 · 浅灰：不可行 · 青环：选中点 · 白环：边界邻点 · 金环：填充起点")
+        legend = QLabel("绿框：智能体起点 · 白菱形：智能体末点 · 金环：填充起点")
         legend.setObjectName("muted")
         for widget in (self.progress_text, self.progress, legend):
             footer.addWidget(widget)
@@ -348,7 +354,7 @@ class ScenarioThreePage(QWidget):
         status_layout.addWidget(StatusDecoration(), 1)
         headers = ["序号", "阶段", "决策步/轮次"]
         for i in range(1, 4):
-            headers.extend([f"搜索者{i}", f"搜索者{i}经度(°)", f"搜索者{i}纬度(°)"])
+            headers.extend([f"{self.searcher_name}{i}", f"{self.searcher_name}{i}经度(°)", f"{self.searcher_name}{i}纬度(°)"])
         headers.append("结果")
         self.process_table = self._table(headers)
         self.seed_table = self._table(headers)
@@ -379,7 +385,7 @@ class ScenarioThreePage(QWidget):
         )
         panel = ParameterPanel(
             VARIABLE_NAMES, self.applied_ranges, settings,
-            int(self.search_config.get("target_label", 1)),
+            int(self.search_config.get("target_label", 0)),
             on_edit=self._update_controls, on_apply=self.apply_domain,
             on_target=self._target_changed,
             hint="经纬度按已有位置配对。间隔为0时保留范围内所有位置。",
@@ -412,7 +418,7 @@ class ScenarioThreePage(QWidget):
         pending = self.parameters.domain_values() != self.applied_ranges
         ready = not self.busy and not pending
         self.parameters.setEnabled(not self.busy)
-        for widget in (self.start_button, self.seed_button, self.trial_button, *self.single_boxes):
+        for widget in (self.start_button, self.full_header_button, self.seed_button, self.trial_button, *self.single_boxes):
             widget.setEnabled(ready)
         self.fill_button.setEnabled(ready and self.cached_boundary is not None)
         counts = " × ".join(str(len(axis)) for axis in self.domain.position_indices)
@@ -481,13 +487,13 @@ class ScenarioThreePage(QWidget):
 
         form.addWidget(QLabel("显示搜索者"), 0, 0)
         self.display_combo = QComboBox()
-        self.display_combo.addItems(["搜索者1", "搜索者2", "搜索者3"])
+        self.display_combo.addItems([f"{self.searcher_name}{i}" for i in range(1, 4)])
         self.display_combo.setCurrentIndex(self.visual_searcher)
         self.display_combo.currentIndexChanged.connect(self._visual_changed)
         form.addWidget(self.display_combo, 0, 1)
         self.fixed_combos = []
         for index in range(3):
-            positions.addWidget(QLabel(f"搜索者{index + 1} 固定位置"), index + 1, 0)
+            positions.addWidget(QLabel(f"{self.searcher_name}{index + 1} 固定位置"), index + 1, 0)
             combo = QComboBox()
             for point_index in self.domain.position_indices[index]:
                 combo.addItem(self.position_names[point_index], point_index)
@@ -553,11 +559,11 @@ class ScenarioThreePage(QWidget):
         self.truth_plot.set_slice(self.visual_searcher, state)
         self.search_plot.set_slice(self.visual_searcher, state)
         fixed = [
-            f"搜索者{i + 1}：{self.position_names[value]}"
+            f"{self.searcher_name}{i + 1}：{self.position_names[value]}"
             for i, value in enumerate(state) if i != self.visual_searcher
         ]
         self.fixed_summary.setText(" · ".join(
-            f"搜索者{i+1} {pt['point_id']} ({float(pt['longitude']):.6f}°, {float(pt['latitude']):.6f}°)"
+            f"{self.searcher_name}{i+1} {pt['point_id']} ({float(pt['longitude']):.6f}°, {float(pt['latitude']):.6f}°)"
             for i, idx in enumerate(state) if i != self.visual_searcher
             for pt in [self.domain.positions[idx]]
         ))

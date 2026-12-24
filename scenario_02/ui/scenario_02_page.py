@@ -5,10 +5,10 @@ from datetime import datetime
 from pathlib import Path
 
 from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QSignalBlocker, QSize, Qt, pyqtSignal
+from PyQt6.QtGui import QCursor
 from PyQt6.QtWidgets import (
     QWidget,
     QFrame,
-    QDialog,
     QLabel,
     QHBoxLayout,
     QVBoxLayout,
@@ -21,20 +21,21 @@ from PyQt6.QtWidgets import (
     QComboBox,
     QSpinBox,
     QProgressBar,
-    QTextEdit,
     QFileDialog,
     QMessageBox,
     QAbstractItemView,
-    QScrollArea,
+    QScrollArea, QToolTip,
     QHeaderView,
 )
 
 from app.ui.widgets.visuals import section_heading, tech_icon
+from app.ui.widgets.experiment_log import ExperimentLog
 from ..domain import CONFIG, FILL, ROOT, CallCounts, Domain, Oracle, read, save
 from .grid_plot import GridPlot
 from .worker import Worker
 
 OUTPUT_DIR = ROOT / "output"
+LOG_PATH = ROOT.parent / "logs" / "scene2_experiments.log"
 
 SOURCES = {
     "start": "RL起点",
@@ -121,32 +122,6 @@ def field(grid, name, widget):
     grid.addWidget(widget, i, 1)
 
 
-class DraggableDialog(QDialog):
-    """Frameless dialog with a compact draggable title area."""
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self._drag_offset = None
-
-    def mousePressEvent(self, event):
-        if event.button() == Qt.MouseButton.LeftButton and event.position().y() <= 42:
-            self._drag_offset = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
-            event.accept()
-            return
-        super().mousePressEvent(event)
-
-    def mouseMoveEvent(self, event):
-        if self._drag_offset is not None and event.buttons() & Qt.MouseButton.LeftButton:
-            self.move(event.globalPosition().toPoint() - self._drag_offset)
-            event.accept()
-            return
-        super().mouseMoveEvent(event)
-
-    def mouseReleaseEvent(self, event):
-        self._drag_offset = None
-        super().mouseReleaseEvent(event)
-
-
 class ScenarioTwoPage(QWidget):
     changed = pyqtSignal()
 
@@ -192,9 +167,9 @@ class ScenarioTwoPage(QWidget):
             col.setSpacing(5)
             heading = section_heading(title, icon)
             if not plot.truth:
-                self.result_preview_button = button("查看关键场景区域", self.show_result_preview, "chart")
-                self.result_preview_button.setEnabled(False)
-                heading.layout().addWidget(self.result_preview_button)
+                self.full_header_button = button("运行完整实验", lambda: self.full_button.click())
+                self.full_header_button.setObjectName("primary")
+                heading.layout().addWidget(self.full_header_button)
             col.addWidget(heading)
             line = QFrame()
             line.setObjectName("processDivider")
@@ -203,7 +178,7 @@ class ScenarioTwoPage(QWidget):
             col.addWidget(plot, 1)
             plot.picked.connect(self.pick)
             footer = QWidget()
-            footer.setFixedHeight(87)
+            footer.setFixedHeight(112 if plot.truth else 87)
             col.addWidget(footer)
             foot = QVBoxLayout(footer)
             foot.setContentsMargins(0, 0, 0, 0)
@@ -214,6 +189,10 @@ class ScenarioTwoPage(QWidget):
                 self.grid_summary.setVisible(False)
                 foot.addWidget(self.grid_summary)
                 foot.addWidget(self.class_summary)
+                self.recommendation = QLabel()
+                self.recommendation.setObjectName("progressText")
+                self.recommendation.setWordWrap(True)
+                foot.addWidget(self.recommendation)
             else:
                 foot.addWidget(self.summary)
                 foot.addWidget(self.progress)
@@ -225,6 +204,7 @@ class ScenarioTwoPage(QWidget):
         layout.addWidget(self.tabs)
         self.controls = self.panel("运行控制", "play")
         self.control_panel()
+        self.full_header_button.clicked.connect(self.full_button.click)
         self.panel_status()
         self.parameters = self.panel("参数配置", "settings")
         self.parameter_panel()
@@ -248,13 +228,13 @@ class ScenarioTwoPage(QWidget):
                 "关键场景",
             ],
         )
-        self.seeds = self.table("已确认种子点", "target", ["类型", "X", "Y", "结果", "目标标签"])
+        self.seeds = self.table("已确认种子", "target", ["类型", "X", "Y", "结果", "目标标签"])
         self.targets = self.table(
             "关键场景集合", "layers", ["序号", "X", "Y", "结果", "发现来源", "决策/轮次"]
         )
-        self.logs = QTextEdit()
-        self.logs.setReadOnly(True)
-        self.tabs.addTab(self.logs, tech_icon("log"), "运行日志")
+        self.log_page = ExperimentLog(LOG_PATH)
+        self.logs = self.log_page.editor
+        self.tabs.addTab(self.log_page, tech_icon("log"), "运行日志")
         self.tabs.setIconSize(QSize(18, 18))
         self.tabs.ensurePolished()
         self.tabs.setFixedHeight(
@@ -264,7 +244,7 @@ class ScenarioTwoPage(QWidget):
         )
         self.initial_values = {key: box.value() for key, box in self.settings.items()}
         self._clear_results()
-        self.logs.append(f'已加载数据 {self.paths["decision_space_path"]}，共 {n} 个场景')
+        self.log_page.append(f'已加载数据 {self.paths["decision_space_path"]}，共 {n} 个场景')
         self.target.currentIndexChanged.connect(self.switch_target)
         for box in self.settings.values():
             box.valueChanged.connect(self.preview)
@@ -354,38 +334,6 @@ class ScenarioTwoPage(QWidget):
             [(region, "") for region in self._critical_regions()]
         )
         return plot, regions
-
-    def show_result_preview(self):
-        dialog = DraggableDialog(self)
-        dialog.setWindowTitle("场景2 关键场景搜索结果")
-        dialog.setWindowFlags(Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint)
-        dialog.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        dialog.setStyleSheet(
-            "QDialog { background-color: #0a2a3d; color: #d8f3ff; "
-            "border: 1px solid #287e98; border-radius: 12px; }"
-        )
-        dialog.resize(600, 640)
-        layout = QVBoxLayout(dialog)
-        layout.setContentsMargins(6, 5, 6, 6)
-        header = QHBoxLayout()
-        header.setContentsMargins(2, 0, 0, 0)
-        title = QLabel("场景2 关键场景搜索结果")
-        title.setObjectName("sectionTitle")
-        header.addWidget(title, 1)
-        close = QPushButton("×")
-        close.setFixedSize(26, 26)
-        close.setToolTip("关闭")
-        close.clicked.connect(dialog.accept)
-        header.addWidget(close)
-        layout.addLayout(header)
-        plot, regions = self._result_plot()
-        plot.setMinimumSize(520, 430)
-        layout.addWidget(plot, 1)
-        selected = QLabel("点击地图网格点查看：—")
-        selected.setObjectName("progressText")
-        plot.picked.connect(lambda state: selected.setText(self._result_point_text(state)))
-        layout.addWidget(selected)
-        dialog.exec()
 
     @property
     def busy(self):
@@ -630,7 +578,7 @@ class ScenarioTwoPage(QWidget):
         for plot in (self.truth, self.plot):
             plot.set_domain(domain)
         self._clear_results()
-        self.logs.append(f"已应用网格，有效节点 {len(domain.valid)}")
+        self.log_page.append(f"已应用网格，有效节点 {len(domain.valid)}")
 
     def coordinates(self, event):
         if not self.d.geographic:
@@ -675,7 +623,16 @@ class ScenarioTwoPage(QWidget):
         if not self.busy:
             for box, axis, i in zip(self.inputs, self.d.display_axes, p):
                 box.setText(str(axis[i]))
+            status = "不可行"
+            if p in self.d.mask:
+                status = f"结果 {self.d._labels[p]}"
             self.trial_result.setText("等待调用" if p in self.d.mask else "当前节点不可行")
+            QToolTip.showText(
+                QCursor.pos(),
+                f"经度：{self.d.display_axes[0][p[0]]:.12g}°\n"
+                f"纬度：{self.d.display_axes[1][p[1]]:.12g}°\n状态：{status}",
+                self,
+            )
             self.jump(0)
 
     def query(self):
@@ -707,7 +664,7 @@ class ScenarioTwoPage(QWidget):
         self.trials.append(self.d.node(p, label))
         self.trial_result.setText(f"结果 {label}")
         self.trial_count.setText(str(len(self.trials)))
-        self.logs.append(
+        self.log_page.append(
             f"单次试验 {self.truth.titles[0]}={self.inputs[0].text()}，{self.truth.titles[1]}={self.inputs[1].text()}，结果 {label}"
         )
         self.refresh()
@@ -719,6 +676,7 @@ class ScenarioTwoPage(QWidget):
             self.tabs.widget(2),
             self.seed_button,
             self.full_button,
+            self.full_header_button,
             self.query_button,
             self.reset_button,
             *self.inputs,
@@ -735,7 +693,7 @@ class ScenarioTwoPage(QWidget):
     def state(self, text):
         self.status.setText(text)
         self.metrics["状态"].setText(text)
-        self.logs.append(text)
+        self.log_page.append(text)
         self.buttons()
         self.changed.emit()
 
@@ -757,8 +715,39 @@ class ScenarioTwoPage(QWidget):
         self.grid_preview()
         self._clear_results()
 
+    def _recommendation_text(self):
+        """Summarize up to two connected success regions in the truth grid."""
+        positive = {state for state, label in self.d._labels.items() if label == 1}
+        components = []
+        while positive:
+            seed = positive.pop()
+            component = {seed}
+            stack = [seed]
+            while stack:
+                row, col = stack.pop()
+                for neighbor in ((row - 1, col), (row + 1, col),
+                                 (row, col - 1), (row, col + 1)):
+                    if neighbor in positive:
+                        positive.remove(neighbor)
+                        component.add(neighbor)
+                        stack.append(neighbor)
+            components.append(component)
+        components.sort(key=len, reverse=True)
+        if not components:
+            return "场景布放建议：暂无连续成功区域。"
+        suggestions = ["场景布放建议："]
+        for number, component in enumerate(components[:2], 1):
+            rows = [row for row, _ in component]
+            cols = [col for _, col in component]
+            lon_min, lon_max = self.d.display_axes[0][min(rows)], self.d.display_axes[0][max(rows)]
+            lat_min, lat_max = self.d.display_axes[1][min(cols)], self.d.display_axes[1][max(cols)]
+            suggestions.append(
+                f"{number}. 建议布放经度为 {lon_min:g}～{lon_max:g}°，"
+                f"纬度为 {lat_min:g}～{lat_max:g}° 的区域（{len(component)} 个连续场景）"
+            )
+        return "\n".join(suggestions)
+
     def _clear_results(self):
-        self.result_preview_button.setEnabled(False)
         info = self.d.info
         n = len(self.d.valid)
         self.grid_summary.setText(
@@ -769,6 +758,7 @@ class ScenarioTwoPage(QWidget):
             f"成功场景个数：{info['label_1_nodes']}　·　"
             f"成功率：{pct(info['label_1_nodes'], n)}"
         )
+        self.recommendation.setText(self._recommendation_text())
         self.trials.clear()
         for entry, axis, i in zip(self.inputs, self.d.display_axes, self.d.valid[0]):
             entry.setText(str(axis[i]))
@@ -824,7 +814,7 @@ class ScenarioTwoPage(QWidget):
             self.reason = "boundary_found"
             self.state("边界已就绪")
         self.rebuild()
-        self.logs.append(f"目标切换至结果 {self.target.currentIndex()}，按当前智能体记录更新集合")
+        self.log_page.append(f"目标切换至结果 {self.target.currentIndex()}，按当前智能体记录更新集合")
         self.preview()
 
     def start(self, mode):
@@ -834,7 +824,7 @@ class ScenarioTwoPage(QWidget):
             QMessageBox.information(self, "参数尚未应用", "请先应用决策网格")
             return
         if mode == "fill" and not self.boundary:
-            self.logs.append("请先生成初始边界")
+            self.log_page.append("请先生成初始边界")
             return
         rl, cfg = self.configs()
         if mode != "fill":
@@ -843,7 +833,6 @@ class ScenarioTwoPage(QWidget):
             self.boundary = None
         self.fill_cfg = None if mode == "seed" else cfg
         self.mode = mode
-        self.result_preview_button.setEnabled(False)
         self.limit = self.rl_cfg["max_queries"] + (self.fill_limit(cfg) if self.fill_cfg else 0)
         self.reason = "running"
         self.rebuild()
@@ -857,7 +846,7 @@ class ScenarioTwoPage(QWidget):
         self.worker.update_ready.connect(self.on_event)
         self.worker.finished.connect(self.finished)
         self.phase = "复用已确认边界" if mode == "fill" else "智能体搜索中"
-        self.logs.append(f"目标标签 {cfg['target_label']} · 本次理论评价预算上限 {self.limit}")
+        self.log_page.append(f"目标标签 {cfg['target_label']} · 本次理论评价预算上限 {self.limit}")
         self.state(self.phase)
         self.scroll_to()
         self.worker.start()
@@ -867,11 +856,11 @@ class ScenarioTwoPage(QWidget):
             (self.rl if data[0]["stage"] == "rl" else self.fills).extend(data)
             self.push(data)
         elif kind == "loaded":
-            self.logs.append("已加载模型 " + self.paths["model_path"])
+            self.log_page.append("已加载模型 " + self.paths["model_path"])
         elif kind == "boundary":
             if data["success"]:
                 self.boundary = data
-                self.logs.append(f"已找到有效01边界，智能体调用 {data['actual_queries']} 次")
+                self.log_page.append(f"已找到有效01边界，智能体调用 {data['actual_queries']} 次")
                 self.mark()
         elif kind == "filling":
             self.phase = "种子填充中"
@@ -906,7 +895,7 @@ class ScenarioTwoPage(QWidget):
                 ):
                     self.regions += 1
                     if self.regions == 1:
-                        self.logs.append("全局采样发现与已知目标不相邻的新目标点")
+                        self.log_page.append("全局采样发现与已知目标不相邻的新目标点")
                 self.found[p] = e
                 targets.append((len(self.found), *self.coordinates(e), v, source(e), e["round"]))
         self.process.append(rows)
@@ -984,7 +973,7 @@ class ScenarioTwoPage(QWidget):
     def resume(self):
         if self.busy:
             self.worker.control()
-            self.logs.append("用户继续")
+            self.log_page.append("用户继续")
             self.state(self.phase)
 
     def stop(self):
@@ -999,12 +988,11 @@ class ScenarioTwoPage(QWidget):
         self.plot.show_last = False
         self.plot.update()
         if not self.counts.nodes.issubset(self.d.mask):
-            self.logs.append("警告：调用统计包含无效节点，请检查当前取值域及索引。")
+            self.log_page.append("警告：调用统计包含无效节点，请检查当前取值域及索引。")
         completed_full_run = self.mode == "full" and not worker.error and not worker.stopping
-        self.result_preview_button.setEnabled(completed_full_run)
         if worker.error:
             self.reason = "error"
-            self.logs.append(worker.error)
+            self.log_page.append(worker.error)
             self.state("运行异常")
         elif worker.stopping:
             self.reason = "stopped"
@@ -1017,16 +1005,16 @@ class ScenarioTwoPage(QWidget):
             self.state("边界已就绪")
         else:
             self.reason = worker.result["filling"]["termination"]
-            self.logs.append(REASONS[self.reason])
+            self.log_page.append(REASONS[self.reason])
             if self.regions:
-                self.logs.append(f"全局采样发现 {self.regions} 个与当时已知目标不相邻的新目标点")
+                self.log_page.append(f"全局采样发现 {self.regions} 个与当时已知目标不相邻的新目标点")
             self.state("已完成")
         if completed_full_run:
             try:
                 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
                 self.export_to(OUTPUT_DIR, automatic=True)
             except (OSError, ValueError) as exc:
-                self.logs.append(f"自动保存失败：{exc}")
+                self.log_page.append(f"自动保存失败：{exc}")
                 QMessageBox.warning(self, "自动保存失败", f"{exc}\n结果仍在，请手动导出。")
 
     def export_to(self, folder, automatic=False):
@@ -1074,7 +1062,7 @@ class ScenarioTwoPage(QWidget):
             dest / "scenario_02_search_result.png"
         ):
             raise OSError("保存关键场景图失败")
-        self.logs.append(("已自动保存 " if automatic else "已导出结果 ") + str(dest))
+        self.log_page.append(("已自动保存 " if automatic else "已导出结果 ") + str(dest))
         return dest
 
     def _save_result_preview_image(self, path):

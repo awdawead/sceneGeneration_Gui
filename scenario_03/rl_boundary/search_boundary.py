@@ -33,9 +33,11 @@ def _choose_unvisited(env, state, model, visited):
     return max(candidates, key=lambda action: float(values[action].item()))
 
 
-def search(model_path, *, config=SEARCH_CONFIG, data=None, seed=42, max_steps=100, start_state=None, target_label=None):
+def search(model_path, *, config=SEARCH_CONFIG, data=None, seed=42, max_steps=100, start_state=None,
+           target_label=None, domain=None):
     _, space_config = _settings(config)
-    env = ScenarioThreeEnvironment(data_path=data, config_path=space_config, search_config_path=config, seed=seed, target_label=target_label)
+    env = ScenarioThreeEnvironment(data_path=data, config_path=space_config, search_config_path=config,
+                                   seed=seed, target_label=target_label, domain=domain)
     model, _ = load_model(model_path)
     state = env.reset(start_state)
     start = state

@@ -2,6 +2,10 @@
   "target_label": 0,
   "max_queries": 100,
   "max_iterations": 1000,
+  "gui": {
+    "max_queries": 6000,
+    "max_iterations": 6000
+  },
   "seed_id": "boundary_target_1"
 }
 

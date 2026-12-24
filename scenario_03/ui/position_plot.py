@@ -118,7 +118,7 @@ class PositionPlot(QWidget):
 
         painter.setPen(QColor("#c5eafa"))
         painter.drawText(QRectF(78, 2, self.width() - 90, 22),
-                         Qt.AlignmentFlag.AlignLeft, "三搜索体初始位置示意图")
+                         Qt.AlignmentFlag.AlignLeft, "搜索者初始位置示意图")
 
     def mousePressEvent(self, event):
         if event.button() != Qt.MouseButton.LeftButton:
@@ -234,7 +234,7 @@ class PositionPlot(QWidget):
         painter.setPen(QColor("#c5eafa"))
         painter.setFont(QFont("Microsoft YaHei", 11))
         painter.drawText(QRectF(78, 2, width - 90, 22), Qt.AlignmentFlag.AlignLeft,
-                         "场景3 三搜索体边界搜索结果")
+                         "场景3 · 搜索过程结果")
         painter.drawText(QRectF(rect.left(), rect.bottom() + 6, rect.width(), 22),
                          Qt.AlignmentFlag.AlignCenter, "经度 (°) / 纬度 (°)")
         painter.setPen(Qt.PenStyle.NoPen)
@@ -290,11 +290,17 @@ class DecisionSlicePlot(QWidget):
         return QRectF(94, 30, max(1, width - 144), max(1, height - 94))
 
     def _points_for_searcher(self):
-        return self.domain.positions
+        return [
+            (index, self.domain.positions[index])
+            for index in self.domain.position_indices[self.display_searcher]
+        ]
+
+    def _visible_points(self):
+        return self._points_for_searcher()
 
     def _map(self, point, rect=None):
         rect = self._rect() if rect is None else rect
-        points = self._points_for_searcher()
+        points = self.domain.positions
         xs = [p["longitude"] for p in points]
         ys = [p["latitude"] for p in points]
         x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
@@ -332,7 +338,7 @@ class DecisionSlicePlot(QWidget):
         painter.drawRect(rect)
         painter.setFont(QFont("Microsoft YaHei", 9))
         painter.setPen(QColor("#9bd7ee"))
-        axis_name = f"搜索体{self.display_searcher + 1}　经度 (°) × 纬度 (°)"
+        axis_name = f"搜索者{self.display_searcher + 1}　经度 (°) × 纬度 (°)"
         painter.drawText(QRectF(8, 4, width - 16, 22), Qt.AlignmentFlag.AlignLeft, axis_name)
         painter.drawText(QRectF(rect.left(), rect.bottom() + 22, rect.width(), 22),
                          Qt.AlignmentFlag.AlignCenter, "经度 (°)")
@@ -356,7 +362,7 @@ class DecisionSlicePlot(QWidget):
                 painter.drawText(QRectF(0, y - 9, rect.left() - 4, 18),
                                  Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, f"{lat:.6f}")
 
-        for index, point in enumerate(self.domain.positions):
+        for index, point in self._points_for_searcher():
             color = self._color_for_index(index)
             painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(color)
             painter.drawEllipse(self._map(point, rect), 5 if self.truth else 4, 5 if self.truth else 4)
@@ -377,7 +383,7 @@ class DecisionSlicePlot(QWidget):
 
         painter.setPen(QColor("#b7d7e7"))
         painter.setFont(QFont("Microsoft YaHei", 8))
-        for point in self.domain.positions:
+        for _, point in self._points_for_searcher():
             p = self._map(point, rect)
             dx = 14 if p.x() < rect.center().x() else -46
             dy = 9 if p.y() <= rect.top()+1 else -25 if p.y() >= rect.bottom()-1 else -9
@@ -386,7 +392,7 @@ class DecisionSlicePlot(QWidget):
 
     def mouseMoveEvent(self, event):
         from PyQt6.QtWidgets import QToolTip
-        for pt in self.domain.positions:
+        for _, pt in self._points_for_searcher():
             if (self._map(pt) - event.position()).manhattanLength() < 13:
                 QToolTip.showText(event.globalPosition().toPoint(),
                                   f"{pt['point_id']}  经度 {pt['longitude']}°  纬度 {pt['latitude']}°", self)
@@ -397,7 +403,7 @@ class DecisionSlicePlot(QWidget):
         if event.button() != Qt.MouseButton.LeftButton:
             return super().mousePressEvent(event)
         position = event.position(); nearest = None; distance = 13.0
-        for index, point in enumerate(self.domain.positions):
+        for index, point in self._points_for_searcher():
             mapped = self._map(point)
             current = ((mapped.x()-position.x())**2 + (mapped.y()-position.y())**2) ** 0.5
             if current < distance:

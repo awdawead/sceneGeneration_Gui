@@ -2,12 +2,37 @@
 
 import csv
 import json
+import math
+from copy import copy
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "assets/configs/decision_space_config.json"
 SEARCH_CONFIG = ROOT / "assets/configs/search_config.json"
+COORDINATES = ("longitude", "latitude")
+VARIABLE_NAMES = tuple(
+    f"搜索者{i}{axis}(°)" for i in range(1, 4) for axis in ("经度", "纬度")
+)
+
+
+def _selected_values(values, setting, name):
+    low, high, step = (setting[key] for key in ("minimum", "maximum", "step"))
+    if not all(math.isfinite(value) for value in (low, high, step)) or high < low or step < 0:
+        raise ValueError(f"{name}：请检查范围和间隔")
+    if step == 0:
+        return {value for value in values if low <= value <= high}
+    span = (high - low) / step
+    if span >= len(values) or abs(span - round(span)) > 1e-6:
+        raise ValueError(f"{name}：间隔须整除范围，且只能选择已有位置的坐标")
+    selected = set()
+    for index in range(round(span) + 1):
+        wanted = low + index * step
+        match = min(values, key=lambda value: abs(value - wanted))
+        if abs(match - wanted) > 1e-9 or match in selected:
+            raise ValueError(f"{name}：{wanted:.12g} 没有对应的独立位置坐标")
+        selected.add(match)
+    return selected
 
 
 class ScenarioThreeDomain:
@@ -28,6 +53,7 @@ class ScenarioThreeDomain:
             path = scenario_root / path
         catalog_path = scenario_root / self.config["position_catalog_path"]
         self.positions = self._load_catalog(catalog_path)
+        self.position_indices = (tuple(range(len(self.positions))),) * 3
         if len(self.positions) != self.config["num_positions"]:
             raise ValueError("位置目录与配置数量不一致")
         self.state_labels = {}
@@ -54,6 +80,47 @@ class ScenarioThreeDomain:
             (row["longitude"], row["latitude"]): index for index, row in enumerate(self.positions)
         }
 
+    def default_ranges(self):
+        return [
+            {
+                "minimum": min(point[key] for point in self.positions),
+                "maximum": max(point[key] for point in self.positions),
+                "step": 0,
+            }
+            for _ in range(3) for key in COORDINATES
+        ]
+
+    def restricted(self, ranges):
+        if len(ranges) != 6:
+            raise ValueError("需要三个搜索者的六个坐标范围")
+        indices = []
+        for axis_index in range(3):
+            selected = set(self.position_indices[axis_index])
+            for coord_index, key in enumerate(COORDINATES):
+                row = 2 * axis_index + coord_index
+                allowed = _selected_values(
+                    {point[key] for point in self.positions},
+                    ranges[row],
+                    VARIABLE_NAMES[row],
+                )
+                selected.intersection_update(
+                    index for index, point in enumerate(self.positions)
+                    if point[key] in allowed
+                )
+            if not selected:
+                raise ValueError(f"搜索者{axis_index + 1}：当前范围内没有配对位置")
+            indices.append(tuple(sorted(selected)))
+        view = copy(self)
+        view.position_indices = tuple(indices)
+        view.valid_states = tuple(
+            state for state in self.valid_states if view.is_valid_state(state)
+        )
+        if not view.valid_states:
+            raise ValueError("当前取值域没有三个搜索者位置互不重叠的场景")
+        view._valid_set = frozenset(view.valid_states)
+        view.state_labels = {state: self.state_labels[state] for state in view.valid_states}
+        return view
+
     @staticmethod
     def _load_catalog(path):
         with Path(path).open(encoding="utf-8-sig", newline="") as stream:
@@ -65,11 +132,14 @@ class ScenarioThreeDomain:
 
     def is_valid_state(self, state):
         state = tuple(state)
-        return len(state) == 3 and all(0 <= index < len(self.positions) for index in state) and len(set(state)) == 3
+        return (
+            len(state) == 3 and len(set(state)) == 3
+            and all(index in axis for index, axis in zip(state, self.position_indices))
+        )
 
     def state_to_coordinates(self, state):
         if not self.is_valid_state(state):
-            raise ValueError("状态非法或搜索体位置重叠")
+            raise ValueError("状态非法或搜索者位置重叠")
         return tuple(
             value
             for index in state
@@ -78,16 +148,16 @@ class ScenarioThreeDomain:
 
     def state_to_position_ids(self, state):
         if not self.is_valid_state(state):
-            raise ValueError("状态非法或搜索体位置重叠")
+            raise ValueError("状态非法或搜索者位置重叠")
         return tuple(self.positions[index]["point_id"] for index in state)
 
     def state_from_position_ids(self, point_ids):
         ids = tuple(point_ids)
         if len(ids) != 3 or any(point_id not in self._id_to_index for point_id in ids):
-            raise ValueError("未知位置ID")
+            raise ValueError("未知位置编号")
         state = tuple(self._id_to_index[point_id] for point_id in ids)
         if not self.is_valid_state(state):
-            raise ValueError("位置ID存在重叠")
+            raise ValueError("位置编号存在重叠")
         return state
 
     def state_from_coordinates(self, coordinates):

@@ -13,8 +13,11 @@ class ScenarioThreeEnvironment:
         "searcher2_+1", "searcher3_-1", "searcher3_+1",
     )
 
-    def __init__(self, data_path=None, config_path=SPACE_CONFIG, search_config_path=SEARCH_CONFIG, *, seed=None, target_label=None):
-        self.domain = ScenarioThreeDomain(config_path=config_path, decision_space_path=data_path)
+    def __init__(self, data_path=None, config_path=SPACE_CONFIG, search_config_path=SEARCH_CONFIG, *,
+                 seed=None, target_label=None, domain=None):
+        self.domain = domain if domain is not None else ScenarioThreeDomain(
+            config_path=config_path, decision_space_path=data_path
+        )
         self.space_config = self.domain.config
         search_path = Path(search_config_path)
         search = json.loads(search_path.read_text(encoding="utf-8-sig")) if search_path.exists() else {}

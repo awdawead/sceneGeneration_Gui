@@ -17,14 +17,14 @@ class PointDetails(QGroupBox):
         coordinates = self.domain.state_to_coordinates(state)
         ids = self.domain.state_to_position_ids(state)
         lines = [
-            f"位置ID：{ids[0]} / {ids[1]} / {ids[2]}",
+            f"位置编号：{ids[0]} / {ids[1]} / {ids[2]}",
             "经纬度：" + "，".join(f"{value:.8f}" for value in coordinates),
-            f"当前标签：{label if label is not None else '—'}",
+            f"场景结果：{label if label is not None else '—'}",
         ]
         if step is not None:
             lines.append(f"当前步数：{step}")
         if unique is not None:
-            lines.append(f"已查询唯一状态：{unique}")
+            lines.append(f"去重后已评估 {unique} 个场景")
         self.label.setText("\n".join(lines))
 
     def clear(self):
@@ -34,7 +34,7 @@ class PointDetails(QGroupBox):
 class PointDetailsDialog(QDialog):
     """Movable point popup, matching the compact scenario-04 detail style."""
 
-    def __init__(self, point, *, title="位置点详情", parent=None):
+    def __init__(self, point, *, title="布放信息", parent=None):
         super().__init__(parent)
         self.setWindowTitle(title)
         self.setObjectName("pointDetailsDialog")
@@ -43,9 +43,10 @@ class PointDetailsDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 12, 16, 12)
         label = QLabel(
-            f"位置ID：{point['point_id']}\n"
+            f"位置编号：{point['point_id']}\n"
             f"经度：{point['longitude']:.8f}°\n"
             f"纬度：{point['latitude']:.8f}°\n"
+            f"场景结果：{point.get('outcome', '—')}\n"
             f"来源：{point.get('source', '位置目录')}"
         )
         label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)

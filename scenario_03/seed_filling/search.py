@@ -2,10 +2,11 @@
 
 import csv
 import json
-from collections import deque
+from collections import Counter, defaultdict, deque
+from heapq import heappop, heappush
+from itertools import permutations
 from pathlib import Path
-
-from ..domain import CONFIG, ScenarioThreeDomain
+from random import Random
 
 
 def load_boundary_seed(path, target_label):
@@ -33,73 +34,170 @@ def _known_results(boundary):
     return known
 
 
-def fill(domain, seed, *, target_label, max_queries=100, max_iterations=1000, boundary=None, seed_id="seed_1"):
+# Local moves cannot change the order of three distinct position indices.
+# Probe a limited number of permutations before relying on global sampling.
+PERMUTATION_TRIALS = 16
+GLOBAL_MISSES_PER_ORDER = 32
+
+
+def _order(state):
+    return tuple(sorted(range(3), key=state.__getitem__))
+
+
+class _Frontier:
+    """Rank unevaluated neighbors using only outcomes already paid for."""
+
+    def __init__(self, domain, known, target):
+        self.domain = domain
+        self.known = known
+        self.target = target
+        self.adjacent = {}
+        self.scores = Counter()
+        self.local = set()
+        self.heap = []
+        self.orders_hit = set()
+        self.probes = deque()
+        self.trials = Counter()
+        self.invalid = self.skipped = 0
+
+    def _neighbors(self, state):
+        if state not in self.adjacent:
+            self.adjacent[state] = self.domain.neighbors(state)
+        return self.adjacent[state]
+
+    def _score(self, state, delta):
+        if state in self.known:
+            return
+        self.scores[state] += delta
+        if state in self.local:
+            heappush(self.heap, (-self.scores[state], len(self.known), state))
+
+    def observe(self, state):
+        hit = self.known[state] == self.target
+        if hit:
+            self.orders_hit.add(_order(state))
+            if len(self.orders_hit) < 6:
+                for other in permutations(state):
+                    if other in self.domain._valid_set and other not in self.known:
+                        order = _order(other)
+                        if order not in self.orders_hit and self.trials[order] < PERMUTATION_TRIALS:
+                            self.probes.append((order, other))
+
+        # Inverse-square weights for points one and two legal moves away.
+        # Only direct neighbors of a hit enter the local search queue.
+        sign = 1 if hit else -1
+        adjacent = self._neighbors(state)
+        if hit:
+            self.invalid += 6 - len(adjacent)
+        second = set()
+        for other in adjacent:
+            if hit:
+                if other in self.known or other in self.local:
+                    self.skipped += 1
+                else:
+                    self.local.add(other)
+            self._score(other, 4 * sign)
+            second.update(self._neighbors(other))
+        for other in second:
+            self._score(other, sign)
+
+    def next_candidate(self):
+        while self.probes:
+            order, state = self.probes.popleft()
+            if order not in self.orders_hit and state not in self.known and self.trials[order] < PERMUTATION_TRIALS:
+                self.trials[order] += 1
+                return state, "permutation"
+        while self.heap:
+            priority, _, state = heappop(self.heap)
+            if state not in self.known and priority == -self.scores[state]:
+                return state, "local"
+        return None, None
+
+
+def _global_probes(domain, known, random_seed):
+    """Sample without replacement, rotating through feasible position orders."""
+    pools = defaultdict(list)
+    for state in domain.valid_states:
+        if state not in known:
+            pools[_order(state)].append(state)
+    rng = Random(random_seed)
+    for pool in pools.values():
+        rng.shuffle(pool)
+    while pools:
+        for order, pool in list(pools.items()):
+            while pool and pool[-1] in known:
+                pool.pop()
+            if pool:
+                yield order, pool.pop()
+            else:
+                del pools[order]
+
+
+def fill(domain, seed, *, target_label, max_queries=100, max_iterations=1000, boundary=None,
+         seed_id="seed_1", random_seed=0, should_stop=None):
     if target_label not in (0, 1):
         raise ValueError("target_label 必须为0或1")
+    if max_queries < 1 or max_iterations < 1:
+        raise ValueError("填充调用上限和迭代上限必须为正数")
     seed = tuple(seed)
-    if not domain.is_valid_state(seed) or seed not in domain._valid_set:
+    if seed not in domain._valid_set:
         raise ValueError("输入 seed 不是合法状态")
-    known = _known_results(boundary or {})
-    seed_reused = seed in known
-    known[seed] = domain.label(seed) if not seed_reused else known[seed]
+    known = {s: label for s, label in _known_results(boundary or {}).items() if s in domain._valid_set}
+    reused_queries = len(known)
+    if seed not in known:
+        known[seed] = domain.label(seed)
     if known[seed] != target_label:
         raise ValueError("输入 seed 的 label 不等于 target_label")
 
-    queried = set()
-    new_queries = 0 if seed_reused else 1
-    reused_queries = 1 if seed_reused else 0
-    visited = set()
-    skipped = 0
-    invalid = 0
-    queue = deque([seed])
-    queued = {seed}
-    critical = []
-    critical_set = set()
-    discovered_order = 0
+    frontier = _Frontier(domain, known, target_label)
+    critical = [(seed, seed_id, 0, 1, "boundary_target_seed")]
     history = []
-    queried.add(seed)
+    for state, label in known.items():
+        frontier.observe(state)
+        if state != seed and label == target_label:
+            critical.append((state, seed_id, len(critical), len(critical) + 1, "boundary_reuse"))
 
-    def accept_critical(state, source):
-        nonlocal discovered_order
-        if state in critical_set:
-            return
-        critical_set.add(state)
-        discovered_order += 1
-        critical.append((state, seed_id, len(critical), discovered_order, source))
+    probes = _global_probes(domain, known, random_seed)
+    misses = Counter()
+    total = len(domain.valid_states)
+    exhaustive = max_queries >= total - reused_queries and max_iterations >= total - len(known)
+    while True:
+        if len(known) == total:
+            reason = "exhausted"
+            break
+        if len(known) - reused_queries >= max_queries:
+            reason = "query_limit"
+            break
+        if len(history) >= max_iterations:
+            reason = "iteration_limit"
+            break
+        if should_stop is not None and should_stop():
+            reason = "stopped"
+            break
 
-    accept_critical(seed, "boundary_target_seed")
-    while queue and len(critical) <= max_queries and len(history) <= max_iterations:
-        center = queue.popleft()
-        visited.add(center)
-        neighbors = domain.neighbors(center)
-        invalid += 6 - len(neighbors)
-        for state in neighbors:
-            if state in queried or state in visited:
-                skipped += 1
-                continue
-            reused = state in known
-            if reused:
-                label = known[state]
-                reused_queries += 1
-            else:
-                if new_queries >= max_queries:
-                    return _result(target_label, seed_id, critical, visited, queried, invalid, skipped, new_queries, reused_queries, True, history)
-                label = domain.label(state)
-                known[state] = label
-                new_queries += 1
-            queried.add(state)
-            history.append({"state": list(state), "label": label, "source": "reuse" if reused else "query"})
-            if label == target_label:
-                accept_critical(state, "seed_filling")
-                if state not in queued:
-                    queue.append(state)
-                    queued.add(state)
-            visited.add(state)
-    budget_reached = new_queries >= max_queries
-    return _result(target_label, seed_id, critical, visited, queried, invalid, skipped, new_queries, reused_queries, budget_reached, history)
+        state, strategy = frontier.next_candidate()
+        if state is None:
+            # Local exhaustion is not global convergence. A hit restarts
+            # local expansion and resets the no-improvement window.
+            order, state = next(probes, (None, None))
+            # Each nonempty order gets one probe per pass. Revisiting an
+            # order at the cap means all remaining orders finished that pass.
+            if state is None or (not exhaustive and misses[order] >= GLOBAL_MISSES_PER_ORDER):
+                reason = "no_improvement"
+                break
+            strategy = "global"
 
+        label = domain.label(state)
+        known[state] = label
+        history.append({"state": list(state), "label": label, "source": "query", "strategy": strategy})
+        frontier.observe(state)
+        if label == target_label:
+            critical.append((state, seed_id, len(critical), len(critical) + 1, strategy))
+            misses.clear()
+        elif strategy == "global":
+            misses[_order(state)] += 1
 
-def _result(target_label, seed_id, critical, visited, queried, invalid, skipped, new_queries, reused_queries, budget_reached, history):
+    new_queries = len(known) - reused_queries
     return {
         "target_label": target_label,
         "seed_count": 1,
@@ -107,13 +205,20 @@ def _result(target_label, seed_id, critical, visited, queried, invalid, skipped,
         "critical_states": [item[0] for item in critical],
         "critical_records": critical,
         "critical_scene_count": len(critical),
-        "visited_count": len(visited),
-        "unique_queried_states": len(queried),
+        "visited_count": len(known),
+        "unique_queried_states": len(known),
         "new_query_count": new_queries,
         "reused_query_count": reused_queries,
-        "invalid_count": invalid,
-        "skipped_count": skipped,
-        "budget_reached": budget_reached,
+        "invalid_count": frontier.invalid,
+        "skipped_count": frontier.skipped,
+        "budget_reached": new_queries >= max_queries,
+        "termination_reason": reason,
+        "iteration_count": len(history),
+        "orders_hit": len(frontier.orders_hit),
+        "strategy_counts": dict(Counter(item["strategy"] for item in history)),
+        "random_seed": random_seed,
+        "permutation_trials_per_order": PERMUTATION_TRIALS,
+        "global_misses_per_order": GLOBAL_MISSES_PER_ORDER,
         "history": history,
     }
 
@@ -137,7 +242,7 @@ def write_outputs(result, domain, output_dir, *, boundary_path):
                 "point_id_1": ids[0], "lon1": coordinates[0], "lat1": coordinates[1],
                 "point_id_2": ids[1], "lon2": coordinates[2], "lat2": coordinates[3],
                 "point_id_3": ids[2], "lon3": coordinates[4], "lat3": coordinates[5],
-                "label": domain.label(state), "seed_id": seed_id, "source_seed": source,
+                "label": result["target_label"], "seed_id": seed_id, "source_seed": source,
                 "fill_order": fill_order, "discovered_order": discovered_order,
             })
     report = dict(result)

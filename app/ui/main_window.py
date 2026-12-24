@@ -678,7 +678,7 @@ class MainWindow(QMainWindow):
                     self.content_stack.setCurrentIndex(1)
                     self.pending_label.setText(f"场景3配置加载失败\n{exc}")
                     self.scene_badge.setText("场景3 · 配置错误")
-                    self.statusBar().showMessage("场景3 · 请检查代理数据和配置")
+                    self.statusBar().showMessage("场景3 · 请检查数据和配置")
                     return
                 scroll = QScrollArea()
                 scroll.setWidgetResizable(True)
@@ -688,7 +688,7 @@ class MainWindow(QMainWindow):
                 self.scenario_three_page.busy_changed.connect(lambda: self._refresh_snapshot(self.controller.snapshot))
                 self.scenario_three_page.status_changed.connect(self.statusBar().showMessage)
             self.content_stack.setCurrentWidget(self.scenario_three_scroll)
-            self.scene_badge.setText("场景3 · 三搜索体边界搜索")
+            self.scene_badge.setText("场景3 · 六维强化学习与种子填充优化")
             busy = self.scenario_three_page.busy
             for key, button in self.scene_buttons.items():
                 button.setChecked(key == 3)

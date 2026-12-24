@@ -89,7 +89,7 @@ class PlotCanvas(QWidget):
             painter.drawText(QRectF(0, y - 10, left - 6, 20),
                              Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, self._speed_label(b))
         painter.setPen(QColor("#90e6fa"))
-        painter.drawText(QRectF(4, top - 28, 90, 20), center, "速度 (kn)")
+        painter.drawText(QRectF(4, top - 28, 100, 20), center, f"速度 ({self.speed_unit})")
         painter.drawText(QRectF(left + width / 2 - 50, base + 21, 100, 20), center, "释放时间 (s)")
         if self.decision_grid is not None:
             self._draw_decision_grid(painter, left, top, width, height)
@@ -222,7 +222,7 @@ class PlotCanvas(QWidget):
                 if (point.a, point.b) == (nearest.a, nearest.b):
                     kind = "起点" if point.kind == "start" else self._segment_style(point)[2]
                     entries.append(f"{index+1}：{kind}" + ("（缓存命中）" if point.cache_hit else ""))
-            self.setToolTip(f"释放时间={nearest.a:g} s，速度={self._speed_label(nearest.b)} kn，结果={nearest.target_value:g}\n"
+            self.setToolTip(f"释放时间={nearest.a:g} s，速度={self._speed_label(nearest.b)} {self.speed_unit}，结果={nearest.target_value:g}\n"
                             + "\n".join(entries))
         else:
             self.setToolTip("箭头表示查询先后；连线不代表中间节点已被评估。\n"

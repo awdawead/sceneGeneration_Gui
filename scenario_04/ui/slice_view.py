@@ -8,12 +8,12 @@ from PyQt6.QtWidgets import (QComboBox, QSpinBox, QFrame, QGridLayout, QGroupBox
 
 from ..domain import VARIABLE_NAMES
 from .point_details import PickCanvas
+from .visuals import panel_heading
 
 
 def format_coordinate(value):
     """Show up to eight decimals without adding insignificant trailing zeros."""
     return f"{float(value):.8f}".rstrip("0").rstrip(".")
-from .visuals import tech_icon
 
 
 class SliceSettings(QFrame):
@@ -22,9 +22,23 @@ class SliceSettings(QFrame):
         self.setObjectName("card")
         self.variables = variables
         self.refresh = refresh
-        row = QHBoxLayout(self)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(10, 4, 10, 6)
+        layout.setSpacing(3)
+        heading = panel_heading("可视化设置")
+        self.note = QLabel()
+        self.note.setObjectName("muted")
+        self.note.setToolTip("同步更新上方两张图，切换切片不改变试验参数")
+        heading.addWidget(self.note)
+        layout.addLayout(heading)
+        row = QHBoxLayout()
+        row.setSpacing(12)
+        layout.addLayout(row, 1)
         axes = QGroupBox("显示维度")
         form = QGridLayout(axes)
+        form.setContentsMargins(2, 0, 2, 0)
+        form.setVerticalSpacing(3)
+        form.setColumnStretch(1, 1)
         self.names = []
         for i, var in enumerate(variables):
             name, _, suffix = VARIABLE_NAMES[i].partition("(")
@@ -46,31 +60,28 @@ class SliceSettings(QFrame):
             form.addWidget((QLabel("X 轴"), QLabel("Y 轴"), self.z_label)[i], i+1, 0)
             form.addWidget(combo, i+1, 1)
         self.mode.currentIndexChanged.connect(self._axis_changed)
-        self.locate = QPushButton("查看最近调用切片")
-        form.addWidget(self.locate, 4, 0, 1, 2)
-        row.addWidget(axes, 2)
-        fixed = QGroupBox("固定维度 · 仅改变显示，不影响搜索")
-        self.form = QGridLayout(fixed)
+        row.addWidget(axes, 1)
+        self.fixed = QGroupBox("固定维度")
+        self.form = QGridLayout(self.fixed)
+        self.form.setContentsMargins(2, 0, 2, 0)
+        self.form.setVerticalSpacing(3)
+        self.form.setColumnStretch(1, 1)
         self.inputs = []
         for name in self.names:
             combo = QComboBox()
             combo.currentIndexChanged.connect(self.refresh)
             self.inputs.append((QLabel(name), combo))
-        row.addWidget(fixed, 3)
-        self.style_box = QGroupBox("三维散点")
-        style = QGridLayout(self.style_box)
+        row.addWidget(self.fixed, 1)
+        self.style_inputs = []
         self.size_input, self.alpha = QSpinBox(), QSpinBox()
-        for i, (title, box, high, default) in enumerate([
+        for title, box, high, default in [
             ("点大小", self.size_input, 100, 22), ("不透明度", self.alpha, 100, 75)
-        ]):
+        ]:
             box.setRange(1, high)
             box.setValue(default)
             box.valueChanged.connect(refresh)
-            style.addWidget(QLabel(title), i, 0)
-            style.addWidget(box, i, 1)
+            self.style_inputs.append((QLabel(title), box))
         self.alpha.setSuffix("%")
-        row.addWidget(self.style_box, 2)
-        row.addStretch(1)
         self.selection = self.defaults[:]
 
     def _axis_changed(self):
@@ -85,9 +96,12 @@ class SliceSettings(QFrame):
                 other.blockSignals(False)
         self.selection = [c.currentIndex() for c in self.selectors]
         three = self.mode.currentIndex() == 1
-        for widget in (self.z_label, self.z, self.style_box):
+        self.fixed.setTitle("固定维度与三维散点" if three else "固定维度")
+        for widget in (self.z_label, self.z):
             widget.setVisible(three)
         self.dimensions = tuple(self.selection[:3 if three else 2])
+        names = " × ".join(self.names[i].split("(")[0] for i in self.dimensions)
+        self.note.setText(f"{names}    ·    同步更新两张图")
         while self.form.count():
             self.form.takeAt(0)
         row = 0
@@ -97,6 +111,12 @@ class SliceSettings(QFrame):
                 if i not in self.dimensions:
                     self.form.addWidget(widget, row, col)
             row += i not in self.dimensions
+        for widgets in self.style_inputs:
+            for col, widget in enumerate(widgets):
+                widget.setVisible(three)
+                if three:
+                    self.form.addWidget(widget, row, col)
+            row += 1
         self.refresh()
 
     def set_axes(self, axes):
@@ -121,8 +141,8 @@ class SliceSettings(QFrame):
 
     def slice(self):
         state = [combo.currentData() for _, combo in self.inputs]
-        fixed = " · ".join(f"{label.text().split('(')[0]} {float(combo.currentText()):.9g}" for i, (label, combo)
-                           in enumerate(self.inputs) if i not in self.dimensions)
+        fixed = "     ·     ".join(f"{label.text()}  {combo.currentText()}" for i, (label, combo)
+                                   in enumerate(self.inputs) if i not in self.dimensions)
         nodes = {}
         for pos in product(*(range(len(self.axes[i])) for i in self.dimensions)):
             for i, index in zip(self.dimensions, pos):
@@ -136,7 +156,7 @@ class SliceSettings(QFrame):
 class SliceCanvas(PickCanvas):
     def __init__(self):
         super().__init__()
-        self.setMinimumHeight(420)
+        self.setMinimumHeight(140)
         self.nodes = {}
         self.labels = {}
         self.path = []
@@ -154,28 +174,42 @@ class SliceCanvas(PickCanvas):
             return
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         (xname, xs), (yname, ys) = self.ticks
-        left, top, right, bottom = 88, 38, self.width()-42, self.height()-54
+        font = p.font()
+        font.setPixelSize(12)
+        p.setFont(font)
+        xlabels, ylabels = ([format_coordinate(v) for v in values] for values in (xs, ys))
+        width = p.fontMetrics().horizontalAdvance
+        half = max(42, max(map(width, xlabels)) // 2 + 4)
+        compact = self.height() < 255
+        left = max(88, max(map(width, ylabels)) + 12)
+        top = 19 if compact else 38
+        right = self.width()-half
+        bottom = self.height() - (36 if compact else 54)
         def position(i, count, start, end):
             return start + (end-start) * (i/(count-1) if count > 1 else .5)
         xx = [position(i, len(xs), left, right) for i in range(len(xs))]
         yy = [position(i, len(ys), bottom, top) for i in range(len(ys))]
         center = Qt.AlignmentFlag.AlignCenter
         p.setPen(QColor("#90e6fa"))
-        p.drawText(QRectF(8, 4, 200, 24), Qt.AlignmentFlag.AlignLeft, yname)
-        p.drawText(QRectF(left, bottom+28, right-left, 22), center, xname)
+        p.drawText(QRectF(6, 0 if compact else 4, 200, 20), Qt.AlignmentFlag.AlignLeft, yname)
+        p.drawText(QRectF(left, self.height()-18 if compact else bottom+28, right-left, 18), center, xname)
         for i, x in enumerate(xx):
             p.setPen(QColor("#203e55"))
             p.drawLine(QPointF(x, top), QPointF(x, bottom))
-            stride = max(1, int(82 * (len(xs)-1) / max(1, right-left)) + 1)
+            stride = max(1, int(2 * half * (len(xs)-1) / max(1, right-left)) + 1)
             if i == len(xs)-1 or (i % stride == 0 and len(xs)-1-i >= stride):
                 p.setPen(QColor("#a8c5d8"))
-                p.drawText(QRectF(x-42, bottom+6, 84, 22), center, format_coordinate(xs[i]))
+                p.drawText(QRectF(x-half, bottom+(1 if compact else 6), 2*half, 18), center, xlabels[i])
+        step = (bottom-top)/max(1, len(ys)-1)
+        every = max(1, int(16 / max(step, 1)) + 1)
         for i, y in enumerate(yy):
             p.setPen(QColor("#203e55"))
             p.drawLine(QPointF(left, y), QPointF(right, y))
+            if i != len(ys)-1 and (i % every or len(ys)-1-i < every):
+                continue
             p.setPen(QColor("#a8c5d8"))
             p.drawText(QRectF(0, y-11, left-10, 22), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
-                       format_coordinate(ys[i]))
+                       ylabels[i])
         coords = {s: QPointF(xx[i], yy[j]) for s, (i, j) in self.nodes.items()}
         p.setPen(QPen(QColor("#48def7"), 2))
         for a, b in zip(self.path, self.path[1:]):
@@ -185,7 +219,7 @@ class SliceCanvas(PickCanvas):
         for s, point in coords.items():
             label = self.labels.get(s)
             p.setBrush(QColor("#36546a" if label is None else "#f25499" if label else "#347de0"))
-            radius = 2 if label is None else 5
+            radius = 2 if label is None else min(5, max(3, step * .38))
             p.drawEllipse(point, radius, radius)
         p.setBrush(Qt.BrushStyle.NoBrush)
         if self.path and self.path[-1] in coords:
@@ -194,7 +228,7 @@ class SliceCanvas(PickCanvas):
         if self.origin in coords:
             p.setPen(QPen(QColor("#ffd166"), 2))
             p.drawEllipse(coords[self.origin], 11, 11)
-        self.highlight(p, coords)
+        self.highlight(p, coords, min(16, max(6, step * .65)))
         if self.search and self.selected not in coords and self.labels and self.labels.keys().isdisjoint(coords):
             area = QRectF(left, top, right-left, bottom-top)
             p.setPen(QColor("#d0e6f1"))
@@ -208,16 +242,19 @@ class SliceView(QFrame):
         self.setObjectName("card")
         self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Expanding)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 7, 14, 7)
-        layout.setSpacing(4)
-        heading = QHBoxLayout()
-        icon = QLabel()
-        icon.setPixmap(tech_icon("chart" if search else "layers").pixmap(24, 24))
-        heading.addWidget(icon)
-        title = QLabel("测试场景优化搜索过程" if search else "真值")
-        title.setObjectName("sectionTitle")
-        title.setMinimumHeight(30)
-        heading.addWidget(title, 1)
+        layout.setContentsMargins(10, 4, 10, 5)
+        layout.setSpacing(2)
+        self.title = QLabel("搜索过程结果" if search else "二维真值切片")
+        heading = panel_heading(self.title)
+        if search:
+            self.full_button = QPushButton("运行完整实验")
+            self.full_button.setObjectName("primary")
+            heading.addWidget(self.full_button)
+        else:
+            self.selection = QLabel()
+            self.selection.setTextFormat(Qt.TextFormat.PlainText)
+            self.selection.setStyleSheet("color:#6ae8f7")
+            heading.addWidget(self.selection)
         self.reset_view = QPushButton("重置视角")
         self.reset_view.hide()
         heading.addWidget(self.reset_view)
@@ -228,6 +265,8 @@ class SliceView(QFrame):
             self.locate = QPushButton("查看最近调用切片")
             self.locate.setToolTip("保持显示轴不变，将两图的固定维度切换到最近一次实际调用的取值")
             heading.addWidget(self.locate)
+            for button in (self.full_button, self.best, self.locate, self.reset_view):
+                button.setFixedHeight(30)
         layout.addLayout(heading)
         divider = QFrame()
         divider.setObjectName("processDivider")
@@ -240,19 +279,28 @@ class SliceView(QFrame):
         layout.addWidget(self.canvas, 1)
         self.summary = QLabel()
         self.detail = QProgressBar() if search else QLabel()
-        self.legend = QLabel("粉点：1 · 蓝点：0 · 灰点：未调用 · 青线：连续移动 · 白环：智能体末点 · 金环：填充起点" if search else
-                             "蓝点：结果 0 · 粉点：结果 1 · 灰点：无数据 · 坐标按节点等距排列")
+        selected = '<font color="#b5fbff">○</font> 选中点'
+        items = (
+            ['<font color="#48def7">━</font> 搜索路径', '<font color="#ffd166">○</font> 填充起点',
+             '<font color="#7997ab">●</font> 未调用', '◎ 智能体末点', selected]
+            if search else
+            ['<font color="#347de0">●</font> 失败场景', '<font color="#f25499">●</font> 成功场景',
+             selected, '点击点位查看下方布放详情']
+        )
+        self.flat_legend = ("&nbsp;" * 6).join(items)
+        self.legend = QLabel(self.flat_legend)
+        self.legend.setToolTip("蓝点：失败（0） · 粉点：成功（1） · 灰点：未调用或无数据 · 坐标按节点等距排列")
         for widget in (self.summary, self.detail, self.legend):
             if isinstance(widget, QLabel):
                 widget.setObjectName("progressText")
-            widget.setFixedHeight(22 if widget is self.detail else 32)
-            if isinstance(widget, QLabel):
-                widget.setWordWrap(True)
+            widget.setFixedHeight(18)
             layout.addWidget(widget)
-        self.flat_legend = self.legend.text()
 
     def select_canvas(self, settings, nodes, ticks):
         three = len(ticks) == 3
+        if not self.flat.search:
+            self.title.setText("三维真值切片" if three else "二维真值切片")
+        self.legend.setFixedHeight(32 if three else 18)
         if three and self.volume is None:
             from .plot_3d import VolumeCanvas
             self.volume = VolumeCanvas(self.flat.search)

@@ -1,4 +1,12 @@
 {
+  "task_area": {
+    "west": 102.860764,
+    "east": 102.923646,
+    "south": 24.5616514,
+    "north": 24.607436,
+    "width_m": 6400,
+    "height_m": 5100
+  },
   "searcher_initial": {"lon": 102.86088473, "lat": 24.58210832},
   "target_initial": {"lon": 102.92318540, "lat": 24.59191112},
   "waypoint_latitude": 24.588586

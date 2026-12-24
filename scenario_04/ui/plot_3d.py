@@ -10,7 +10,7 @@ from .point_details import PickCanvas
 class VolumeCanvas(PickCanvas):
     def __init__(self, search):
         super().__init__()
-        self.setMinimumHeight(420)
+        self.setMinimumHeight(122)
         self.search = search
         self.nodes = {}
         self.drag = None
@@ -49,7 +49,7 @@ class VolumeCanvas(PickCanvas):
             self.update()
 
     def mouseReleaseEvent(self, event):
-        if (self.drag is not None and not self.rotated and event.position().y()<self.height()-48
+        if (self.drag is not None and not self.rotated and self._plot_rect().contains(event.position())
                 and (event.position()-self.press).manhattanLength()<5):
             self.pick(event.position(), max(7,self.area**.5))
         self.drag = None
@@ -69,6 +69,11 @@ class VolumeCanvas(PickCanvas):
         if not self.timer.isActive():
             self.timer.start(60 if self.search else 0)
 
+    def _plot_rect(self):
+        if self.height() < 260:
+            return QRectF(112, 0, self.width()-292, self.height())
+        return QRectF(0, 0, self.width(), self.height()-48)
+
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.fillRect(self.rect(), QColor("#061a2b"))
@@ -76,8 +81,9 @@ class VolumeCanvas(PickCanvas):
             return
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         a, e = radians(self.azim), radians(self.elev)
-        side = min(max(1, self.width() - 145) / 1.74, (self.height() - 92) / 1.74) * self.zoom
-        center = QPointF(self.width() / 2, self.height() / 2 - 23)
+        plot = self._plot_rect()
+        side = max(1, min(plot.width(), plot.height()) - 16) / 1.74 * self.zoom
+        center = plot.center()
         vectors = [
             QPointF(-sin(a), cos(a) * sin(e)) * side,
             QPointF(cos(a), sin(a) * sin(e)) * side,
@@ -92,20 +98,20 @@ class VolumeCanvas(PickCanvas):
             state: base + axes[0][i] + axes[1][j] + axes[2][k]
             for state, (i, j, k) in self.nodes.items()
         }
-        self._frame(painter, base, vectors)
         painter.save()
-        painter.setClipRect(0, 0, self.width(), self.height() - 48)
+        painter.setClipRect(plot)
+        self._frame(painter, base, vectors)
         labels, path, origin, latest, boundary = self.pending
         groups = {None: QPolygonF(), 0: QPolygonF(), 1: QPolygonF()}
         for state, point in pts.items():
             groups[labels.get(state)].append(point)
         colors = {None: "#516779", 0: "#347de0", 1: "#f25499"}
-        radius = self.area**0.5
+        radius = self.area**0.5 * min(1, side / 170)
         for label, group in groups.items():
             color = QColor(colors[label])
             color.setAlphaF(self.opacity if label is not None else 0.6)
             pen = QPen(color)
-            pen.setWidthF(2.6 if label is None else 2 * radius)
+            pen.setWidthF(min(2.6, 2*radius) if label is None else 2 * radius)
             pen.setCapStyle(Qt.PenCapStyle.RoundCap)
             painter.setPen(pen)
             painter.drawPoints(group)
@@ -179,11 +185,14 @@ class VolumeCanvas(PickCanvas):
             end = origin + v * (49 / side)
             p.setPen(QColor("#90e6fa"))
             p.drawText(QRectF(end.x() - 12, end.y() - 11, 24, 22), mid, letter)
-            width = self.width() / 3
-            bottom = self.height()
-            p.drawText(QRectF(i * width, bottom - 46, width, 22), mid, f"{letter} · {name}")
+            if self.height() < 260:
+                x, y, width = self.width()-180, (i+.5)*self.height()/3-20, 180
+            else:
+                width = self.width() / 3
+                x, y = i*width, self.height()-46
+            p.drawText(QRectF(x, y, width, 20), mid, f"{letter} · {name}")
             p.setPen(QColor("#a8c5d8"))
             text = f"{values[0]:.8g}"
             if len(values) > 1:
                 text += f" ~ {values[-1]:.8g}"
-            p.drawText(QRectF(i * width, bottom - 24, width, 22), mid, text)
+            p.drawText(QRectF(x, y+20, width, 20), mid, text)

@@ -1,12 +1,14 @@
 """Five scenario entries with scenario 1's two-stage experiment controls."""
 
 from dataclasses import replace
+from pathlib import Path
 
 from PyQt6.QtCore import Qt, QTimer, QSize
 from PyQt6.QtWidgets import (
     QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QGroupBox, QHBoxLayout,
     QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QSpinBox, QSizePolicy,
-    QScrollArea, QStackedWidget, QStatusBar, QTabWidget, QTableView, QTextEdit, QVBoxLayout, QWidget,
+    QScrollArea, QStackedWidget, QStatusBar, QTabWidget, QTableView, QVBoxLayout, QWidget,
+    QHeaderView,
 )
 
 from app.controllers.experiment_controller import ExperimentController
@@ -14,6 +16,7 @@ from app.core.enums import ObjectiveDirection, RunState
 from app.services.export_service import export_results
 from app.services.result_summary import APPLICATION_NAME, summarize, effective_initials, discovered_scenes
 from app.core.decision_grid import axis_values, MAX_GRID_POINTS
+from .widgets.experiment_log import ExperimentLog
 from .widgets.result_model import ResultTableModel
 from .widgets.process_view import ProcessView
 from .widgets.visuals import HeaderBanner, StatusDecoration, section_heading, tech_icon
@@ -30,8 +33,10 @@ class MainWindow(QMainWindow):
         self.scenario_three_page = None
         self.scenario_four_page = None
         self._closing = False
+        self._log_path = self._default_log_path()
         self._build_ui()
         self._connect()
+        self._append_log("场景1就绪，请配置运行参数。")
         self._load_grid_inputs()
         self._refresh_snapshot(self.controller.snapshot)
         available = self.screen().availableGeometry()
@@ -101,11 +106,15 @@ class MainWindow(QMainWindow):
         plots.setSpacing(12)
         self.truth_view = ProcessView("真值")
         self.search_view = ProcessView("测试场景优化搜索过程", trajectory=True)
+        for view in (self.truth_view, self.search_view):
+            view.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         plots.addWidget(self.truth_view, 1)
         plots.addWidget(self.search_view, 1)
+        plots.setStretch(0, 1)
+        plots.setStretch(1, 1)
         self.tabs = QTabWidget()
         self.tab_pages = {}
-        for widget, title in ((self.run_box, "运行控制"), (self.metrics_box, "运行状态"), (self.parameter_box, "参数配置")):
+        for widget, title in ((self.run_box, "运行控制"), (self.metrics_box, "技术指标"), (self.parameter_box, "参数配置")):
             self.tab_pages[title] = widget
             self.tabs.addTab(widget, title)
         self.table_model = ResultTableModel(speed_unit=self.speed_unit)
@@ -117,11 +126,13 @@ class MainWindow(QMainWindow):
         self.critical_model = ResultTableModel(critical_mode=True, speed_unit=self.speed_unit)
         self.tab_pages["关键场景集合"] = self._table(self.critical_model)
         self.tabs.addTab(self.tab_pages["关键场景集合"], "关键场景集合")
-        self.logs = QTextEdit()
-        self.logs.setReadOnly(True)
-        self.logs.setPlainText("场景1就绪，请配置运行参数。")
-        self.tab_pages["运行日志"] = self.logs
-        self.tabs.addTab(self.logs, "运行日志")
+        self.log_page = ExperimentLog(self._log_path)
+        self.logs = self.log_page.editor
+        self.log_path_label = self.log_page.path_label
+        self.reload_log_button = self.log_page.reload_button
+        self.clear_log_button = self.log_page.clear_button
+        self.tab_pages["运行日志"] = self.log_page
+        self.tabs.addTab(self.log_page, "运行日志")
         for index, icon in enumerate(("play", "pulse", "settings", "chart", "target", "layers", "log")):
             self.tabs.setTabIcon(index, tech_icon(icon))
         self.tabs.setIconSize(QSize(18, 18))
@@ -323,9 +334,9 @@ class MainWindow(QMainWindow):
         row.setSpacing(12)
         self.status_values = {}
         for title, names in (
-            ("真值", ("遍历性场景总次数", "成功场景次数", "成功率真值")),
-            ("搜索结果", ("已发现成功场景次数", "成功率估计结果", "成功率估计误差")),
-            ("试验效率", ("仿真试验调用次数", "遍历性试验总次数", "数字试验效率提升")),
+            ("真值", ("总场景个数", "成功场景个数", "成功率")),
+            ("搜索结果", ("已发现成功场景个数", "成功率估计结果", "成功率估计误差")),
+            ("试验效率", ("累计调用数字仿真次数", "遍历性场景总个数", "数字试验效率提升")),
             ("运行概况", ("状态", "数字试验运行次数", "已生成初值个数")),
         ):
             group = QGroupBox(title)
@@ -345,10 +356,10 @@ class MainWindow(QMainWindow):
                 fields.addWidget(value, i, 1)
                 self.status_values[name] = value
             row.addWidget(group, 3)
-        self.status_values["已发现成功场景次数"].setToolTip("两阶段结果为 1 的网格点，按坐标去重，不含单次试验。")
-        self.status_values["仿真试验调用次数"].setToolTip("两阶段实际调用，含初值复验，不含缓存命中和单次试验。")
-        self.status_values["数字试验效率提升"].setToolTip("（总场景数 − 两阶段实际调用次数）÷ 总场景数")
-        self.status_values["成功率估计误差"].setToolTip("|成功率真值 − 成功率估计结果| ÷ 成功率真值 × 100%，真值为零时显示 —")
+        self.status_values["已发现成功场景个数"].setToolTip("两阶段结果为 1 的网格点，按坐标去重，不含单次试验。")
+        self.status_values["累计调用数字仿真次数"].setToolTip("两阶段实际调用，含初值复验，不含缓存命中和单次试验。")
+        self.status_values["数字试验效率提升"].setToolTip("（总场景个数 − 累计调用数字仿真次数）÷ 总场景个数")
+        self.status_values["成功率估计误差"].setToolTip("|真值成功率 − 估计成功率| ÷ 真值成功率 × 100%，真值为零时显示 —")
         row.addWidget(StatusDecoration(), 1)
         return box
 
@@ -376,8 +387,10 @@ class MainWindow(QMainWindow):
         table = QTableView()
         table.setModel(model)
         table.setAlternatingRowColors(True)
+        table.setTextElideMode(Qt.TextElideMode.ElideNone)
         table.verticalHeader().setDefaultSectionSize(30)
-        table.horizontalHeader().setStretchLastSection(not model.seed_mode)
+        table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        table.horizontalHeader().setStretchLastSection(False)
         if model.seed_mode:
             table.setColumnWidth(len(model.headers)-1, 80)
         table.ensurePolished()
@@ -406,15 +419,28 @@ class MainWindow(QMainWindow):
             widget.valueChanged.connect(self._save_algorithm_inputs)
         self.direction_combo.currentTextChanged.connect(self._save_algorithm_inputs)
 
-    def _append_log(self, message):
-        self.controller.snapshot.logs.append(message)
-        self.logs.append(message)
+    @staticmethod
+    def _default_log_path():
+        project_root = Path(__file__).resolve().parents[2]
+        try:
+            log_dir = project_root / "logs"
+            log_dir.mkdir(parents=True, exist_ok=True)
+            return log_dir / "scene1_experiments.log"
+        except OSError:
+            fallback = Path.cwd() / "logs"
+            fallback.mkdir(parents=True, exist_ok=True)
+            return fallback / "scene1_experiments.log"
+
+    def _append_log(self, message, section=False):
+        if section and self.controller.snapshot.logs:
+            self.controller.snapshot.logs.append("")
+        self.controller.snapshot.logs.append(self.log_page.append(message, section))
 
     def _show_data_page(self, name):
         if self.controller.current_id == 4 and self.scenario_four_page is not None:
-            mapping = {"优化过程数据": 1, "已确认种子点": 0, "关键场景集合": 2, "运行日志": 3}
-            if name in mapping:
-                self.scenario_four_page.tabs.setCurrentIndex(mapping[name])
+            page = self.scenario_four_page
+            if name in page.data_pages:
+                page.lower_stack.setCurrentWidget(page.data_pages[name])
             self._sync_navigation()
             return
         if name in self.data_pages:
@@ -423,10 +449,9 @@ class MainWindow(QMainWindow):
 
     def _sync_navigation(self, *_):
         if self.controller.current_id == 4 and self.scenario_four_page is not None:
-            selected = self.scenario_four_page.tabs.currentIndex()
-            mapping = {"优化过程数据": 1, "已确认种子点": 0, "关键场景集合": 2, "运行日志": 3}
+            page = self.scenario_four_page
             for name, button in self.page_buttons.items():
-                button.setChecked(name in mapping and mapping[name] == selected)
+                button.setChecked(page.data_pages.get(name) is page.lower_stack.currentWidget())
             return
         current = self.tabs.currentWidget()
         for name, button in self.page_buttons.items():
@@ -437,7 +462,12 @@ class MainWindow(QMainWindow):
             return
         try:
             a, b = self.query_a.value(), self.query_b.value()
-            self.controller.query_trial(a, b)
+            point = self.controller.query_trial(a, b)
+            from app.services.result_summary import trial_description
+            self._append_log(
+                f"单次试验结果：释放时间 {point.a:g} s；速度 {point.b:g} {self.speed_unit}；"
+                f"结果 {point.target_value:g}（{trial_description(point.target_value)}）"
+            )
         except KeyError:
             self.query_result.setText("暂无试验结果")
             self.query_description.setText("当前网格点无可用评价结果")
@@ -458,7 +488,7 @@ class MainWindow(QMainWindow):
             total = len(a) * len(b)
             if total > MAX_GRID_POINTS:
                 raise ValueError("网格过大，请增大间隔")
-            self.grid_info.setText(f"决策网格：{len(a)} × {len(b)} = {total}个节点 · 二值评价")
+            self.grid_info.setText(f"决策网格：{len(a)} × {len(b)} = {total}个场景 · 二值评价")
         except ValueError as exc:
             self.grid_info.setText(str(exc))
 
@@ -472,7 +502,7 @@ class MainWindow(QMainWindow):
         self._load_grid_inputs()
         self.query_a.setValue(self._initial_grid["a_min"])
         self.query_b.setValue(self._initial_grid["b_min"])
-        self.logs.clear()
+        self._append_log("场景1已重置，请配置运行参数。", section=True)
 
     def _load_grid_inputs(self):
         for key, widget in self.grid_inputs.items():
@@ -537,6 +567,7 @@ class MainWindow(QMainWindow):
         self._save_algorithm_inputs()
         try:
             if self.controller.start(mode):
+                self._append_log(self._run_configuration(mode), section=True)
                 view = self.search_view
                 agent = view.run_limits[0] if mode == "fill" and view.run_limits else self.budget_spin.value()
                 fill = view.filling_limit(len(self.controller.scenario.decision_grid.points),
@@ -547,13 +578,26 @@ class MainWindow(QMainWindow):
         except ValueError as exc:
             QMessageBox.warning(self, "无法启动试验", str(exc).replace("a=", "释放时间=").replace("b=", "速度="))
 
+    def _run_configuration(self, mode):
+        config = self.controller.config
+        scenario = self.controller.scenario.config
+        mode_name = {"seed": "强化学习初值生成", "fill": "种子填充场景优化",
+                     "full": "完整优化试验"}.get(mode, mode)
+        return (
+            f"本轮配置：{mode_name}；释放时间 {scenario.a_min:g}～{scenario.a_max:g} s，"
+            f"步长 {scenario.a_step:g}；速度 {scenario.b_min:g}～{scenario.b_max:g} {self.speed_unit}，"
+            f"步长 {scenario.b_step:g}；随机种子 {config.random_seed}；"
+            f"查询预算 {config.max_evaluations}；填充迭代上限 {config.filling_max_iterations}；"
+            f"连续无新增上限 {config.filling_max_no_improvement}；寻优目标 {config.direction.value}"
+        )
+
     def _update_limit_info(self):
         nodes = len(self.controller.scenario.decision_grid.points)
         budget = self.budget_spin.value()
         rounds = self.filling_iterations.value()
         fill = ProcessView.filling_limit(nodes, rounds)
         self.limit_info.setText(f"完整试验上限：智能体 {budget} + 填充 {fill} = {budget + fill} 次")
-        self.limit_info.setToolTip(f"下次完整试验的填充上限：min({nodes}, 1 + 4 × ({rounds} − 1))，第 1 轮仅调用初值。")
+        self.limit_info.setToolTip(f"下次完整试验的填充上限：min({nodes} 个场景，1 + 4 × ({rounds} − 1))，第 1 轮仅调用初值。")
 
     def _save_algorithm_inputs(self, *_):
         config = self.controller.config
@@ -576,7 +620,6 @@ class MainWindow(QMainWindow):
         if self.controller.select_scenario(sid):
             if sid == 1:
                 self._load_grid_inputs()
-            self.logs.setPlainText("\n".join(self.controller.snapshot.logs))
             self._sync_navigation()
 
     def _update_search_metrics(self, snapshot, calls):
@@ -585,14 +628,14 @@ class MainWindow(QMainWindow):
         found = len({(p.a, p.b) for stage in (snapshot.seed_results, snapshot.filling_results)
                      for p in stage if p.target_value == 1})
         values = {
-            "遍历性场景总次数": total,
-            "成功场景次数": ones,
-            "成功率真值": f"{ones / total:.2%}" if total else "—",
-            "已发现成功场景次数": found,
+            "总场景个数": total,
+            "成功场景个数": ones,
+            "成功率": f"{ones / total:.2%}" if total else "—",
+            "已发现成功场景个数": found,
             "成功率估计结果": f"{found / total:.2%}" if total else "—",
             "成功率估计误差": f"{abs(ones - found) / ones:.2%}" if ones else "—",
-            "仿真试验调用次数": calls,
-            "遍历性试验总次数": total,
+            "累计调用数字仿真次数": calls,
+            "遍历性场景总个数": total,
             "数字试验效率提升": f"{(total - calls) / total:.2%}" if total else "—",
         }
         for name, value in values.items():
@@ -674,7 +717,7 @@ class MainWindow(QMainWindow):
                 self.scenario_four_scroll = scroll
                 self.scenario_four_page.busy_changed.connect(lambda: self._refresh_snapshot(self.controller.snapshot))
                 self.scenario_four_page.status_changed.connect(self.statusBar().showMessage)
-                self.scenario_four_page.tabs.currentChanged.connect(self._sync_navigation)
+                self.scenario_four_page.lower_stack.currentChanged.connect(self._sync_navigation)
             self.content_stack.setCurrentWidget(self.scenario_four_scroll)
             self.scene_badge.setText("场景4 · 五维强化学习与种子填充优化")
             busy = self.scenario_four_page.busy
@@ -708,9 +751,7 @@ class MainWindow(QMainWindow):
         self.status_values["状态"].setText(snapshot.state.value)
         self.status_values["数字试验运行次数"].setText(str(stats.trial_count))
         self.status_values["已生成初值个数"].setText(str(stats.initial_count))
-        log_text = "\n".join(snapshot.logs)
-        if self.logs.toPlainText() != log_text:
-            self.logs.setPlainText(log_text)
+        self._record_run_summary(snapshot)
         trial = next((p for p in reversed(snapshot.results) if p.stage == "single_trial"), None)
         from app.services.result_summary import trial_description
         self.query_result.setText(f"{trial.target_value:g}" if trial else "—")
@@ -742,9 +783,38 @@ class MainWindow(QMainWindow):
                 output = make_run_dir(self.controller.current_id, root=Path(directory))
                 export_results(output, self.controller.config, snapshot.seeds, snapshot.results,
                                self.controller.scenario.config, snapshot.metadata)
-                self.logs.append("试验结果已导出")
+                self._append_log(f"试验结果已导出：{output}")
             except Exception as exc:
                 QMessageBox.warning(self, "导出失败", "请检查输出目录权限或运行记录。")
+
+    def _record_run_summary(self, snapshot):
+        if snapshot is getattr(self, "_summary_snapshot", None):
+            return
+        if snapshot.state not in (RunState.SEED_READY, RunState.COMPLETED,
+                                  RunState.STOPPED, RunState.ERROR):
+            return
+        if not snapshot.results and snapshot.state != RunState.ERROR:
+            return
+        self._summary_snapshot = snapshot
+        grid = self.controller.scenario.decision_grid
+        evaluated = [p for p in snapshot.results if p.stage != "single_trial"]
+        failed = sum(p.target_value == 0 for p in evaluated)
+        succeeded = sum(p.target_value == 1 for p in evaluated)
+        unique_success = len({(p.a, p.b) for p in evaluated if p.target_value == 1})
+        total = len(grid.points)
+        truth_success = self.truth_view.truth_counts[1]
+        termination = snapshot.metadata.get("termination_reason", "—")
+        rate = f"{succeeded / len(evaluated):.2%}" if evaluated else "—"
+        truth_rate = f"{truth_success / sum(self.truth_view.truth_counts):.2%}" \
+            if sum(self.truth_view.truth_counts) else "—"
+        self._append_log(
+            f"本轮实验结果：状态 {snapshot.state.value}；理论场景 {total} 个；"
+            f"实际评估 {len(evaluated)} 次；失败场景 {failed} 个；成功场景 {succeeded} 个；"
+            f"成功率 {rate}；已发现成功场景 {unique_success} 个；真值成功率 {truth_rate}；"
+            f"累计调用数字仿真次数 {sum(not p.cache_hit for p in evaluated)} 次；"
+            f"初值 {len(snapshot.seeds)} 个；最高得分 {snapshot.best_score:g}；"
+            f"终止原因 {termination}"
+        )
 
     def closeEvent(self, event):
         if self.scenario_two_page is not None and self.scenario_two_page.busy:

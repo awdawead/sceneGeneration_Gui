@@ -5,7 +5,18 @@ from functools import lru_cache
 from PyQt6.QtCore import QByteArray, QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap, QPolygonF
 from PyQt6.QtSvg import QSvgRenderer
-from PyQt6.QtWidgets import QGroupBox, QSizePolicy, QWidget
+from PyQt6.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QSizePolicy, QWidget
+
+
+def panel_heading(title):
+    row = QHBoxLayout()
+    row.setSpacing(9)
+    label = QLabel(title) if isinstance(title, str) else title
+    label.setObjectName("sectionTitle")
+    label.setMinimumHeight(30)
+    row.addWidget(label, 1)
+    return row
+
 
 _ICONS = {
     "layers": '<path d="m3 7 9-5 9 5-9 5Z M3 12l9 5 9-5 M3 17l9 5 9-5"/>',

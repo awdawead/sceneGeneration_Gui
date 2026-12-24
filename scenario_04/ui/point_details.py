@@ -1,22 +1,23 @@
 """Read-only point inspection for scene 4."""
 
 import json
-from math import log10, atan2, cos, degrees, radians, sin
+from math import atan2, cos, degrees, radians, sin
 
 from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QPainter, QPen, QPolygonF
 from PyQt6.QtWidgets import (
     QFrame,
-    QTabBar,
     QGridLayout,
-    QGroupBox,
     QLabel,
+    QHBoxLayout,
     QPushButton,
     QVBoxLayout,
     QWidget,
 )
 
 from ..paths import ASSET_ROOT
+from .task_area import TaskArea
+from .visuals import panel_heading
 
 CONFIG = ASSET_ROOT / "configs" / "situation_config.json"
 
@@ -38,12 +39,6 @@ def load_situation(path):
         return latitude, points, ""
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return latitude, None, f"全局态势配置不可用，请检查 {path}：{exc}"
-
-
-def local_xy(origin, point):
-    lon, lat = origin
-    east = radians((point[0] - lon + 180) % 360 - 180) * cos(radians(lat))
-    return QPointF(east, radians(point[1] - lat)) * 6371000
 
 
 def bearing(lat, lon, waypoint_lon, waypoint_lat):
@@ -79,245 +74,210 @@ class PickCanvas(QWidget):
         if nearest is not None:
             self.picked.emit(nearest)
 
-    def highlight(self, painter, positions):
+    def highlight(self, painter, positions, radius=16):
         self.positions = positions
         if self.selected in positions:
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.setPen(QPen(QColor("#061a2b"), 4))
-            painter.drawEllipse(positions[self.selected], 16, 16)
+            painter.drawEllipse(positions[self.selected], radius, radius)
             painter.setPen(QPen(QColor("#b5fbff"), 2))
-            painter.drawEllipse(positions[self.selected], 16, 16)
+            painter.drawEllipse(positions[self.selected], radius, radius)
 
 
 class Situation(QWidget):
-    def __init__(self):
+    MARGIN = 9
+    COLORS = {None: "#8199a9", 0: "#347de0", 1: "#f25499"}
+    MARKERS = (
+        ("搜索者", "#48dfbc", [(0, -7), (-6, 5), (6, 5)]),
+        ("目标点", "#ffac58", [(0, -6), (6, 0), (0, 6), (-6, 0)]),
+        ("航路点", "#ffd166", [(0, -6), (6, 0), (0, 6), (-6, 0)]),
+    )
+
+    def __init__(self, area, fixed):
         super().__init__()
-        self.setMinimumSize(175, 142)
+        self.setMinimumSize(150, 110)
         self.data = None
-        self.global_mode = False
-        self.points = None
+        self.area = area
+        self.points = [*(fixed or []), None, None]
+        if area is not None:
+            area.changed.connect(self.update)
 
     def paintEvent(self, event):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.fillRect(self.rect(), QColor("#061a2b"))
-        if self.data is None:
-            return
-        angle, speed, level, label = self.data
-        if self.global_mode:
-            self.draw_global(p, angle, speed, level, label)
-            return
-        center = QPointF(self.width() / 2, self.height() / 2)
-        span = min(center.x(), center.y()) - 10
-        p.setPen(QPen(QColor("#28495e"), 1, Qt.PenStyle.DashLine))
-        p.drawLine(QPointF(0, center.y()), QPointF(self.width(), center.y()))
-        p.drawLine(QPointF(center.x(), 0), QPointF(center.x(), self.height()))
-        p.drawEllipse(center, span, span)
-        p.setPen(QColor("#90e6fa"))
-        p.drawText(8, 20, "↑ N")
-        p.drawText(self.width() - 38, 20, "E →")
-        if angle is not None:
-            d = QPointF(sin(radians(angle)), -cos(radians(angle)))
-            normal = QPointF(-d.y(), d.x())
-            waypoint = center + d * span
-            tip = center + d * span * (0.45 + 0.34 * speed)
-            p.setPen(QPen(QColor("#55e4f5"), 2))
-            p.drawLine(center, tip)
-            p.setBrush(QColor("#55e4f5"))
-            p.drawPolygon(QPolygonF([tip, tip - d * 7 + normal * 3, tip - d * 7 - normal * 3]))
-        else:
-            waypoint = center
-        p.setPen(QPen(QColor("#ffd166"), 2))
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        p.drawPolygon(
-            QPolygonF([waypoint + QPointF(x, y) for x, y in [(0, -6), (6, 0), (0, 6), (-6, 0)]])
-        )
-        self.draw_source(p, center, level, label)
+        if self.area is not None:
+            self.draw_global(p)
 
-    def draw_source(self, p, center, level, label):
-        p.setBrush(QColor({None: "#8199a9", 0: "#347de0", 1: "#f25499"}[label]))
+    def draw_source(self, p, center, radius):
+        p.setBrush(QColor(self.COLORS[self.data[-1] if self.data else None]))
         p.setPen(QPen(QColor("#d4eeff"), 1))
-        radius = 5 + 6 * level
         p.drawEllipse(center, radius, radius)
 
-    def draw_global(self, p, angle, speed, level, label):
-        xs, ys = zip(*[(q.x(), q.y()) for q in self.points])
-        scale = (
-            min(
-                (self.width() - 24) / max(100, max(xs) - min(xs)),
-                (self.height() - 38) / max(100, max(ys) - min(ys)),
-            )
-            / 1.26
-        )
-        cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
-        points = [
-            QPointF(self.width() / 2 + (x - cx) * scale, self.height() / 2 - (y - cy) * scale)
-            for x, y in zip(xs, ys)
-        ]
+    @staticmethod
+    def draw_marker(p, pos, marker):
+        name, ink, shape = marker
+        p.setBrush(Qt.BrushStyle.NoBrush if name == "航路点" else QColor(ink))
+        p.setPen(QPen(QColor(ink), 2))
+        p.drawPolygon(QPolygonF([pos + QPointF(x, y) for x, y in shape]))
+
+    def task_geometry(self):
+        """Use a single metre scale on both axes, independent of the selected point."""
+        west, east, south, north = self.area.bounds
+        dx, dy = self.area.size_m
+        padding = 2 * self.MARGIN
+        scale = min((self.width()-padding) / dx, (self.height()-padding) / dy)
+        width, height = dx * scale, dy * scale
+        rect = QRectF((self.width()-width)/2, (self.height()-height)/2, width, height)
+
+        def project(point):
+            lon, lat = point
+            return rect.topLeft() + QPointF((lon-west)/(east-west)*width, (north-lat)/(north-south)*height)
+
+        return rect, scale, [project(point) if point is not None else None for point in self.points]
+
+    def draw_global(self, p):
+        rect, _, points = self.task_geometry()
         searcher, target, source, waypoint = points
-        p.setPen(QPen(QColor("#28495e"), 1, Qt.PenStyle.DashLine))
-        p.drawLine(QPointF(0, searcher.y()), QPointF(self.width(), searcher.y()))
-        p.drawLine(QPointF(searcher.x(), 0), QPointF(searcher.x(), self.height()))
-        p.setPen(QColor("#90e6fa"))
-        p.drawText(8, 16, "↑ N")
-        p.drawText(self.width() - 38, 16, "E →")
-        bar = 10 ** int(log10(90 / scale))
-        p.drawLine(QPointF(10, self.height() - 7), QPointF(10 + bar * scale, self.height() - 7))
-        p.drawText(10, self.height() - 11, f"{bar:g} m")
-        if angle is not None:
-            d = QPointF(sin(radians(angle)), -cos(radians(angle)))
-            n = QPointF(-d.y(), d.x())
-            tip = source + d * (20 + speed * 17)
-            p.setPen(QPen(QColor("#55e4f5"), 2))
-            p.setBrush(QColor("#55e4f5"))
-            p.drawLine(source, tip)
-            p.drawPolygon(QPolygonF([tip, tip - d * 7 + n * 3, tip - d * 7 - n * 3]))
-        self.draw_source(p, source, level, label)
-        diamond = [(0, -7), (7, 0), (0, 7), (-7, 0)]
-        for pos, color, shape in [
-            (searcher, "#48dfbc", [(0, -8), (-7, 6), (7, 6)]),
-            (target, "#ffac58", diamond),
-            (waypoint, "#ffd166", diamond),
-        ]:
-            p.setPen(QPen(QColor(color), 2))
-            p.setBrush(Qt.BrushStyle.NoBrush if pos is waypoint else QColor(color))
-            p.drawPolygon(QPolygonF([pos + QPointF(x, y) for x, y in shape]))
-        occupied = [QRectF(q.x() - 10, q.y() - 10, 20, 20) for q in points]
-        if angle is not None:
-            occupied.append(QRectF(source, tip).normalized().adjusted(-4, -4, 4, 4))
-        occupied.extend([QRectF(0, 0, 40, 18), QRectF(self.width() - 40, 0, 40, 18)])
-        occupied.append(QRectF(0, self.height() - 30, 80, 30))
-        for pos, name in zip(points, ("搜索体", "目标", "声源", "航路点")):
-            width = p.fontMetrics().horizontalAdvance(name) + 6
-            for dx, dy in [
-                (-width / 2, -33),
-                (-width / 2, 12),
-                (12, -10),
-                (-width - 12, -10),
-                (-width / 2, -54),
-                (-width / 2, 33),
-            ]:
-                box = QRectF(pos.x() + dx, pos.y() + dy, width, 20)
-                if QRectF(self.rect()).contains(box) and not any(
-                    box.intersects(b) for b in occupied
-                ):
-                    occupied.append(box)
-                    p.setPen(QColor("#d4eeff"))
-                    p.drawText(box, Qt.AlignmentFlag.AlignCenter, name)
-                    break
+        p.fillRect(rect, QColor("#092c40"))
+        p.setPen(QPen(QColor("#20485c"), 1, Qt.PenStyle.DashLine))
+        for i in range(1, 5):
+            x = rect.left() + rect.width() * i / 5
+            y = rect.top() + rect.height() * i / 5
+            p.drawLine(QPointF(x, rect.top()), QPointF(x, rect.bottom()))
+            p.drawLine(QPointF(rect.left(), y), QPointF(rect.right(), y))
+        p.setPen(QPen(QColor("#388298"), 1))
+        p.drawRect(rect)
+
+        if source is not None and self.data:
+            angle, speed, level, _ = self.data
+            if angle is not None:
+                d = QPointF(sin(radians(angle)), -cos(radians(angle)))
+                n = QPointF(-d.y(), d.x())
+                tip = source + d * (16 + speed * 14)
+                p.setPen(QPen(QColor("#55e4f5"), 1.5))
+                p.setBrush(QColor("#55e4f5"))
+                p.drawLine(source, tip)
+                p.drawPolygon(QPolygonF([tip, tip - d*6 + n*3, tip - d*6 - n*3]))
+            self.draw_source(p, source, 5 + 6 * level)
+        for pos, marker in zip((searcher, target, waypoint), self.MARKERS):
+            if pos is not None:
+                self.draw_marker(p, pos, marker)
+
+
+class SituationLegend(QWidget):
+    def __init__(self, plot):
+        super().__init__()
+        self.plot = plot
+        self.setFixedWidth(90)
+        self.setMinimumHeight(88)
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        font = p.font()
+        font.setPixelSize(11)
+        p.setFont(font)
+        spacing = min(self.height() / 4, 26)
+        for i, marker in enumerate((*self.plot.MARKERS, None)):
+            icon = QPointF(7, self.height()/2 + (i-1.5)*spacing)
+            p.save()
+            p.translate(icon)
+            p.scale(.75, .75)
+            if marker is None:
+                self.plot.draw_source(p, QPointF(), 6)
+            else:
+                self.plot.draw_marker(p, QPointF(), marker)
+            p.restore()
+            p.setPen(QColor("#d4eeff"))
+            p.drawText(icon + QPointF(13, 4), marker[0] if marker else "诱饵（声源）")
 
 
 class PointDetails(QFrame):
+    """Show the selected point's placement and parameters together."""
+
     def __init__(self, variables, parent):
-        super().__init__(parent, Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.drag_offset = None
-        self.setWindowTitle("场景4 · 初始态势")
-        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-        self.placed = False
+        super().__init__(parent)
         self.setObjectName("card")
         self.variables = variables
         self.state = None
         self.search = False
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(12, 10, 12, 10)
-        self.handle = QLabel("━━━━")
-        self.handle.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.handle.setFixedHeight(14)
-        self.handle.setStyleSheet("color: #619eb2; background: transparent;")
-        self.handle.setCursor(Qt.CursorShape.SizeAllCursor)
-        self.handle.setToolTip("拖动移动窗口")
-        layout.addWidget(self.handle)
-        fields = QGroupBox("决策变量参数")
-        grid = QGridLayout(fields)
-        self.fields = []
-        for i, name in enumerate(
-            ("声源级", "声源速度", "声源经度", "声源纬度", "航路点经度", "航路点纬度",
-             "初始航向")
-        ):
-            val = QLabel("—")
-            val.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-            grid.addWidget(QLabel(name), i, 0)
-            grid.addWidget(val, i, 1)
-            self.fields.append(val)
-        layout.addWidget(fields)
         self.latitude, self.fixed, error = load_situation(CONFIG)
-        self.views = QTabBar()
-        self.views.addTab("声源局部态势")
-        self.views.addTab("全局任务态势")
-        self.views.setTabEnabled(1, self.fixed is not None)
-        layout.addWidget(self.views)
+        self.area = TaskArea(CONFIG, variables, self.fixed, self.latitude) if self.fixed else None
+        self.fixed_waypoint = None
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(10, 4, 10, 6)
+        layout.setSpacing(3)
+        heading = panel_heading("布放信息")
+        self.hint = QLabel("点击上方点位查看布放信息")
+        self.hint.setObjectName("muted")
+        heading.addWidget(self.hint)
+        self.area_button = QPushButton("区域设置")
+        heading.addWidget(self.area_button)
+        self.area_button.setEnabled(self.area is not None)
+        if self.area is not None:
+            self.area_button.clicked.connect(lambda: self.area.edit(self))
+            self.area.changed.connect(self._update_area_warning)
+        layout.addLayout(heading)
+
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        layout.addLayout(row, 1)
+        self.plot = Situation(self.area, self.fixed)
+        self.plot.setToolTip("航向角以正北为 0° 顺时针计算。圆点大小表示声源级强度，箭头长度表示速度。")
+        self.legend = SituationLegend(self.plot)
+        fields = QFrame()
+        fields.setStyleSheet("QFrame#placementFields {background:#061a2b; border-radius:6px;}")
+        fields.setObjectName("placementFields")
+        grid = QGridLayout(fields)
+        grid.setContentsMargins(8, 4, 8, 4)
+        grid.setVerticalSpacing(0)
+        grid.setHorizontalSpacing(6)
+        grid.setColumnStretch(1, 1)
+        self.fields = []
+        for i, name in enumerate(("声源级", "声源速度", "声源经度", "声源纬度", "航路点经度",
+                                  "航路点纬度", "初始航向", "场景结果")):
+            label = QLabel(name)
+            label.setObjectName("muted")
+            value = QLabel("—")
+            value.setAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight)
+            value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            value.setObjectName("progressText")
+            grid.addWidget(label, i, 0)
+            grid.addWidget(value, i, 1)
+            self.fields.append(value)
+        fields.setMinimumWidth(220)
+        row.addWidget(fields, 9)
+        row.addWidget(self.plot, 12)
+        row.addWidget(self.legend)
+        self.warning = QLabel()
+        layout.addWidget(self.warning)
+        self._update_area_warning()
         if error:
-            warning = QLabel("全局态势配置不可用，请检查 situation_config.json")
-            warning.setToolTip(error)
-            warning.setWordWrap(True)
-            layout.addWidget(warning)
-        group = QFrame()
-        row = QVBoxLayout(group)
-        self.plot = Situation()
-        row.addWidget(self.plot, 1)
-        legend = QLabel("航向角：以正北为0°顺时针计算\n"
-                        "圆点大小表示声源级强度；箭头长度表示速度")
-        legend.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        legend.setObjectName("muted")
-        row.addWidget(legend)
-        self.legend = legend
-        self.local_text = legend.text()
-        self.views.currentChanged.connect(self.switch_view)
-        layout.addWidget(group, 1)
-        hide = QPushButton("隐藏")
-        hide.clicked.connect(self.hide)
-        layout.addWidget(hide)
-        self.resize(398, 548)
+            self.warning.setToolTip(error)
 
-    def switch_view(self, index):
-        self.plot.global_mode = index == 1
-        self.legend.setText(
-            "航向角：以正北为0°顺时针计算\n"
-            "圆点大小表示声源级强度；箭头长度表示速度"
-            if index
-            else self.local_text
-        )
-        self.plot.update()
+    def _update_area_warning(self):
+        text = self.area.warning if self.area else "全局态势配置不可用，请检查 situation_config.json"
+        self.warning.setText(text)
+        self.warning.setVisible(bool(text))
 
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setBrush(QColor("#092638"))
-        painter.setPen(QPen(QColor("#267a91"), 1))
-        painter.drawRoundedRect(self.rect().adjusted(0, 0, -1, -1), 10, 10)
-
-    def mousePressEvent(self, event):
-        if event.button() == Qt.MouseButton.LeftButton:
-            self.drag_offset = event.globalPosition().toPoint() - self.pos()
-            event.accept()
-
-    def mouseMoveEvent(self, event):
-        if self.drag_offset is not None and event.buttons() & Qt.MouseButton.LeftButton:
-            self.move(event.globalPosition().toPoint() - self.drag_offset)
-
-    def mouseReleaseEvent(self, event):
-        self.drag_offset = None
-
-    def present(self):
-        if not self.placed or not self.screen().availableGeometry().intersects(
-            self.frameGeometry()
-        ):
-            window = self.parentWidget().window()
-            bounds = window.frameGeometry().intersected(window.screen().availableGeometry())
-            self.move(
-                max(bounds.left(), bounds.right() - self.width() - 22),
-                max(bounds.top(), bounds.center().y() - self.height() // 2),
-            )
-            self.placed = True
-        self.show()
-        self.raise_()
+    def set_fixed_waypoint(self, longitude):
+        self.fixed_waypoint = (longitude, self.latitude) if longitude is not None else None
+        if self.fixed and self.state is None:
+            self.plot.points[3] = self.fixed_waypoint
+            self.plot.update()
 
     def show_point(self, state, search, axes):
         self.state, self.search = state, search
+        self.hint.setVisible(state is None)
         if state is None:
-            self.hide()
+            for field in self.fields:
+                field.setText("—")
             self.plot.data = None
+            if self.fixed:
+                self.plot.points[2:] = [None, self.fixed_waypoint]
+            self.plot.update()
+            self.legend.update()
             return
         values = {v["source_column"]: v["values"][i] for v, i in zip(self.variables, state)}
 
@@ -333,11 +293,10 @@ class PointDetails(QFrame):
                 values["source_lat"], values["source_lon"], values["waypoint_lon"], self.latitude
             )
         if self.fixed:
-            coords = self.fixed + [
+            self.plot.points[2:] = [
                 (values["source_lon"], values["source_lat"]),
                 (values["waypoint_lon"], self.latitude),
             ]
-            self.plot.points = [local_xy(self.fixed[0], q) for q in coords]
         texts = [
             f"{values['source_level_db']} dB",
             f"{values['source_speed_knot']} kn",
@@ -353,10 +312,11 @@ class PointDetails(QFrame):
         ]
         for field, text in zip(self.fields, texts):
             field.setText(text)
-
         self.plot.data = None
 
     def update_color(self, label):
+        outcome = {0: "失败", 1: "成功", None: "未调用" if self.search else "无数据"}[label]
+        self.fields[-1].setText(outcome)
         if self.latitude is None:
             self.plot.update()
             return
@@ -364,3 +324,4 @@ class PointDetails(QFrame):
         if self.plot.data != data:
             self.plot.data = data
             self.plot.update()
+            self.legend.update()

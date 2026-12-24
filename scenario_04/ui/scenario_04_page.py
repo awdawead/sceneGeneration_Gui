@@ -11,13 +11,14 @@ import time
 from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QObject, QSize, QThread, Qt, pyqtSignal, pyqtSlot
 from PyQt6.QtWidgets import (
     QAbstractItemView, QComboBox, QDoubleSpinBox, QFileDialog, QGridLayout, QHBoxLayout,
-    QHeaderView, QLabel, QMessageBox, QFrame, QGroupBox, QScrollArea, QPushButton, QSizePolicy,
-    QSpinBox, QTabWidget, QTableView, QTextEdit,
+    QHeaderView, QLabel, QMessageBox, QFrame, QGroupBox, QPushButton, QSizePolicy,
+    QSpinBox, QStackedWidget, QTableView,
     QVBoxLayout, QWidget,
 )
 
+from app.ui.widgets.experiment_log import ExperimentLog
 from ..domain import DecisionDomainEnvironment, VARIABLE_NAMES, default_domain, select_axes
-from ..paths import search_inputs
+from ..paths import SCENARIO_ROOT, search_inputs
 from .point_details import PointDetails
 from .slice_view import SliceSettings, SliceView
 from ..runner import ScenarioFourRunner
@@ -26,6 +27,7 @@ from ..seed_filling.search import validate as validate_filling
 from .visuals import StatusDecoration, tech_icon
 
 SINGLE_TRIAL_STAGE = "单次试验"
+LOG_PATH = SCENARIO_ROOT.parent / "logs" / "scene4_experiments.log"
 
 
 def _read_config(path):
@@ -175,6 +177,7 @@ class ScenarioFourPage(QWidget):
         self._positive_states = set()
         self._build()
         self._update_controls()
+        self.log_page.append("场景4就绪，请配置运行参数。")
 
     @property
     def busy(self):
@@ -197,31 +200,46 @@ class ScenarioFourPage(QWidget):
         self.setObjectName("experimentPage")
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(12)
-        plots = QHBoxLayout()
-        plots.setSpacing(12)
+        layout.setSpacing(7)
+        panels = QHBoxLayout()
+        panels.setSpacing(10)
         self.truth_view = SliceView()
         self.search_view = SliceView(search=True)
         self.progress_bar = self.search_view.detail
-        plots.addWidget(self.truth_view, 1)
-        plots.addWidget(self.search_view, 1)
-        layout.addLayout(plots, 1)
+        panels.addWidget(self.truth_view, 1)
+        panels.addWidget(self.search_view, 1)
+        layout.addLayout(panels, 58)
         self.path = []
         self.searched = {}
         self.origin = None
         self.latest_call = None
         self.agent_calls = 0
         self.slice_settings = SliceSettings(self.space["variables"], self._refresh_slice)
-        self.slice_settings.locate.clicked.connect(self._locate_latest)
+        self.details = PointDetails(self.space["variables"], self)
+        self.waypoint_index = next(i for i, v in enumerate(self.space["variables"])
+                                   if v["source_column"] == "waypoint_lon")
+        self.overview = QWidget()
+        lower = QHBoxLayout(self.overview)
+        lower.setContentsMargins(0, 0, 0, 0)
+        lower.setSpacing(10)
+        lower.addWidget(self.slice_settings, 1)
+        lower.addWidget(self.details, 1)
+        self.truth_view.flat.picked.connect(lambda state: self._pick_point(state, False))
+        self.search_view.flat.picked.connect(lambda state: self._pick_point(state, True))
         self.search_view.locate.clicked.connect(self._locate_latest)
         self.search_view.best.clicked.connect(self._locate_path)
         paths = search_inputs(self.runner.search_config)
         env = DecisionDomainEnvironment(paths["decision_space"], paths["space_config"])
         self.truth = {s: env.get_label(s) for s in env.valid_states}
-        self._data_tabs()
+        # Source IDs need not follow grid order, especially after restricting the domain.
+        indices = [f"i{i+1}" for i in range(env.dimension)]
+        with Path(paths["decision_space"]).open(encoding="utf-8-sig", newline="") as stream:
+            self.scenario_ids = {tuple(int(row[key]) for key in indices): row["scenario_id"]
+                                 for row in csv.DictReader(stream) if row.get("scenario_id")}
+        self._build_tools(layout)
+        self.search_view.full_button.clicked.connect(self.full_button.click)
         for key in ("max_steps", "max_iterations"):
             self.settings[key].valueChanged.connect(self._preview_limits)
-        layout.addWidget(self.tabs)
         self._apply_slice_domain()
         self._update_metrics()
 
@@ -281,25 +299,19 @@ class ScenarioFourPage(QWidget):
         self._show_plots()
 
     def _show_plots(self):
-        parent = self.parentWidget()
-        while parent is not None:
-            if isinstance(parent, QScrollArea):
-                parent.verticalScrollBar().setValue(0)
-                break
-            parent = parent.parentWidget()
-
-    def hideEvent(self, event):
-        self.details.hide()
-        super().hideEvent(event)
+        self.lower_stack.setCurrentWidget(self.overview)
 
     def _pick_point(self, state, search):
+        if state is not None:
+            self.lower_stack.setCurrentWidget(self.overview)
+        scenario_id = self.scenario_ids.get(state)
+        identifier = f"#{scenario_id}" if scenario_id else str(state)
+        self.truth_view.selection.setText(f"已选中  ·  {identifier}" if state is not None else "")
         self.details.show_point(state, search, self.applied_axes)
         for view in (self.truth_view, self.search_view):
-            view.selected = view.canvas.selected = state if view.flat.search == search else None
+            view.selected = view.canvas.selected = state
             view.canvas.update()
         self._update_point()
-        if state is not None:
-            self.details.present()
 
     def _update_point(self):
         state = self.details.state
@@ -310,6 +322,12 @@ class ScenarioFourPage(QWidget):
 
     def _refresh_slice(self):
         nodes, ticks, fixed = self.slice_settings.slice()
+        waypoint = self.waypoint_index
+        longitude = None
+        if waypoint not in self.slice_settings.dimensions:
+            index = self.slice_settings.inputs[waypoint][1].currentData()
+            longitude = self.space["variables"][waypoint]["values"][index]
+        self.details.set_fixed_waypoint(longitude)
         if self.details.state is not None and self.details.state not in nodes:
             self._pick_point(None, False)
         for view in (self.truth_view, self.search_view):
@@ -321,7 +339,9 @@ class ScenarioFourPage(QWidget):
         matches = count if target else len(labels)-count
         rate = f"{matches/len(labels):.2%}" if labels else "—"
         self.truth_view.summary.setText(fixed)
-        self.truth_view.detail.setText(f"切片 {len(nodes)} 点 · 结果 0：{len(labels)-count} · 结果 1：{count} · 结果 {target} 占比：{rate}")
+        metric = "成功率" if target else "失败率"
+        self.truth_view.detail.setText(
+            f"当前切片  {len(nodes)} 个点　　 失败  {len(labels)-count}　　 成功  {count}　　 {metric}  {rate}")
         self._draw_search()
 
     def _draw_search(self):
@@ -330,11 +350,11 @@ class ScenarioFourPage(QWidget):
         self.search_view.render_slice(self.searched, self.path, self.origin, self.latest_call, self.boundary)
         visible = sum(s in self.searched for s in canvas.nodes)
         calls = self.agent_calls + self.queries
-        self.slice_settings.locate.setEnabled(self.latest_call is not None)
         self.search_view.locate.setEnabled(self.latest_call is not None)
         self.search_view.best.setEnabled(bool(self.path or self.searched))
         self.search_view.summary.setText(
-            f"累计实际调用：{calls} 次 · 智能体 {self.agent_calls} + 填充 {self.queries} · 目标 {self.target_box.currentData()} · 当前切片 {visible} 点")
+            f"智能体  {self.agent_calls} 次     ·     种子填充  {self.queries} 次     ·     "
+            f"目标  {self.target_box.currentData()}     ·     当前切片  {visible} 个已评估点")
         if not self.busy and not self.filling_started:
             self._set_limits()
         limit = self.agent_limit + self.fill_limit
@@ -435,9 +455,7 @@ class ScenarioFourPage(QWidget):
         panel, row_layout = self._card()
         trial, actions = QGroupBox("单次试验"), QGroupBox("优化试验")
         for group in (trial, actions):
-            group.setMaximumWidth(560)
-            row_layout.addWidget(group, 2)
-        row_layout.addStretch(1)
+            row_layout.addWidget(group, 1)
         column = QVBoxLayout(trial)
         column.setContentsMargins(0, 0, 0, 0)
         column.setSpacing(6)
@@ -537,27 +555,54 @@ class ScenarioFourPage(QWidget):
         row.addWidget(StatusDecoration(), 1)
         return panel
 
-    def _data_tabs(self):
-        self.tabs = QTabWidget()
-        self.details = PointDetails(self.space["variables"], self)
-        self.truth_view.flat.picked.connect(lambda state: self._pick_point(state, False))
-        self.search_view.flat.picked.connect(lambda state: self._pick_point(state, True))
-        for page, title, icon in ((self._run_panel(), "运行控制", "play"),
-                                  (self._status_panel(), "运行状态", "pulse"),
-                                  (self._parameter_panel(), "参数配置", "settings"),
-                                  (self.slice_settings, "可视化设置", "layers")):
-            self.tabs.addTab(page, tech_icon(icon), title)
+    def _build_tools(self, layout):
         self.initial_model, self.query_model, self.positive_model = (FourTableModel(self) for _ in range(3))
         self.tables = [self._table(model) for model in (self.initial_model, self.query_model, self.positive_model)]
-        for index, title, icon in ((1, "优化过程数据", "chart"), (0, "已确认种子", "target"),
-                                   (2, "关键场景集合", "layers")):
-            self.tabs.addTab(self.tables[index], tech_icon(icon), title)
-        self.logs = QTextEdit()
-        self.logs.setReadOnly(True)
-        self.tabs.addTab(self.logs, tech_icon("log"), "运行日志")
-        self.tabs.setIconSize(QSize(18, 18))
-        self.tabs.setFixedHeight(max(self.tabs.widget(i).sizeHint().height() for i in range(4))
-                                 + self.tabs.tabBar().sizeHint().height() + 8)
+        self.log_page = ExperimentLog(LOG_PATH)
+        self.logs = self.log_page.editor
+        self.log_path_label = self.log_page.path_label
+        self.reload_log_button = self.log_page.reload_button
+        self.clear_log_button = self.log_page.clear_button
+        self.data_pages = {"优化过程数据": self.tables[1], "已确认种子点": self.tables[0],
+                           "关键场景集合": self.tables[2], "运行日志": self.log_page}
+
+        self.lower_stack = QStackedWidget()
+        self.lower_stack.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+        layout.addWidget(self.lower_stack, 42)
+        toolbar = QHBoxLayout()
+        toolbar.setSpacing(6)
+        self.tool_buttons = {}
+        for page, title, icon in (
+            (self.overview, "切片与布放", "layers"), (self._run_panel(), "运行控制", "play"),
+            (self._status_panel(), "技术指标", "pulse"), (self._parameter_panel(), "参数配置", "settings"),
+            (self.tables[1], "优化过程数据", "chart"), (self.tables[0], "已确认种子", "target"),
+            (self.tables[2], "关键场景集合", "layers"), (self.log_page, "运行日志", "log"),
+        ):
+            self.lower_stack.addWidget(page)
+            button = QPushButton(tech_icon(icon), title)
+            button.setIconSize(QSize(16, 16))
+            button.setMinimumHeight(32)
+            button.setCheckable(True)
+            button.setStyleSheet("QPushButton:checked {background:#087f98; border-color:#31d6e2; color:white;}")
+            button.clicked.connect(lambda _, widget=page: self._select_tool(widget))
+            self.tool_buttons[page] = button
+            toolbar.addWidget(button, 1)
+        layout.addLayout(toolbar)
+        self.lower_stack.currentChanged.connect(self._sync_tools)
+        self._sync_tools()
+
+    def _select_tool(self, page):
+        if page is self.lower_stack.currentWidget():
+            self.tool_buttons[page].setChecked(True)
+        else:
+            self.lower_stack.setCurrentWidget(page)
+
+    def _sync_tools(self):
+        current = self.lower_stack.currentWidget()
+        for page, button in self.tool_buttons.items():
+            button.setChecked(page is current)
+        # Only the visible panel should reserve space in the lower half.
+        self.lower_stack.setMinimumHeight(current.minimumSizeHint().height())
 
     def domain_values(self):
         return [{key: widget.value() for key, widget in row.items()} for row in self.domain_inputs]
@@ -598,6 +643,7 @@ class ScenarioFourPage(QWidget):
             result = self.runner.evaluate_point(state, domain=self.domain)
         except (OSError, KeyError, ValueError) as exc:
             self._clear_trial_result()
+            self.log_page.append(f"单次试验失败：{exc}")
             QMessageBox.warning(self, "单次试验失败", str(exc))
             return
         self.trial_result.setText(f"结果：{result['label']}")
@@ -606,7 +652,9 @@ class ScenarioFourPage(QWidget):
         self.tables[1].scrollToBottom()
         self.state_label.setText("单次试验完成")
         self.status_changed.emit("场景4 · 单次试验完成")
-        self.logs.append(f"单次试验完成，评价结果：{result['label']}")
+        params = "，".join(f"{name} {box.currentText()}" for name, box in zip(VARIABLE_NAMES, self.trial_inputs))
+        outcome = "成功" if result["label"] else "失败"
+        self.log_page.append(f"单次试验结果：{params}，结果 {result['label']}（{outcome}）")
         self._update_controls()
 
     def apply_domain(self):
@@ -628,6 +676,21 @@ class ScenarioFourPage(QWidget):
         self._show_domain_shape()
         self._update_controls()
         return True
+
+    def _log_configuration(self, mode):
+        name = {"full": "完整优化试验", "seed": "强化学习初值生成", "fill": "种子填充场景优化"}[mode]
+        self.log_page.append(f"本轮配置：{name}，关键场景目标 {self.target_box.currentText()}，"
+                             f"有效场景 {self.total} 个", section=True)
+        ranges = []
+        for title, axis in zip(VARIABLE_NAMES, self.domain):
+            step = f"步长 {axis['step']:.12g}" if axis["step"] else "按原始网格"
+            ranges.append(f"{title} {axis['minimum']:.12g}～{axis['maximum']:.12g}（{step}）")
+        self.log_page.append("五维取值域：" + "，".join(ranges))
+        parameters = [f"{title} {self.settings[key].value()}" for title, key, *_ in self._initial_settings]
+        if mode != "seed":
+            parameters.extend([f"每轮局部候选数 {self.fill_config['local_candidates_per_iteration']}",
+                               f"每轮全局采样数 {self.fill_config['global_samples_per_iteration']}"])
+        self.log_page.append("算法参数：" + "，".join(parameters))
 
     def start(self, mode="full"):
         if self.busy:
@@ -678,7 +741,9 @@ class ScenarioFourPage(QWidget):
         self.worker.failed.connect(self.thread.quit)
         self.thread.finished.connect(self._finished)
         self.state_label.setText("种子填充优化中" if mode == "fill" else "强化学习初值生成中")
-        self.logs.append("开始种子填充优化" if mode == "fill" else "开始强化学习初值生成")
+        self._log_configuration(mode)
+        if mode != "fill":
+            self.log_page.append("开始强化学习初值生成")
         self._update_metrics()
         self._update_controls()
         self.busy_changed.emit()
@@ -701,13 +766,14 @@ class ScenarioFourPage(QWidget):
                     self.initial_model.replace([dict(physical_parameters=physical, label=data["label"], stage="边界初值", step=self.steps)])
             elif kind == "fill_start":
                 self.filling_started = True
+                self.log_page.append("开始种子填充优化")
                 if not (self.pause_event.is_set() or self.stop_event.is_set()):
                     self.state_label.setText("种子填充优化中")
             elif kind == "fill_query":
                 if data["source"] == "random_initial":
                     event = dict(data, stage="随机初值")
                     self.initial_model.replace([event])
-                    self.logs.append(f"强化学习未找到边界，使用随机初值（标签 {data['label']}）")
+                    self.log_page.append(f"强化学习未找到边界，使用随机初值（标签 {data['label']}）")
                 else:
                     event = dict(data, stage="种子填充")
                 records.append(event)
@@ -788,15 +854,26 @@ class ScenarioFourPage(QWidget):
         if filling.get("seed_source") == "random_grid":
             text = f"随机初值填充 · {text}"
         self.state_label.setText(text)
-        self.logs.append(text)
-        self.logs.append(f"结果已保存：{result['output_directory']}")
+        unique = len(self.searched)
+        successes = sum(self.searched.values())
+        rate = f"{successes/unique:.2%}" if unique else "—"
+        truth_rate = f"{self.successes/self.total:.2%}" if self.total else "—"
+        self.log_page.append(
+            f"本轮实验结果：{text}，决策 {self.steps} 步，填充 {self.rounds} 轮，"
+            f"初值 {self.initial_model.rowCount()} 个，累计调用数字仿真次数 {self.agent_calls + self.queries} 次"
+            f"（智能体 {self.agent_calls} 次，种子填充 {self.queries} 次）")
+        self.log_page.append(
+            f"去重后已评估 {unique} 个场景，失败场景 {unique-successes} 个，成功场景 {successes} 个，"
+            f"已评估场景成功率 {rate}，真值成功率 {truth_rate}，耗时 {result['metadata']['elapsed_s']:.2f} 秒")
+        if result["output_directory"]:
+            self.log_page.append(f"结果已保存：{result['output_directory']}")
         self.status_changed.emit(f"场景4 · {text}")
 
     def _failed(self, text):
         if self.boundary and not self.boundary.get("success"):
             self.boundary = None
         self.state_label.setText("运行失败")
-        self.logs.append(f"运行失败：{text}")
+        self.log_page.append(f"运行失败：{text}")
         self.status_changed.emit(f"场景4 · 运行失败：{text}")
 
     def _finished(self):
@@ -821,16 +898,19 @@ class ScenarioFourPage(QWidget):
         has_trials = any(row["stage"] == SINGLE_TRIAL_STAGE for row in self.query_model.rows)
         has_run = bool(self.result and self.result["output_directory"])
         self.export_button.setEnabled(not self.busy and (has_run or has_trials))
+        self.search_view.full_button.setEnabled(self.full_button.isEnabled())
 
     def pause(self):
         if self.busy:
             self.pause_event.set()
             self.state_label.setText("暂停")
+            self.log_page.append("暂停试验")
             self._update_controls()
 
     def resume(self):
         self.pause_event.clear()
         self.state_label.setText("运行中")
+        self.log_page.append("继续试验")
         self._update_controls()
 
     def stop(self):
@@ -838,6 +918,7 @@ class ScenarioFourPage(QWidget):
             self.stop_event.set()
             self.pause_event.clear()
             self.state_label.setText("正在停止…")
+            self.log_page.append("正在停止试验")
             self._update_controls()
 
     def reset(self):
@@ -868,6 +949,7 @@ class ScenarioFourPage(QWidget):
         for combo in self.trial_inputs:
             combo.setCurrentIndex(0)
         self._reset_results(keep_trials=False)
+        self.log_page.append("场景4已重置，请配置运行参数。", section=True)
 
     def _reset_results(self, *, keep_trials):
         trials = [row for row in self.query_model.rows if row["stage"] == SINGLE_TRIAL_STAGE] if keep_trials else []
@@ -881,7 +963,6 @@ class ScenarioFourPage(QWidget):
         if not keep_trials:
             self._clear_trial_result()
         self.state_label.setText("空闲")
-        self.logs.clear()
         self._update_metrics()
         self._update_controls()
 
@@ -909,6 +990,7 @@ class ScenarioFourPage(QWidget):
                         writer.writeheader()
                         for row in trials:
                             writer.writerow(dict(row["physical_parameters"], label=row["label"]))
-                self.logs.append(f"结果已导出：{target}")
+                self.log_page.append(f"结果已导出：{target}")
             except (OSError, ValueError) as exc:
+                self.log_page.append(f"导出失败：{exc}")
                 QMessageBox.warning(self, "导出失败", str(exc))

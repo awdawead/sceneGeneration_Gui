@@ -1,0 +1,1258 @@
+{
+  "target_label": 0,
+  "model_path": "D:\\RL_Boundary\\scenario_03\\assets\\baseline_proxy\\dqn_best.pt",
+  "evaluation_max_steps": 200,
+  "seed_list": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "episodes_per_seed": 20,
+  "failed_episode_count": 28,
+  "failed_steps_total": 5600,
+  "average_repeat_visits": 188.78571428571428,
+  "average_repeat_visit_ratio": 0.9439285714285715,
+  "cycle_summary": {
+    "two_state_cycle_failures": 28,
+    "three_state_cycle_failures": 0
+  },
+  "action_frequency_all_failures": {
+    "searcher3_+1": 889,
+    "searcher2_+1": 839,
+    "searcher2_-1": 795,
+    "searcher3_-1": 790,
+    "searcher1_-1": 1146,
+    "searcher1_+1": 1141
+  },
+  "average_available_actions_after_mask": 4.850923951670221,
+  "masked_action_count_all_failures": 6467,
+  "common_start_states": [
+    {
+      "point_ids": [
+        "P24",
+        "P13",
+        "P20"
+      ],
+      "count": 1
+    },
+    {
+      "point_ids": [
+        "P16",
+        "P18",
+        "P13"
+      ],
+      "count": 1
+    },
+    {
+      "point_ids": [
+        "P32",
+        "P25",
+        "P07"
+      ],
+      "count": 1
+    },
+    {
+      "point_ids": [
+        "P32",
+        "P19",
+        "P04"
+      ],
+      "count": 1
+    },
+    {
+      "point_ids": [
+        "P31",
+        "P01",
+        "P19"
+      ],
+      "count": 1
+    },
+    {
+      "point_ids": [
+        "P26",
+        "P31",
+        "P13"
+      ],
+      "count": 1
+    },
+    {
+      "point_ids": [
+        "P32",
+        "P14",
+        "P16"
+      ],
+      "count": 1
+    },
+    {
+      "point_ids": [
+        "P15",
+        "P28",
+        "P27"
+      ],
+      "count": 1
+    },
+    {
+      "point_ids": [
+        "P25",
+        "P17",
+        "P14"
+      ],
+      "count": 1
+    },
+    {
+      "point_ids": [
+        "P28",
+        "P31",
+        "P04"
+      ],
+      "count": 1
+    }
+  ],
+  "nearest_boundary_distance_summary": {
+    "mean": 6.107142857142857,
+    "median": 5.0,
+    "min": 0,
+    "max": 19
+  },
+  "diagnosis": "A. 循环/重复访问",
+  "failures": [
+    {
+      "seed": 40,
+      "episode": 10,
+      "start_state": {
+        "state_index": [
+          23,
+          12,
+          19
+        ],
+        "point_ids": [
+          "P24",
+          "P13",
+          "P20"
+        ],
+        "coordinates": [
+          102.8630748,
+          24.60881948,
+          102.86899977,
+          24.61152787,
+          102.86603725,
+          24.60791671
+        ],
+        "label": 1
+      },
+      "steps": 200,
+      "unique_states": 5,
+      "repeat_visits": 196,
+      "repeat_visit_ratio": 0.98,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 196,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_+1": 3,
+        "searcher2_+1": 99,
+        "searcher2_-1": 98
+      },
+      "average_available_actions": 4.029850746268656,
+      "nearest_boundary_distance": 1
+    },
+    {
+      "seed": 40,
+      "episode": 18,
+      "start_state": {
+        "state_index": [
+          15,
+          17,
+          12
+        ],
+        "point_ids": [
+          "P16",
+          "P18",
+          "P13"
+        ],
+        "coordinates": [
+          102.8689997,
+          24.60881948,
+          102.86801221,
+          24.6079167,
+          102.86899977,
+          24.61152787
+        ],
+        "label": 1
+      },
+      "steps": 200,
+      "unique_states": 3,
+      "repeat_visits": 198,
+      "repeat_visit_ratio": 0.99,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 198,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_-1": 101,
+        "searcher3_+1": 99
+      },
+      "average_available_actions": 6,
+      "nearest_boundary_distance": 2
+    },
+    {
+      "seed": 41,
+      "episode": 5,
+      "start_state": {
+        "state_index": [
+          31,
+          24,
+          6
+        ],
+        "point_ids": [
+          "P32",
+          "P25",
+          "P07"
+        ],
+        "coordinates": [
+          102.86307462,
+          24.61604184,
+          102.86307477,
+          24.60972228,
+          102.8689999,
+          24.61694463
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 13,
+      "repeat_visits": 188,
+      "repeat_visit_ratio": 0.94,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 188,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_+1": 8,
+        "searcher2_-1": 98,
+        "searcher2_+1": 94
+      },
+      "average_available_actions": 5,
+      "nearest_boundary_distance": 6
+    },
+    {
+      "seed": 41,
+      "episode": 8,
+      "start_state": {
+        "state_index": [
+          31,
+          18,
+          3
+        ],
+        "point_ids": [
+          "P32",
+          "P19",
+          "P04"
+        ],
+        "coordinates": [
+          102.86307462,
+          24.61604184,
+          102.86702473,
+          24.60791671,
+          102.86603725,
+          24.61694466
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 16,
+      "repeat_visits": 185,
+      "repeat_visit_ratio": 0.925,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 185,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_+1": 14,
+        "searcher1_-1": 93,
+        "searcher1_+1": 93
+      },
+      "average_available_actions": 3.601990049751244,
+      "nearest_boundary_distance": 9
+    },
+    {
+      "seed": 41,
+      "episode": 14,
+      "start_state": {
+        "state_index": [
+          30,
+          0,
+          18
+        ],
+        "point_ids": [
+          "P31",
+          "P01",
+          "P19"
+        ],
+        "coordinates": [
+          102.86307465,
+          24.61513904,
+          102.8630746,
+          24.61694463,
+          102.86702473,
+          24.60791671
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 26,
+      "repeat_visits": 175,
+      "repeat_visit_ratio": 0.875,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 175,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher2_+1": 17,
+        "searcher1_+1": 89,
+        "searcher3_+1": 6,
+        "searcher1_-1": 88
+      },
+      "average_available_actions": 5.477611940298507,
+      "nearest_boundary_distance": 12
+    },
+    {
+      "seed": 42,
+      "episode": 9,
+      "start_state": {
+        "state_index": [
+          25,
+          30,
+          12
+        ],
+        "point_ids": [
+          "P26",
+          "P31",
+          "P13"
+        ],
+        "coordinates": [
+          102.86307475,
+          24.61062507,
+          102.86307465,
+          24.61513904,
+          102.86899977,
+          24.61152787
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 5,
+      "repeat_visits": 196,
+      "repeat_visit_ratio": 0.98,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 196,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher2_-1": 99,
+        "searcher3_+1": 1,
+        "searcher2_+1": 100
+      },
+      "average_available_actions": 5.507462686567164,
+      "nearest_boundary_distance": 2
+    },
+    {
+      "seed": 42,
+      "episode": 13,
+      "start_state": {
+        "state_index": [
+          31,
+          13,
+          15
+        ],
+        "point_ids": [
+          "P32",
+          "P14",
+          "P16"
+        ],
+        "coordinates": [
+          102.86307462,
+          24.61604184,
+          102.86899975,
+          24.61062507,
+          102.8689997,
+          24.60881948
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 15,
+      "repeat_visits": 186,
+      "repeat_visit_ratio": 0.93,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 186,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_+1": 9,
+        "searcher2_+1": 4,
+        "searcher1_-1": 94,
+        "searcher1_+1": 93
+      },
+      "average_available_actions": 5.467661691542289,
+      "nearest_boundary_distance": 2
+    },
+    {
+      "seed": 42,
+      "episode": 17,
+      "start_state": {
+        "state_index": [
+          14,
+          27,
+          26
+        ],
+        "point_ids": [
+          "P15",
+          "P28",
+          "P27"
+        ],
+        "coordinates": [
+          102.86899973,
+          24.60972228,
+          102.86307471,
+          24.61243066,
+          102.86307473,
+          24.61152787
+        ],
+        "label": 1
+      },
+      "steps": 200,
+      "unique_states": 17,
+      "repeat_visits": 184,
+      "repeat_visit_ratio": 0.92,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 184,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_-1": 4,
+        "searcher2_-1": 96,
+        "searcher1_+1": 7,
+        "searcher2_+1": 93
+      },
+      "average_available_actions": 3.1144278606965172,
+      "nearest_boundary_distance": 0
+    },
+    {
+      "seed": 43,
+      "episode": 3,
+      "start_state": {
+        "state_index": [
+          24,
+          16,
+          13
+        ],
+        "point_ids": [
+          "P25",
+          "P17",
+          "P14"
+        ],
+        "coordinates": [
+          102.86307477,
+          24.60972228,
+          102.86899968,
+          24.60791669,
+          102.86899975,
+          24.61062507
+        ],
+        "label": 1
+      },
+      "steps": 200,
+      "unique_states": 4,
+      "repeat_visits": 197,
+      "repeat_visit_ratio": 0.985,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 197,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_-1": 101,
+        "searcher3_+1": 99
+      },
+      "average_available_actions": 6,
+      "nearest_boundary_distance": 3
+    },
+    {
+      "seed": 43,
+      "episode": 10,
+      "start_state": {
+        "state_index": [
+          27,
+          30,
+          3
+        ],
+        "point_ids": [
+          "P28",
+          "P31",
+          "P04"
+        ],
+        "coordinates": [
+          102.86307471,
+          24.61243066,
+          102.86307465,
+          24.61513904,
+          102.86603725,
+          24.61694466
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 13,
+      "repeat_visits": 188,
+      "repeat_visit_ratio": 0.94,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 188,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_+1": 9,
+        "searcher2_-1": 95,
+        "searcher2_+1": 96
+      },
+      "average_available_actions": 5.527363184079602,
+      "nearest_boundary_distance": 10
+    },
+    {
+      "seed": 43,
+      "episode": 16,
+      "start_state": {
+        "state_index": [
+          0,
+          21,
+          29
+        ],
+        "point_ids": [
+          "P01",
+          "P22",
+          "P30"
+        ],
+        "coordinates": [
+          102.8630746,
+          24.61694463,
+          102.86406229,
+          24.6079167,
+          102.86307467,
+          24.61423625
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 4,
+      "repeat_visits": 197,
+      "repeat_visit_ratio": 0.985,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 197,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_+1": 2,
+        "searcher1_+1": 99,
+        "searcher1_-1": 99
+      },
+      "average_available_actions": 4.502487562189055,
+      "nearest_boundary_distance": 15
+    },
+    {
+      "seed": 44,
+      "episode": 5,
+      "start_state": {
+        "state_index": [
+          30,
+          11,
+          18
+        ],
+        "point_ids": [
+          "P31",
+          "P12",
+          "P19"
+        ],
+        "coordinates": [
+          102.86307465,
+          24.61513904,
+          102.86899979,
+          24.61243066,
+          102.86702473,
+          24.60791671
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 15,
+      "repeat_visits": 186,
+      "repeat_visit_ratio": 0.93,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 186,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher1_+1": 94,
+        "searcher2_+1": 6,
+        "searcher3_+1": 6,
+        "searcher1_-1": 94
+      },
+      "average_available_actions": 5.472636815920398,
+      "nearest_boundary_distance": 1
+    },
+    {
+      "seed": 44,
+      "episode": 8,
+      "start_state": {
+        "state_index": [
+          13,
+          11,
+          19
+        ],
+        "point_ids": [
+          "P14",
+          "P12",
+          "P20"
+        ],
+        "coordinates": [
+          102.86899975,
+          24.61062507,
+          102.86899979,
+          24.61243066,
+          102.86603725,
+          24.60791671
+        ],
+        "label": 1
+      },
+      "steps": 200,
+      "unique_states": 15,
+      "repeat_visits": 186,
+      "repeat_visit_ratio": 0.93,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 186,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_+1": 5,
+        "searcher1_+1": 4,
+        "searcher2_+1": 97,
+        "searcher2_-1": 94
+      },
+      "average_available_actions": 5.980099502487562,
+      "nearest_boundary_distance": 0
+    },
+    {
+      "seed": 45,
+      "episode": 9,
+      "start_state": {
+        "state_index": [
+          2,
+          18,
+          0
+        ],
+        "point_ids": [
+          "P03",
+          "P19",
+          "P01"
+        ],
+        "coordinates": [
+          102.8650497,
+          24.61694466,
+          102.86702473,
+          24.60791671,
+          102.8630746,
+          24.61694463
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 2,
+      "repeat_visits": 199,
+      "repeat_visit_ratio": 0.995,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 199,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher1_-1": 100,
+        "searcher1_+1": 100
+      },
+      "average_available_actions": 4.0049751243781095,
+      "nearest_boundary_distance": 19
+    },
+    {
+      "seed": 45,
+      "episode": 17,
+      "start_state": {
+        "state_index": [
+          30,
+          4,
+          11
+        ],
+        "point_ids": [
+          "P31",
+          "P05",
+          "P12"
+        ],
+        "coordinates": [
+          102.86307465,
+          24.61513904,
+          102.8670248,
+          24.61694466,
+          102.86899979,
+          24.61243066
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 29,
+      "repeat_visits": 172,
+      "repeat_visit_ratio": 0.86,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 172,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher2_+1": 13,
+        "searcher3_+1": 13,
+        "searcher1_+1": 87,
+        "searcher1_-1": 87
+      },
+      "average_available_actions": 5.477611940298507,
+      "nearest_boundary_distance": 9
+    },
+    {
+      "seed": 46,
+      "episode": 1,
+      "start_state": {
+        "state_index": [
+          31,
+          9,
+          6
+        ],
+        "point_ids": [
+          "P32",
+          "P10",
+          "P07"
+        ],
+        "coordinates": [
+          102.86307462,
+          24.61604184,
+          102.86899983,
+          24.61423625,
+          102.8689999,
+          24.61694463
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 20,
+      "repeat_visits": 181,
+      "repeat_visit_ratio": 0.905,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 181,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_+1": 10,
+        "searcher2_+1": 8,
+        "searcher1_-1": 91,
+        "searcher1_+1": 91
+      },
+      "average_available_actions": 3.5522388059701493,
+      "nearest_boundary_distance": 8
+    },
+    {
+      "seed": 46,
+      "episode": 6,
+      "start_state": {
+        "state_index": [
+          20,
+          22,
+          1
+        ],
+        "point_ids": [
+          "P21",
+          "P23",
+          "P02"
+        ],
+        "coordinates": [
+          102.86504977,
+          24.60791671,
+          102.86307482,
+          24.60791669,
+          102.86406215,
+          24.61694465
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 4,
+      "repeat_visits": 197,
+      "repeat_visit_ratio": 0.985,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 197,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_-1": 100,
+        "searcher1_+1": 1,
+        "searcher3_+1": 99
+      },
+      "average_available_actions": 3.517412935323383,
+      "nearest_boundary_distance": 8
+    },
+    {
+      "seed": 46,
+      "episode": 7,
+      "start_state": {
+        "state_index": [
+          30,
+          9,
+          3
+        ],
+        "point_ids": [
+          "P31",
+          "P10",
+          "P04"
+        ],
+        "coordinates": [
+          102.86307465,
+          24.61513904,
+          102.86899983,
+          24.61423625,
+          102.86603725,
+          24.61694466
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 24,
+      "repeat_visits": 177,
+      "repeat_visit_ratio": 0.885,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 177,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_+1": 13,
+        "searcher2_+1": 8,
+        "searcher1_+1": 90,
+        "searcher1_-1": 89
+      },
+      "average_available_actions": 3.6218905472636815,
+      "nearest_boundary_distance": 10
+    },
+    {
+      "seed": 46,
+      "episode": 8,
+      "start_state": {
+        "state_index": [
+          31,
+          8,
+          15
+        ],
+        "point_ids": [
+          "P32",
+          "P09",
+          "P16"
+        ],
+        "coordinates": [
+          102.86307462,
+          24.61604184,
+          102.86899985,
+          24.61513904,
+          102.8689997,
+          24.60881948
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 20,
+      "repeat_visits": 181,
+      "repeat_visit_ratio": 0.905,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 181,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_+1": 9,
+        "searcher2_+1": 9,
+        "searcher1_-1": 91,
+        "searcher1_+1": 91
+      },
+      "average_available_actions": 5.45273631840796,
+      "nearest_boundary_distance": 5
+    },
+    {
+      "seed": 46,
+      "episode": 13,
+      "start_state": {
+        "state_index": [
+          20,
+          17,
+          18
+        ],
+        "point_ids": [
+          "P21",
+          "P18",
+          "P19"
+        ],
+        "coordinates": [
+          102.86504977,
+          24.60791671,
+          102.86801221,
+          24.6079167,
+          102.86702473,
+          24.60791671
+        ],
+        "label": 1
+      },
+      "steps": 200,
+      "unique_states": 13,
+      "repeat_visits": 188,
+      "repeat_visit_ratio": 0.94,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 188,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher2_-1": 4,
+        "searcher3_-1": 98,
+        "searcher1_-1": 4,
+        "searcher3_+1": 94
+      },
+      "average_available_actions": 3.9800995024875623,
+      "nearest_boundary_distance": 6
+    },
+    {
+      "seed": 47,
+      "episode": 4,
+      "start_state": {
+        "state_index": [
+          19,
+          15,
+          23
+        ],
+        "point_ids": [
+          "P20",
+          "P16",
+          "P24"
+        ],
+        "coordinates": [
+          102.86603725,
+          24.60791671,
+          102.8689997,
+          24.60881948,
+          102.8630748,
+          24.60881948
+        ],
+        "label": 1
+      },
+      "steps": 200,
+      "unique_states": 5,
+      "repeat_visits": 196,
+      "repeat_visit_ratio": 0.98,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 196,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_+1": 100,
+        "searcher2_+1": 1,
+        "searcher3_-1": 99
+      },
+      "average_available_actions": 6,
+      "nearest_boundary_distance": 2
+    },
+    {
+      "seed": 47,
+      "episode": 11,
+      "start_state": {
+        "state_index": [
+          13,
+          26,
+          19
+        ],
+        "point_ids": [
+          "P14",
+          "P27",
+          "P20"
+        ],
+        "coordinates": [
+          102.86899975,
+          24.61062507,
+          102.86307473,
+          24.61152787,
+          102.86603725,
+          24.60791671
+        ],
+        "label": 1
+      },
+      "steps": 200,
+      "unique_states": 20,
+      "repeat_visits": 181,
+      "repeat_visit_ratio": 0.905,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 181,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher1_+1": 3,
+        "searcher2_-1": 8,
+        "searcher3_-1": 95,
+        "searcher1_-1": 3,
+        "searcher3_+1": 91
+      },
+      "average_available_actions": 5.0049751243781095,
+      "nearest_boundary_distance": 1
+    },
+    {
+      "seed": 47,
+      "episode": 17,
+      "start_state": {
+        "state_index": [
+          0,
+          26,
+          27
+        ],
+        "point_ids": [
+          "P01",
+          "P27",
+          "P28"
+        ],
+        "coordinates": [
+          102.8630746,
+          24.61694463,
+          102.86307473,
+          24.61152787,
+          102.86307471,
+          24.61243066
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 7,
+      "repeat_visits": 194,
+      "repeat_visit_ratio": 0.97,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 194,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher2_-1": 5,
+        "searcher1_+1": 98,
+        "searcher1_-1": 97
+      },
+      "average_available_actions": 5.477611940298507,
+      "nearest_boundary_distance": 13
+    },
+    {
+      "seed": 48,
+      "episode": 8,
+      "start_state": {
+        "state_index": [
+          27,
+          30,
+          10
+        ],
+        "point_ids": [
+          "P28",
+          "P31",
+          "P11"
+        ],
+        "coordinates": [
+          102.86307471,
+          24.61243066,
+          102.86307465,
+          24.61513904,
+          102.86899981,
+          24.61333346
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 6,
+      "repeat_visits": 195,
+      "repeat_visit_ratio": 0.975,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 195,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher2_-1": 99,
+        "searcher3_+1": 2,
+        "searcher2_+1": 99
+      },
+      "average_available_actions": 5.512437810945274,
+      "nearest_boundary_distance": 3
+    },
+    {
+      "seed": 48,
+      "episode": 17,
+      "start_state": {
+        "state_index": [
+          30,
+          24,
+          6
+        ],
+        "point_ids": [
+          "P31",
+          "P25",
+          "P07"
+        ],
+        "coordinates": [
+          102.86307465,
+          24.61513904,
+          102.86307477,
+          24.60972228,
+          102.8689999,
+          24.61694463
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 14,
+      "repeat_visits": 187,
+      "repeat_visit_ratio": 0.935,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 187,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher3_+1": 8,
+        "searcher1_+1": 1,
+        "searcher2_-1": 97,
+        "searcher2_+1": 94
+      },
+      "average_available_actions": 5.014925373134329,
+      "nearest_boundary_distance": 5
+    },
+    {
+      "seed": 49,
+      "episode": 6,
+      "start_state": {
+        "state_index": [
+          26,
+          15,
+          16
+        ],
+        "point_ids": [
+          "P27",
+          "P16",
+          "P17"
+        ],
+        "coordinates": [
+          102.86307473,
+          24.61152787,
+          102.8689997,
+          24.60881948,
+          102.86899968,
+          24.60791669
+        ],
+        "label": 1
+      },
+      "steps": 200,
+      "unique_states": 15,
+      "repeat_visits": 186,
+      "repeat_visit_ratio": 0.93,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 186,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher1_-1": 10,
+        "searcher2_-1": 2,
+        "searcher3_-1": 95,
+        "searcher3_+1": 93
+      },
+      "average_available_actions": 3.9800995024875623,
+      "nearest_boundary_distance": 2
+    },
+    {
+      "seed": 49,
+      "episode": 11,
+      "start_state": {
+        "state_index": [
+          23,
+          30,
+          17
+        ],
+        "point_ids": [
+          "P24",
+          "P31",
+          "P18"
+        ],
+        "coordinates": [
+          102.8630748,
+          24.60881948,
+          102.86307465,
+          24.61513904,
+          102.86801221,
+          24.6079167
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 10,
+      "repeat_visits": 191,
+      "repeat_visit_ratio": 0.955,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 191,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher1_-1": 6,
+        "searcher2_+1": 1,
+        "searcher3_-1": 97,
+        "searcher3_+1": 96
+      },
+      "average_available_actions": 4.044776119402985,
+      "nearest_boundary_distance": 2
+    },
+    {
+      "seed": 49,
+      "episode": 12,
+      "start_state": {
+        "state_index": [
+          1,
+          18,
+          30
+        ],
+        "point_ids": [
+          "P02",
+          "P19",
+          "P31"
+        ],
+        "coordinates": [
+          102.86406215,
+          24.61694465,
+          102.86702473,
+          24.60791671,
+          102.86307465,
+          24.61513904
+        ],
+        "label": 0
+      },
+      "steps": 200,
+      "unique_states": 2,
+      "repeat_visits": 199,
+      "repeat_visit_ratio": 0.995,
+      "two_state_cycle": true,
+      "three_state_cycle": false,
+      "two_state_cycle_occurrences": 199,
+      "three_state_cycle_occurrences": 0,
+      "action_frequency": {
+        "searcher1_-1": 100,
+        "searcher1_+1": 100
+      },
+      "average_available_actions": 5.502487562189055,
+      "nearest_boundary_distance": 15
+    }
+  ]
+}

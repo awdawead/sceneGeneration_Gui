@@ -27,6 +27,7 @@ class MainWindow(QMainWindow):
         self._initial_config = replace(self.controller.config)
         self.speed_unit = self.controller.scenario.speed_unit
         self.scenario_two_page = None
+        self.scenario_three_page = None
         self.scenario_four_page = None
         self._closing = False
         self._build_ui()
@@ -568,6 +569,8 @@ class MainWindow(QMainWindow):
     def _select_scene(self, sid):
         if self.scenario_two_page is not None and self.scenario_two_page.busy:
             return
+        if self.scenario_three_page is not None and self.scenario_three_page.busy:
+            return
         if self.scenario_four_page is not None and self.scenario_four_page.busy:
             return
         if self.controller.select_scenario(sid):
@@ -620,6 +623,34 @@ class MainWindow(QMainWindow):
                 button.setChecked(key == 2)
                 button.setEnabled(not busy)
             self.statusBar().showMessage(f"场景2 · {self.scenario_two_page.status.text()}")
+            if self._closing and not busy:
+                QTimer.singleShot(0, self.close)
+            return
+        if sid == 3:
+            if self.scenario_three_page is None:
+                try:
+                    from scenario_03.ui.scenario_03_page import ScenarioThreePage
+                    self.scenario_three_page = ScenarioThreePage()
+                except (ImportError, OSError, KeyError, TypeError, ValueError) as exc:
+                    self.content_stack.setCurrentIndex(1)
+                    self.pending_label.setText(f"场景3配置加载失败\n{exc}")
+                    self.scene_badge.setText("场景3 · 配置错误")
+                    self.statusBar().showMessage("场景3 · 请检查代理数据和配置")
+                    return
+                scroll = QScrollArea()
+                scroll.setWidgetResizable(True)
+                scroll.setWidget(self.scenario_three_page)
+                self.content_stack.addWidget(scroll)
+                self.scenario_three_scroll = scroll
+                self.scenario_three_page.busy_changed.connect(lambda: self._refresh_snapshot(self.controller.snapshot))
+                self.scenario_three_page.status_changed.connect(self.statusBar().showMessage)
+            self.content_stack.setCurrentWidget(self.scenario_three_scroll)
+            self.scene_badge.setText("场景3 · 三搜索体边界搜索")
+            busy = self.scenario_three_page.busy
+            for key, button in self.scene_buttons.items():
+                button.setChecked(key == 3)
+                button.setEnabled(not busy)
+            self.statusBar().showMessage(f"场景3 · {self.scenario_three_page.status.text()}")
             if self._closing and not busy:
                 QTimer.singleShot(0, self.close)
             return
@@ -719,6 +750,10 @@ class MainWindow(QMainWindow):
         if self.scenario_two_page is not None and self.scenario_two_page.busy:
             self._closing = True
             self.scenario_two_page.stop()
+            event.ignore()
+        elif self.scenario_three_page is not None and self.scenario_three_page.busy:
+            self._closing = True
+            self.scenario_three_page.stop()
             event.ignore()
         elif self.scenario_four_page is not None and self.scenario_four_page.busy:
             self._closing = True

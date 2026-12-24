@@ -1,0 +1,207 @@
+{
+  "model_path": "D:\\RL_Boundary\\scenario_03\\assets\\baseline_proxy\\dqn_best.pt",
+  "evaluation_max_steps": 200,
+  "diagnoses": [
+    {
+      "target_label": 0,
+      "failed_episode_count": 28,
+      "average_repeat_visits": 188.78571428571428,
+      "average_repeat_visit_ratio": 0.9439285714285715,
+      "cycle_summary": {
+        "two_state_cycle_failures": 28,
+        "three_state_cycle_failures": 0
+      },
+      "average_available_actions_after_mask": 4.850923951670221,
+      "nearest_boundary_distance_summary": {
+        "mean": 6.107142857142857,
+        "median": 5.0,
+        "min": 0,
+        "max": 19
+      },
+      "diagnosis": "A. 循环/重复访问",
+      "common_start_states": [
+        {
+          "point_ids": [
+            "P24",
+            "P13",
+            "P20"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P16",
+            "P18",
+            "P13"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P32",
+            "P25",
+            "P07"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P32",
+            "P19",
+            "P04"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P31",
+            "P01",
+            "P19"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P26",
+            "P31",
+            "P13"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P32",
+            "P14",
+            "P16"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P15",
+            "P28",
+            "P27"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P25",
+            "P17",
+            "P14"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P28",
+            "P31",
+            "P04"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "target_label": 1,
+      "failed_episode_count": 25,
+      "average_repeat_visits": 188.96,
+      "average_repeat_visit_ratio": 0.9448,
+      "cycle_summary": {
+        "two_state_cycle_failures": 25,
+        "three_state_cycle_failures": 0
+      },
+      "average_available_actions_after_mask": 4.770547263681592,
+      "nearest_boundary_distance_summary": {
+        "mean": 7,
+        "median": 6,
+        "min": 1,
+        "max": 19
+      },
+      "diagnosis": "A. 循环/重复访问",
+      "common_start_states": [
+        {
+          "point_ids": [
+            "P24",
+            "P13",
+            "P20"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P32",
+            "P25",
+            "P07"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P32",
+            "P19",
+            "P04"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P31",
+            "P01",
+            "P19"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P26",
+            "P31",
+            "P13"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P32",
+            "P14",
+            "P16"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P27",
+            "P29",
+            "P02"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P28",
+            "P31",
+            "P04"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P01",
+            "P22",
+            "P30"
+          ],
+          "count": 1
+        },
+        {
+          "point_ids": [
+            "P31",
+            "P12",
+            "P19"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "next_step_recommendation": "优先增加训练覆盖/改进训练稳定性诊断；当前不建议修改动作空间，先检查循环惩罚、状态覆盖与训练步数。"
+}

@@ -1,0 +1,9 @@
+{
+  "scenario_id": 3,
+  "created_at": "2026-12-23T16:30:41",
+  "target_label": 0,
+  "model_path": "D:\\RL_Boundary\\scenario_03\\assets\\baseline_proxy\\dqn_best.pt",
+  "boundary_success": true,
+  "boundary_steps": 9,
+  "output_dir": "D:\\RL_Boundary\\scenario_03\\outputs\\run_20261223_163040_fd53de3d"
+}

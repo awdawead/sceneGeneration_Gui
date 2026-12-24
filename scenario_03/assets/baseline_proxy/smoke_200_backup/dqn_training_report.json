@@ -1,0 +1,15 @@
+{
+  "state_dim": 6,
+  "action_dim": 6,
+  "target_label": 0,
+  "steps": 200,
+  "episodes": 4,
+  "seed": 42,
+  "mode": "scratch",
+  "hidden_layers": [
+    64,
+    64
+  ],
+  "model_path": "scenario_03\\assets\\baseline_proxy\\dqn_best.pt",
+  "success_count": 2
+}

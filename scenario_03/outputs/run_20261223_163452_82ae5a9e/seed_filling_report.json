@@ -1,0 +1,1420 @@
+{
+  "target_label": 0,
+  "seed_count": 1,
+  "seed_id": "boundary_target_seed",
+  "critical_states": [
+    [
+      16,
+      10,
+      26
+    ],
+    [
+      15,
+      10,
+      26
+    ],
+    [
+      17,
+      10,
+      26
+    ],
+    [
+      16,
+      9,
+      26
+    ],
+    [
+      16,
+      10,
+      25
+    ],
+    [
+      16,
+      10,
+      27
+    ],
+    [
+      14,
+      10,
+      26
+    ],
+    [
+      15,
+      9,
+      26
+    ],
+    [
+      15,
+      10,
+      25
+    ],
+    [
+      15,
+      10,
+      27
+    ],
+    [
+      18,
+      10,
+      26
+    ],
+    [
+      17,
+      9,
+      26
+    ],
+    [
+      17,
+      10,
+      25
+    ],
+    [
+      17,
+      10,
+      27
+    ],
+    [
+      16,
+      8,
+      26
+    ],
+    [
+      16,
+      9,
+      25
+    ],
+    [
+      16,
+      9,
+      27
+    ],
+    [
+      16,
+      10,
+      24
+    ],
+    [
+      16,
+      11,
+      27
+    ],
+    [
+      16,
+      10,
+      28
+    ],
+    [
+      13,
+      10,
+      26
+    ],
+    [
+      14,
+      9,
+      26
+    ],
+    [
+      14,
+      10,
+      25
+    ],
+    [
+      14,
+      10,
+      27
+    ],
+    [
+      15,
+      8,
+      26
+    ],
+    [
+      15,
+      9,
+      25
+    ],
+    [
+      15,
+      9,
+      27
+    ],
+    [
+      15,
+      10,
+      24
+    ],
+    [
+      15,
+      11,
+      27
+    ],
+    [
+      15,
+      10,
+      28
+    ],
+    [
+      19,
+      10,
+      26
+    ],
+    [
+      18,
+      9,
+      26
+    ],
+    [
+      18,
+      10,
+      25
+    ],
+    [
+      18,
+      10,
+      27
+    ],
+    [
+      17,
+      8,
+      26
+    ],
+    [
+      17,
+      9,
+      25
+    ],
+    [
+      17,
+      9,
+      27
+    ],
+    [
+      17,
+      10,
+      24
+    ],
+    [
+      17,
+      11,
+      27
+    ],
+    [
+      17,
+      10,
+      28
+    ],
+    [
+      16,
+      7,
+      26
+    ],
+    [
+      16,
+      8,
+      25
+    ],
+    [
+      16,
+      8,
+      27
+    ],
+    [
+      16,
+      9,
+      24
+    ],
+    [
+      16,
+      9,
+      28
+    ],
+    [
+      16,
+      10,
+      23
+    ],
+    [
+      16,
+      12,
+      27
+    ],
+    [
+      16,
+      11,
+      28
+    ],
+    [
+      16,
+      10,
+      29
+    ],
+    [
+      12,
+      10,
+      26
+    ],
+    [
+      13,
+      9,
+      26
+    ],
+    [
+      13,
+      10,
+      25
+    ],
+    [
+      13,
+      10,
+      27
+    ],
+    [
+      14,
+      8,
+      26
+    ],
+    [
+      14,
+      9,
+      25
+    ],
+    [
+      14,
+      9,
+      27
+    ],
+    [
+      14,
+      10,
+      24
+    ],
+    [
+      14,
+      11,
+      27
+    ],
+    [
+      14,
+      10,
+      28
+    ],
+    [
+      15,
+      7,
+      26
+    ],
+    [
+      15,
+      8,
+      25
+    ],
+    [
+      15,
+      8,
+      27
+    ],
+    [
+      15,
+      9,
+      24
+    ],
+    [
+      15,
+      9,
+      28
+    ],
+    [
+      15,
+      10,
+      23
+    ],
+    [
+      15,
+      12,
+      27
+    ],
+    [
+      15,
+      11,
+      28
+    ],
+    [
+      15,
+      10,
+      29
+    ],
+    [
+      20,
+      10,
+      26
+    ],
+    [
+      19,
+      9,
+      26
+    ],
+    [
+      19,
+      10,
+      25
+    ],
+    [
+      19,
+      10,
+      27
+    ],
+    [
+      18,
+      8,
+      26
+    ],
+    [
+      18,
+      9,
+      25
+    ],
+    [
+      18,
+      9,
+      27
+    ],
+    [
+      18,
+      10,
+      24
+    ],
+    [
+      18,
+      11,
+      27
+    ],
+    [
+      18,
+      10,
+      28
+    ],
+    [
+      17,
+      7,
+      26
+    ],
+    [
+      17,
+      8,
+      25
+    ],
+    [
+      17,
+      8,
+      27
+    ],
+    [
+      17,
+      9,
+      24
+    ],
+    [
+      17,
+      9,
+      28
+    ],
+    [
+      17,
+      10,
+      23
+    ],
+    [
+      17,
+      12,
+      27
+    ],
+    [
+      17,
+      11,
+      28
+    ],
+    [
+      17,
+      10,
+      29
+    ],
+    [
+      16,
+      6,
+      26
+    ],
+    [
+      16,
+      7,
+      25
+    ],
+    [
+      16,
+      7,
+      27
+    ],
+    [
+      16,
+      8,
+      24
+    ]
+  ],
+  "critical_scene_count": 91,
+  "visited_count": 106,
+  "unique_queried_states": 106,
+  "new_query_count": 100,
+  "reused_query_count": 6,
+  "invalid_count": 0,
+  "skipped_count": 152,
+  "budget_reached": true,
+  "history": [
+    {
+      "state": [
+        15,
+        10,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        10,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        9,
+        26
+      ],
+      "label": 0,
+      "source": "reuse"
+    },
+    {
+      "state": [
+        16,
+        11,
+        26
+      ],
+      "label": 1,
+      "source": "reuse"
+    },
+    {
+      "state": [
+        16,
+        10,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        10,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        14,
+        10,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        9,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        11,
+        26
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        10,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        10,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        18,
+        10,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        9,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        11,
+        26
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        10,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        10,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        8,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        9,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        9,
+        27
+      ],
+      "label": 0,
+      "source": "reuse"
+    },
+    {
+      "state": [
+        16,
+        11,
+        25
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        10,
+        24
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        11,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        10,
+        28
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        13,
+        10,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        14,
+        9,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        14,
+        11,
+        26
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        14,
+        10,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        14,
+        10,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        8,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        9,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        9,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        11,
+        25
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        10,
+        24
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        11,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        10,
+        28
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        19,
+        10,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        18,
+        9,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        18,
+        11,
+        26
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        18,
+        10,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        18,
+        10,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        8,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        9,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        9,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        11,
+        25
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        10,
+        24
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        11,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        10,
+        28
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        7,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        8,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        8,
+        27
+      ],
+      "label": 0,
+      "source": "reuse"
+    },
+    {
+      "state": [
+        16,
+        9,
+        24
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        9,
+        28
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        11,
+        24
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        10,
+        23
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        12,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        11,
+        28
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        10,
+        29
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        12,
+        10,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        13,
+        9,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        13,
+        11,
+        26
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        13,
+        10,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        13,
+        10,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        14,
+        8,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        14,
+        9,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        14,
+        9,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        14,
+        11,
+        25
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        14,
+        10,
+        24
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        14,
+        11,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        14,
+        10,
+        28
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        7,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        8,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        8,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        9,
+        24
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        9,
+        28
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        11,
+        24
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        10,
+        23
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        12,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        11,
+        28
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        10,
+        29
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        20,
+        10,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        19,
+        9,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        19,
+        11,
+        26
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        19,
+        10,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        19,
+        10,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        18,
+        8,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        18,
+        9,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        18,
+        9,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        18,
+        11,
+        25
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        18,
+        10,
+        24
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        18,
+        11,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        18,
+        10,
+        28
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        7,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        8,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        8,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        9,
+        24
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        9,
+        28
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        11,
+        24
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        10,
+        23
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        12,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        11,
+        28
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        10,
+        29
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        6,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        7,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        7,
+        27
+      ],
+      "label": 0,
+      "source": "reuse"
+    },
+    {
+      "state": [
+        16,
+        8,
+        24
+      ],
+      "label": 0,
+      "source": "query"
+    }
+  ],
+  "boundary_search_result_path": "D:\\RL_Boundary\\scenario_03\\outputs\\run_20261223_163452_82ae5a9e\\boundary_search.json",
+  "critical_scenarios_path": "D:\\RL_Boundary\\scenario_03\\outputs\\run_20261223_163452_82ae5a9e\\filling\\critical_scenarios.csv",
+  "report_path": "D:\\RL_Boundary\\scenario_03\\outputs\\run_20261223_163452_82ae5a9e\\filling\\seed_filling_report.json"
+}

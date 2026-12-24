@@ -1,0 +1,9 @@
+{
+  "source": "C:\\Users\\21366\\Desktop\\surrogate_model_original\\scene-4\\scenario\\outputs\\all_scenarios_geo.csv",
+  "total_states": 32768,
+  "valid_states": 29760,
+  "invalid_states": 3008,
+  "valid_label_0": 25712,
+  "valid_label_1": 4048,
+  "source_rows_mapped": 29760
+}

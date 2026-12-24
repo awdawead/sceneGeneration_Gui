@@ -1,0 +1,34 @@
+{
+  "scenario_id": 3,
+  "dimension": 6,
+  "num_searchers": 3,
+  "num_positions": 32,
+  "state_representation": [
+    "longitude_1",
+    "latitude_1",
+    "longitude_2",
+    "latitude_2",
+    "longitude_3",
+    "latitude_3"
+  ],
+  "internal_state": [
+    "point_index_1",
+    "point_index_2",
+    "point_index_3"
+  ],
+  "target_label": 0,
+  "valid_rule": "三个搜索体位置不得重叠",
+  "position_catalog_path": "data\\proxy\\position_catalog.csv",
+  "decision_space_path": "data\\proxy\\decision_space.csv",
+  "normalization": {
+    "longitude_min": 102.8630746,
+    "longitude_max": 102.8689999,
+    "latitude_min": 24.60791669,
+    "latitude_max": 24.61694466
+  },
+  "grid": {
+    "total_states": 32768,
+    "valid_states": 29760,
+    "invalid_states": 3008
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "model_path": "D:\\RL_Boundary\\scenario_03\\assets\\baseline_proxy\\dqn_best.pt",
+  "evaluation_max_steps": 200,
+  "seed_list": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "episodes_per_seed": 20,
+  "targets": [
+    {
+      "target_label": 0,
+      "success_rate": 0.995,
+      "success_count": 199,
+      "failure_count": 1,
+      "successful_mean_steps": 11.93467336683417,
+      "successful_median_steps": 10,
+      "mean_unique_queried_states": 14.03,
+      "mean_repeat_visit_ratio": 0.003775,
+      "two_state_cycle_failures": 1,
+      "max_step_failures": 1
+    },
+    {
+      "target_label": 1,
+      "success_rate": 1.0,
+      "success_count": 200,
+      "failure_count": 0,
+      "successful_mean_steps": 11.965,
+      "successful_median_steps": 11,
+      "mean_unique_queried_states": 13.13,
+      "mean_repeat_visit_ratio": 0.0,
+      "two_state_cycle_failures": 0,
+      "max_step_failures": 0
+    }
+  ]
+}

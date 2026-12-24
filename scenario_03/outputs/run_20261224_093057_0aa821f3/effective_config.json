@@ -1,0 +1,10 @@
+{
+  "target_label": 1,
+  "seed": 40,
+  "max_steps": 200,
+  "filling_max_queries": 1000,
+  "model_path": "D:\\RL_Boundary\\scenario_03\\assets\\models\\dqn_best.pt",
+  "decision_space_path": "D:\\RL_Boundary\\scenario_03\\data\\proxy\\decision_space.csv",
+  "decision_space_config_path": "D:\\RL_Boundary\\scenario_03\\assets\\configs\\decision_space_config.json",
+  "source_search_config": "D:\\RL_Boundary\\scenario_03\\assets\\configs\\search_config.json"
+}

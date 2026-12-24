@@ -1,0 +1,7 @@
+{
+  "target_label": 0,
+  "max_queries": 100,
+  "max_iterations": 1000,
+  "seed_id": "boundary_target_1"
+}
+

@@ -1,0 +1,327 @@
+{
+  "target_label": 0,
+  "seed_count": 1,
+  "seed_id": "boundary_target_seed",
+  "critical_states": [
+    [
+      16,
+      10,
+      26
+    ],
+    [
+      15,
+      10,
+      26
+    ],
+    [
+      17,
+      10,
+      26
+    ],
+    [
+      16,
+      9,
+      26
+    ],
+    [
+      16,
+      10,
+      25
+    ],
+    [
+      16,
+      10,
+      27
+    ],
+    [
+      14,
+      10,
+      26
+    ],
+    [
+      15,
+      9,
+      26
+    ],
+    [
+      15,
+      10,
+      25
+    ],
+    [
+      15,
+      10,
+      27
+    ],
+    [
+      18,
+      10,
+      26
+    ],
+    [
+      17,
+      9,
+      26
+    ],
+    [
+      17,
+      10,
+      25
+    ],
+    [
+      17,
+      10,
+      27
+    ],
+    [
+      16,
+      8,
+      26
+    ],
+    [
+      16,
+      9,
+      25
+    ],
+    [
+      16,
+      9,
+      27
+    ],
+    [
+      16,
+      10,
+      24
+    ],
+    [
+      16,
+      11,
+      27
+    ],
+    [
+      16,
+      10,
+      28
+    ]
+  ],
+  "critical_scene_count": 20,
+  "visited_count": 24,
+  "unique_queried_states": 24,
+  "new_query_count": 20,
+  "reused_query_count": 4,
+  "invalid_count": 0,
+  "skipped_count": 13,
+  "budget_reached": true,
+  "history": [
+    {
+      "state": [
+        15,
+        10,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        10,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        9,
+        26
+      ],
+      "label": 0,
+      "source": "reuse"
+    },
+    {
+      "state": [
+        16,
+        11,
+        26
+      ],
+      "label": 1,
+      "source": "reuse"
+    },
+    {
+      "state": [
+        16,
+        10,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        10,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        14,
+        10,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        9,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        11,
+        26
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        10,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        15,
+        10,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        18,
+        10,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        9,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        11,
+        26
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        10,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        17,
+        10,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        8,
+        26
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        9,
+        25
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        9,
+        27
+      ],
+      "label": 0,
+      "source": "reuse"
+    },
+    {
+      "state": [
+        16,
+        11,
+        25
+      ],
+      "label": 1,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        10,
+        24
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        11,
+        27
+      ],
+      "label": 0,
+      "source": "query"
+    },
+    {
+      "state": [
+        16,
+        10,
+        28
+      ],
+      "label": 0,
+      "source": "query"
+    }
+  ],
+  "boundary_search_result_path": "D:\\RL_Boundary\\scenario_03\\outputs\\run_20261223_161757_e9b738ea\\boundary_search.json",
+  "critical_scenarios_path": "D:\\RL_Boundary\\scenario_03\\outputs\\run_20261223_161757_e9b738ea\\filling\\critical_scenarios.csv",
+  "report_path": "D:\\RL_Boundary\\scenario_03\\outputs\\run_20261223_161757_e9b738ea\\filling\\seed_filling_report.json"
+}

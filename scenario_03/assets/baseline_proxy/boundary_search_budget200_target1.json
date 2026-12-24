@@ -1,0 +1,144 @@
+{
+  "target_label": 1,
+  "success": true,
+  "steps": 2,
+  "unique_queried_states": 4,
+  "query_count": 4,
+  "start_state": {
+    "state_index": [
+      22,
+      16,
+      12
+    ],
+    "point_ids": [
+      "P23",
+      "P17",
+      "P13"
+    ],
+    "coordinates": [
+      102.86307482,
+      24.60791669,
+      102.86899968,
+      24.60791669,
+      102.86899977,
+      24.61152787
+    ],
+    "label": 1
+  },
+  "boundary_pair": {
+    "target_side": {
+      "state_index": [
+        22,
+        16,
+        10
+      ],
+      "point_ids": [
+        "P23",
+        "P17",
+        "P11"
+      ],
+      "coordinates": [
+        102.86307482,
+        24.60791669,
+        102.86899968,
+        24.60791669,
+        102.86899981,
+        24.61333346
+      ],
+      "label": 1
+    },
+    "opposite_side": {
+      "state_index": [
+        22,
+        16,
+        9
+      ],
+      "point_ids": [
+        "P23",
+        "P17",
+        "P10"
+      ],
+      "coordinates": [
+        102.86307482,
+        24.60791669,
+        102.86899968,
+        24.60791669,
+        102.86899983,
+        24.61423625
+      ],
+      "label": 0
+    },
+    "labels": [
+      1,
+      0
+    ]
+  },
+  "trajectory": [
+    {
+      "state_index": [
+        22,
+        16,
+        12
+      ],
+      "point_ids": [
+        "P23",
+        "P17",
+        "P13"
+      ],
+      "coordinates": [
+        102.86307482,
+        24.60791669,
+        102.86899968,
+        24.60791669,
+        102.86899977,
+        24.61152787
+      ],
+      "label": 1
+    },
+    {
+      "state_index": [
+        22,
+        16,
+        11
+      ],
+      "point_ids": [
+        "P23",
+        "P17",
+        "P12"
+      ],
+      "coordinates": [
+        102.86307482,
+        24.60791669,
+        102.86899968,
+        24.60791669,
+        102.86899979,
+        24.61243066
+      ],
+      "label": 1
+    },
+    {
+      "state_index": [
+        22,
+        16,
+        10
+      ],
+      "point_ids": [
+        "P23",
+        "P17",
+        "P11"
+      ],
+      "coordinates": [
+        102.86307482,
+        24.60791669,
+        102.86899968,
+        24.60791669,
+        102.86899981,
+        24.61333346
+      ],
+      "label": 1
+    }
+  ],
+  "illegal_action_attempts": 0,
+  "masked_action_count": 0,
+  "model_path": "D:\\RL_Boundary\\scenario_03\\assets\\baseline_proxy\\dqn_best.pt"
+}

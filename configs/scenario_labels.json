@@ -1,0 +1,45 @@
+{
+  "scenarios": {
+    "1": {
+      "name": "场景1",
+      "title": "强化学习与种子优化",
+      "variables": {
+        "a": "释放时间",
+        "b": "速度"
+      }
+    },
+    "2": {
+      "name": "场景2",
+      "title": "二维强化学习与种子填充优化",
+      "variables": {
+        "x": "经度",
+        "y": "纬度"
+      }
+    },
+    "3": {
+      "name": "场景3",
+      "title": "六维强化学习与种子填充优化",
+      "entities": {
+        "searcher": "搜索者"
+      }
+    },
+    "4": {
+      "name": "场景4",
+      "title": "五维强化学习与种子填充优化",
+      "entities": {
+        "source": "声源",
+        "waypoint": "航路点",
+        "decoy": "诱饵",
+        "searcher": "搜索者"
+      },
+      "variables": {
+        "source_level": "声源级",
+        "source_speed": "声源速度",
+        "source_longitude": "声源经度",
+        "source_latitude": "声源纬度",
+        "waypoint_longitude": "航路点经度",
+        "waypoint_latitude": "航路点纬度"
+      }
+    }
+  }
+}

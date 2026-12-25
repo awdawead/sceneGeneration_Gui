@@ -67,6 +67,7 @@ class ProcessView(QFrame):
         self.recommendation.setWordWrap(True)
         self.recommendation.setMinimumHeight(42)
         self.recommendation.setVisible(not trajectory)
+        self.recommendation_rectangles = []
         layout.addWidget(self.recommendation)
 
     def set_truth(self, dataset, grid):
@@ -84,10 +85,12 @@ class ProcessView(QFrame):
         self.distribution.setText(f"失败场景个数：{zeros}    ·    成功场景个数：{ones}    ·    成功率：{ratio}"
                                   + (f"    ·    无数据：{missing}" if missing else ""))
         self.recommendation.setText("场景布放建议：等待搜索结束后，根据本次搜索结果生成。")
+        self.recommendation_rectangles = []
 
     def set_search_recommendation(self, results, grid, *, finished=False):
         """Recommend only rectangles confirmed by this experiment's queries."""
         if not finished:
+            self.recommendation_rectangles = []
             self.recommendation.setText("场景布放建议：等待搜索结束后，根据本次搜索结果生成。")
             return
         observed = {(point.a, point.b): point.target_value for point in results
@@ -104,9 +107,14 @@ class ProcessView(QFrame):
                     for a, b in successful_points
                     if (a, b) in coordinates}
         rectangles = strict_rectangles(positive)
+        self.recommendation_rectangles = [
+            (grid.axis_a[r['row_min']], grid.axis_a[r['row_max']],
+             grid.axis_b[r['col_min']], grid.axis_b[r['col_max']])
+            for r in rectangles
+        ]
         if not rectangles:
             return "场景布放建议：本次搜索尚未形成全部为关键场景的二维内接矩形。"
-        suggestions = ["场景布放建议（仅依据本次搜索实际评估结果）："]
+        suggestions = ["场景布放建议："]
         for index, rectangle in enumerate(rectangles, 1):
             a_min = grid.axis_a[rectangle["row_min"]]
             a_max = grid.axis_a[rectangle["row_max"]]
@@ -114,9 +122,9 @@ class ProcessView(QFrame):
             b_max = grid.axis_b[rectangle["col_max"]]
             unit = self.canvas.speed_unit
             suggestions.append(
-                f"{index}. 建议布放{variable_label(1, 'b', '速度')}为 {full_precision(b_min)}～{full_precision(b_max)} {unit}，"
-                f"{variable_label(1, 'a', '释放时间')}为 {full_precision(a_min)}～{full_precision(a_max)} s 的内接矩形区域 "
-                f"（{rectangle['area']} 个离散网格点，全部为关键场景，结果1；不含未评估的连续取值）"
+                f"{index}. {variable_label(1, 'b', '速度')}：{full_precision(b_min)}～{full_precision(b_max)} {unit}；"
+                f"{variable_label(1, 'a', '释放时间')}：{full_precision(a_min)}～{full_precision(a_max)} s；"
+                f"场景数：{rectangle['area']}"
             )
         return "\n".join(suggestions)
 

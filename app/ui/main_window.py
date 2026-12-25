@@ -542,6 +542,7 @@ class MainWindow(QMainWindow):
             plot.set_bounds(config.a_min, config.a_max, config.b_min, config.b_max)
             plot.set_grid(grid)
         self.truth_view.set_truth(self.controller.scenario.dataset, grid)
+        self._sync_search_recommendation(self.controller.snapshot)
         self._update_search_metrics(self.controller.snapshot, max(0, self.search_view.progress.value()))
         self.query_a.setRange(config.a_min, config.a_max)
         self.query_a.setSingleStep(config.a_step)
@@ -552,6 +553,17 @@ class MainWindow(QMainWindow):
         self._update_limit_info()
         if not self.controller.snapshot.filling_results:
             self.search_view.set_limit(self.controller.config)
+
+    def _sync_search_recommendation(self, snapshot):
+        self.truth_view.set_search_recommendation(
+            [*snapshot.seed_results, *snapshot.filling_results],
+            self.controller.scenario.decision_grid,
+            finished=(snapshot.state in (RunState.COMPLETED, RunState.STOPPED)
+                      and bool(snapshot.metadata.get("optimization_executed"))),
+        )
+        self.search_view.canvas.set_recommendation_regions(
+            self.truth_view.recommendation_rectangles
+        )
 
     def _apply_grid(self):
         if self.controller.busy or self.controller.current_id != 1:
@@ -759,12 +771,7 @@ class MainWindow(QMainWindow):
                 self.search_view.run_limits = None
             calls = self.search_view.set_search(snapshot.seed_results, snapshot.filling_results,
                                                 self.controller.config)
-            self.truth_view.set_search_recommendation(
-                [*snapshot.seed_results, *snapshot.filling_results],
-                self.controller.scenario.decision_grid,
-                finished=(snapshot.state in (RunState.COMPLETED, RunState.STOPPED)
-                          and bool(snapshot.metadata.get("optimization_executed"))),
-            )
+            self._sync_search_recommendation(snapshot)
             self._update_search_metrics(snapshot, calls)
         self.table_model.set_rows(snapshot.results)
         self.seed_model.set_rows(effective_initials(snapshot.seeds, self.controller.config.evaluation_mode), snapshot.results)

@@ -22,6 +22,7 @@ class GridPlot(QWidget):
         self.static_regions = []
         self.result_highlights = []
         self.result_regions = []
+        self.recommendation_rectangles = []
         self.physical_aspect = False
         self.result_legend = False
         self.result_legend_entries = []
@@ -69,6 +70,7 @@ class GridPlot(QWidget):
         self.clear()
 
     def clear(self):
+        self.recommendation_rectangles = []
         self.layer = self.base.copy()
         self.path = []
         self.labels = {}
@@ -202,6 +204,12 @@ class GridPlot(QWidget):
             QRectF(8, 3, self.width() - 16, 22), Qt.AlignmentFlag.AlignLeft, self.titles[1]
         )
         painter.drawText(QRectF(r.left(), r.bottom() + 23, r.width(), 22), center, self.titles[0])
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(QColor("#b7e3db"), 1.5, Qt.PenStyle.DashLine))
+        for number, rectangle in enumerate(self.recommendation_rectangles, 1):
+            box = QRectF(self.center((rectangle['row_min'], rectangle['col_max'])),
+                         self.center((rectangle['row_max'], rectangle['col_min']))).normalized()
+            painter.drawRect(box)
         if self.result_regions:
             cell_w = r.width() / self.nx
             cell_h = r.height() / self.ny

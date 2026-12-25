@@ -1,7 +1,9 @@
 """Compact two-dimensional position view for the three-searcher scenario."""
 
+import math
+
 from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPen
+from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPen, QPolygonF
 from PyQt6.QtWidgets import QWidget
 
 
@@ -382,20 +384,6 @@ class DecisionSlicePlot(QWidget):
             painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(color)
             painter.drawEllipse(self._map(point, rect), 5 if self.truth else 4, 5 if self.truth else 4)
 
-        if export_style and self.mark_fixed:
-            for searcher, index in enumerate(self.fixed_state):
-                if searcher == self.display_searcher:
-                    continue
-                point = self._map(self.domain.positions[index], rect)
-                painter.setBrush(Qt.BrushStyle.NoBrush)
-                painter.setPen(QPen(self.COLORS[searcher], 2))
-                painter.drawEllipse(point, 10, 10)
-                painter.drawLine(point + QPointF(-7, -7), point + QPointF(7, 7))
-                painter.drawLine(point + QPointF(-7, 7), point + QPointF(7, -7))
-                painter.setPen(self.COLORS[searcher])
-                painter.drawText(point + QPointF(12, -32 - searcher * 20),
-                                 f"固定 UUV{searcher + 1}：{self.domain.positions[index]['point_id']}")
-
         if not only_critical_zero and not self.truth and self.search_state is not None and self.in_slice(self.search_state):
             current = self.search_state[self.display_searcher]
             p = self._map(self.domain.positions[current], rect)
@@ -418,6 +406,32 @@ class DecisionSlicePlot(QWidget):
             dy = 9 if p.y() <= rect.top()+1 else -25 if p.y() >= rect.bottom()-1 else -9
             painter.drawText(QRectF(p.x()+dx, p.y()+dy, 32, 18),
                              Qt.AlignmentFlag.AlignCenter, point["point_id"])
+
+        # Draw fixed searchers last so stars remain visible over points/labels.
+        if not export_style or self.mark_fixed:
+            for searcher, index in enumerate(self.fixed_state):
+                if searcher == self.display_searcher:
+                    continue
+                point = self._map(self.domain.positions[index], rect)
+                vertices = []
+                for corner in range(10):
+                    angle = -math.pi / 2 + corner * math.pi / 5
+                    radius = 11 if corner % 2 == 0 else 4.5
+                    vertices.append(point + QPointF(radius * math.cos(angle), radius * math.sin(angle)))
+                painter.setPen(QPen(QColor("#e8f6ff"), 1))
+                painter.setBrush(self.COLORS[searcher])
+                painter.drawPolygon(QPolygonF(vertices))
+                text = f"固定 UUV{searcher + 1}：{self.domain.positions[index]['point_id']}"
+                label_width = painter.fontMetrics().horizontalAdvance(text) + 12
+                x = max(rect.left() + 3, min(point.x() + 14, rect.right() - label_width - 3))
+                y = max(rect.top() + 5, point.y() - 30 - searcher * 22)
+                box = QRectF(x, y, label_width, 20)
+                painter.setPen(QPen(self.COLORS[searcher], 0.7))
+                painter.setBrush(QColor("#061b2b"))
+                painter.drawRoundedRect(box, 3, 3)
+                painter.drawLine(point, box.bottomLeft())
+                painter.setPen(self.COLORS[searcher])
+                painter.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
 
         if not export_style:
             return

@@ -386,6 +386,7 @@ class ScenarioTwoPage(QWidget):
         plot.origin = self.plot.origin
         plot.show_last = self.plot.show_last
         plot.target = self.plot.target
+        plot.recommendation_rectangles = list(self.plot.recommendation_rectangles)
         return self._save_hidden_plot(plot, path)
 
     def _save_hidden_plot(self, plot, path):
@@ -782,26 +783,33 @@ class ScenarioTwoPage(QWidget):
 
     def _recommendation_text(self):
         """Use only this experiment's discovered targets, never truth labels."""
+        self.recommendation_rectangles = []
         if not getattr(self, "recommendation_ready", False):
             return "场景布放建议：等待搜索结束后，根据本次搜索结果生成。"
         target = self.target.currentIndex()
         positive = {tuple(event["index"]) for event in self.found.values()
                     if event["binary_result"] == target}
         rectangles = strict_rectangles(positive)
+        self.recommendation_rectangles = rectangles
         if not rectangles:
             return "场景布放建议：本次搜索尚未形成全部为关键场景的二维内接矩形。"
-        suggestions = ["场景布放建议（仅依据本次搜索实际评估结果）："]
+        suggestions = ["场景布放建议："]
         for number, rectangle in enumerate(rectangles, 1):
             lon_min = self.d.display_axes[0][rectangle["row_min"]]
             lon_max = self.d.display_axes[0][rectangle["row_max"]]
             lat_min = self.d.display_axes[1][rectangle["col_min"]]
             lat_max = self.d.display_axes[1][rectangle["col_max"]]
             suggestions.append(
-                f"{number}. 建议布放经度为 {full_precision(lon_min)}～{full_precision(lon_max)}°，"
-                f"纬度为 {full_precision(lat_min)}～{full_precision(lat_max)}° 的内接矩形区域 "
-                f"（{rectangle['area']} 个离散网格点，全部为关键场景，结果{target}；不含未评估的连续取值）"
+                f"{number}. 经度：{full_precision(lon_min)}～{full_precision(lon_max)}°；"
+                f"纬度：{full_precision(lat_min)}～{full_precision(lat_max)}°；"
+                f"场景数：{rectangle['area']}"
             )
         return "\n".join(suggestions)
+
+    def _update_recommendation(self):
+        self.recommendation.setText(self._recommendation_text())
+        self.plot.recommendation_rectangles = list(self.recommendation_rectangles)
+        self.plot.update()
 
     def _clear_results(self):
         self.recommendation_ready = False
@@ -815,7 +823,7 @@ class ScenarioTwoPage(QWidget):
             f"成功场景个数：{info['label_1_nodes']}　·　"
             f"成功率：{pct(info['label_1_nodes'], n)}"
         )
-        self.recommendation.setText(self._recommendation_text())
+        self._update_recommendation()
         self.trials.clear()
         for entry, axis, i in zip(self.inputs, self.d.display_axes, self.d.valid[0]):
             entry.setText(str(axis[i]))
@@ -843,7 +851,7 @@ class ScenarioTwoPage(QWidget):
         self.plot.clear()
         self.push(self.rl)
         self.mark()
-        self.recommendation.setText(self._recommendation_text())
+        self._update_recommendation()
 
     def mark(self):
         self.seeds.clear()
@@ -1072,7 +1080,7 @@ class ScenarioTwoPage(QWidget):
             self.mode in ("full", "fill") and not worker.error
             and not worker.stopping and self.boundary is not None
         )
-        self.recommendation.setText(self._recommendation_text())
+        self._update_recommendation()
         if completed_full_run:
             try:
                 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

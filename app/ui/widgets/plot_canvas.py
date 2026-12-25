@@ -19,6 +19,7 @@ class PlotCanvas(QWidget):
         self.seeds: list[object] = []
         self.results: list[object] = []
         self.filling = []
+        self.recommendation_regions = []
         self.truth_layers = ([], [])
         self.decision_grid = None
         self._grid_cache = None
@@ -42,6 +43,10 @@ class PlotCanvas(QWidget):
     def set_truth_layers(self, layers):
         self.truth_layers = layers
         self._grid_cache_key = None
+        self.update()
+
+    def set_recommendation_regions(self, regions):
+        self.recommendation_regions = list(regions)
         self.update()
 
     def save_truth_validation_png(self, path, points, *, only_success=False):
@@ -173,6 +178,12 @@ class PlotCanvas(QWidget):
                     painter.drawEllipse(center, 11, 11)
         else:
             self._draw_scatter(painter, left, top, width, height)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(QColor("#b7e3db"), 1.5, Qt.PenStyle.DashLine))
+        for number, (a_min, a_max, b_min, b_max) in enumerate(self.recommendation_regions, 1):
+            rect = QRectF(self._map(a_min, b_max, left, top, width, height),
+                          self._map(a_max, b_min, left, top, width, height)).normalized()
+            painter.drawRect(rect)
 
     @staticmethod
     def _segment_style(point):

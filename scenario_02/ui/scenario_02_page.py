@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QSignalBlocker, QSize, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QCursor
+from PyQt6.QtGui import QColor, QCursor, QImage
 from PyQt6.QtWidgets import (
     QWidget,
     QFrame,
@@ -386,14 +386,19 @@ class ScenarioTwoPage(QWidget):
         plot.origin = self.plot.origin
         plot.show_last = self.plot.show_last
         plot.target = self.plot.target
-        plot.resize(*self._export_plot_size(plot))
-        plot.ensurePolished()
-        plot.show()
-        plot.repaint()
-        image = plot.grab()
-        plot.close()
-        plot.deleteLater()
-        return image.save(str(path))
+        return self._save_hidden_plot(plot, path)
+
+    def _save_hidden_plot(self, plot, path):
+        """Render a hidden widget to an image without opening a native window."""
+        try:
+            plot.resize(*self._export_plot_size(plot))
+            plot.ensurePolished()
+            image = QImage(plot.size(), QImage.Format.Format_ARGB32)
+            image.fill(QColor("#061a2b"))
+            plot.render(image)
+            return image.save(str(path))
+        finally:
+            plot.deleteLater()
 
     @property
     def busy(self):
@@ -1132,14 +1137,7 @@ class ScenarioTwoPage(QWidget):
 
     def _save_result_preview_image(self, path):
         plot, _ = self._result_plot()
-        plot.resize(*self._export_plot_size(plot))
-        plot.ensurePolished()
-        plot.show()
-        plot.repaint()
-        image = plot.grab()
-        plot.close()
-        plot.deleteLater()
-        return image.save(str(path))
+        return self._save_hidden_plot(plot, path)
 
     def _save_key_scene_validation_image(self, path):
         from types import SimpleNamespace

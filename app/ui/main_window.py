@@ -759,6 +759,12 @@ class MainWindow(QMainWindow):
                 self.search_view.run_limits = None
             calls = self.search_view.set_search(snapshot.seed_results, snapshot.filling_results,
                                                 self.controller.config)
+            self.truth_view.set_search_recommendation(
+                [*snapshot.seed_results, *snapshot.filling_results],
+                self.controller.scenario.decision_grid,
+                finished=(snapshot.state in (RunState.COMPLETED, RunState.STOPPED)
+                          and bool(snapshot.metadata.get("optimization_executed"))),
+            )
             self._update_search_metrics(snapshot, calls)
         self.table_model.set_rows(snapshot.results)
         self.seed_model.set_rows(effective_initials(snapshot.seeds, self.controller.config.evaluation_mode), snapshot.results)

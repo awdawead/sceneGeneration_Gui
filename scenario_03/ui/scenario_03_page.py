@@ -304,6 +304,11 @@ class ScenarioThreePage(QWidget):
         self.locate_button.clicked.connect(self._locate_latest)
         self.full_header_button.clicked.connect(self.start_button.click)
         heading.layout().addWidget(self.locate_button)
+        self.save_slice_button = QPushButton("保存当前关键场景切片")
+        self.save_slice_button.setEnabled(False)
+        self.save_slice_button.setToolTip("完整实验运行结束后可保存当前切片")
+        self.save_slice_button.clicked.connect(self._save_current_critical_slice)
+        heading.layout().addWidget(self.save_slice_button)
         search_layout.addWidget(heading)
         self.search_plot = DecisionSlicePlot(self.domain)
         self.search_plot.point_clicked.connect(lambda index: self._show_slice_point(index, self.search_plot))
@@ -385,7 +390,7 @@ class ScenarioThreePage(QWidget):
         )
         panel = ParameterPanel(
             VARIABLE_NAMES, self.applied_ranges, settings,
-            int(self.search_config.get("target_label", 0)),
+            int(self.search_config.get("target_label", 1)),
             on_edit=self._update_controls, on_apply=self.apply_domain,
             on_target=self._target_changed,
             hint="经纬度按已有位置配对。间隔为0时保留范围内所有位置。",
@@ -421,6 +426,9 @@ class ScenarioThreePage(QWidget):
         for widget in (self.start_button, self.full_header_button, self.seed_button, self.trial_button, *self.single_boxes):
             widget.setEnabled(ready)
         self.fill_button.setEnabled(ready and self.cached_boundary is not None)
+        self.save_slice_button.setEnabled(
+            ready and getattr(self, "full_experiment_completed", False)
+        )
         counts = " × ".join(str(len(axis)) for axis in self.domain.position_indices)
         self.domain_title.setText(
             "取值域尚未应用，请点击“应用取值域”。" if pending else
@@ -452,6 +460,13 @@ class ScenarioThreePage(QWidget):
             for view in (self.truth_plot, self.search_plot, self.point_details):
                 view.domain = domain
         self.visual_state = list(domain.valid_states[0])
+        preferred = {str(point["point_id"]).upper(): index
+                     for index, point in enumerate(domain.positions)}
+        first, second = preferred.get("P19"), preferred.get("P20")
+        default_slice = next((state for state in domain.valid_states
+                              if state[0] == first and state[1] == second), None)
+        if default_slice is not None:
+            self.visual_state = list(default_slice)
         for index, allowed in enumerate(domain.position_indices):
             for combo in (self.fixed_combos[index], self.single_boxes[index]):
                 combo.blockSignals(True)
@@ -523,6 +538,8 @@ class ScenarioThreePage(QWidget):
         return table
 
     def _reset_view(self):
+        self.full_experiment_completed = False
+        self.save_slice_button.setEnabled(False)
         self.run_dir = None
         self._invalidate_seed()
         self.export_button.setEnabled(False)
@@ -581,6 +598,37 @@ class ScenarioThreePage(QWidget):
             f"{'成功率' if target else '失败率'} {ratio}"
         )
         self._update_progress()
+
+    def _save_current_critical_slice(self):
+        """Save discoveries matching this experiment's target and fixed UUVs."""
+        if self.busy or not getattr(self, "full_experiment_completed", False):
+            return
+        if not hasattr(self, "search_plot"):
+            return
+        if self.run_dir is not None:
+            output_dir = self.run_dir
+        else:
+            output_dir = ROOT / "outputs" / "manual_slices"
+            output_dir.mkdir(parents=True, exist_ok=True)
+        display_id = self.domain.positions[self.visual_state[self.visual_searcher]]["point_id"]
+        fixed_ids = [
+            self.domain.positions[self.visual_state[index]]["point_id"]
+            for index in range(3) if index != self.visual_searcher
+        ]
+        filename = (
+            f"critical_slice_UUV{self.visual_searcher + 1}_{display_id}_"
+            f"fixed_{'_'.join(fixed_ids)}.png"
+        )
+        path = output_dir / filename
+        self.search_plot.set_slice(self.visual_searcher, tuple(self.visual_state))
+        target = self.target_label
+        count = sum(label == target and self.search_plot.in_slice(state)
+                    for state, label in self.search_plot.observed.items())
+        if self.search_plot.save_png(path, mark_fixed=True, only_critical_zero=True,
+                                     critical_label=target, export_style=True):
+            self.log_page.append(f"已保存当前搜索结果关键场景切片（结果{target}，共{count}个）：{path}")
+        else:
+            self.log_page.append("当前关键场景切片保存失败，请检查输出目录。")
 
     def _update_progress(self):
         if not hasattr(self, "progress"):
@@ -675,6 +723,7 @@ class ScenarioThreePage(QWidget):
         if mode == "fill" and not previous:
             return
         self._reset_view()
+        self.run_mode = mode
         self.pause_button.setEnabled(True)
         self.target_label = self.target_combo.currentData()
         self.run_limit = self.steps_spin.value() + 1
@@ -789,8 +838,27 @@ class ScenarioThreePage(QWidget):
         self.export_button.setEnabled(True)
         self._update_progress()
         self.search_plot.update()
-        if not self.search_plot.save_png(self.run_dir / "scenario_03_result.png"):
+        if not self.search_plot.save_png(self.run_dir / "scenario_03_result.png",
+                                         mark_fixed=False, export_style=False):
             self.log_page.append("结果图保存失败，请检查输出目录。")
+        try:
+            # The exported reference image always uses the requested fixed
+            # arrangement, independent of the RL searcher's final state.
+            uuv_ids = ("P22", "P20", "P21")
+            uuv_state = self.full_domain.state_from_position_ids(uuv_ids)
+            uuv_plot = DecisionSlicePlot(self.full_domain, truth=True)
+            saved = uuv_plot.save_uuv_positions_png(
+                self.run_dir / "uuv_positions_P22_P20_P21.png", uuv_state
+            )
+            uuv_plot.deleteLater()
+            if not saved:
+                self.log_page.append("UUV位置图保存失败，请检查输出目录。")
+        except (KeyError, ValueError, OSError) as exc:
+            self.log_page.append(f"UUV位置图保存失败：{exc}")
+        self.full_experiment_completed = (
+            getattr(self, "run_mode", None) == "full"
+            and not self.worker.stop_requested.is_set()
+        )
 
     def _show_trajectory(self, boundary):
         self.process_table.setRowCount(0)
@@ -873,6 +941,8 @@ class ScenarioThreePage(QWidget):
         self.point_dialog.raise_()
 
     def _on_failed(self, message):
+        self.full_experiment_completed = False
+        self.save_slice_button.setEnabled(False)
         self.status.setText("运行失败")
         self.log_page.append(f"运行失败：{message}")
 

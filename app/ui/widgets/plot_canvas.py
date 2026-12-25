@@ -4,7 +4,7 @@ import math
 from collections import defaultdict
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import QColor, QPainter, QPen, QBrush, QPolygonF, QPixmap
+from PyQt6.QtGui import QColor, QPainter, QPen, QBrush, QPolygonF, QPixmap, QImage, QFont
 from PyQt6.QtWidgets import QToolTip, QWidget
 from app.services.scenario_labels import variable_label
 
@@ -43,6 +43,68 @@ class PlotCanvas(QWidget):
         self.truth_layers = layers
         self._grid_cache_key = None
         self.update()
+
+    def save_truth_validation_png(self, path, points, *, only_success=False):
+        """Save the full truth grid with selected validation points highlighted."""
+        x_span = max(1e-12, self.a_max - self.a_min)
+        y_span = max(1e-12, self.b_max - self.b_min)
+        plot_width = 1100
+        plot_height = max(360, round(plot_width * y_span / x_span))
+        width, height = plot_width + 120, plot_height + 100
+        image = QImage(width, height, QImage.Format.Format_ARGB32)
+        image.fill(QColor("#061a2b"))
+        painter = QPainter(image)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        left, top = 65, 28
+        rect = QRectF(left, top, plot_width, plot_height)
+        painter.setPen(QPen(QColor("#24536a"), 1))
+        painter.setBrush(QColor("#08283b"))
+        painter.drawRect(rect)
+        painter.setFont(QFont("Microsoft YaHei", 11))
+        painter.setPen(QColor("#90e6fa"))
+        painter.drawText(QRectF(8, 3, width - 16, 22), Qt.AlignmentFlag.AlignLeft,
+                         "场景1 · 关键场景验证图")
+
+        def mapped(a, b):
+            return QPointF(rect.left() + (a - self.a_min) / x_span * rect.width(),
+                           rect.bottom() - (b - self.b_min) / y_span * rect.height())
+
+        painter.setPen(QPen(QColor("#1b3c53"), 1))
+        for step in range(5):
+            x = rect.left() + rect.width() * step / 4
+            y = rect.top() + rect.height() * step / 4
+            painter.drawLine(QPointF(x, rect.top()), QPointF(x, rect.bottom()))
+            painter.drawLine(QPointF(rect.left(), y), QPointF(rect.right(), y))
+        painter.setPen(QColor("#9bd7ee"))
+        painter.drawText(QRectF(rect.left(), rect.bottom() + 5, rect.width(), 22),
+                         Qt.AlignmentFlag.AlignCenter, "释放时间 (s)")
+        painter.drawText(QRectF(2, rect.top() - 2, 58, 22), Qt.AlignmentFlag.AlignRight,
+                         f"速度 ({self.speed_unit})")
+
+        layers = ((QColor("#f14b9a"), self.truth_layers[1]),) if only_success else (
+            (QColor("#347fdf"), self.truth_layers[0]),
+            (QColor("#f14b9a"), self.truth_layers[1]),
+        )
+        for color, values in layers:
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(color)
+            for a, b in values:
+                painter.drawEllipse(mapped(a, b), 4, 4)
+
+        painter.setFont(QFont("Microsoft YaHei", 10))
+        for a, b, label in points:
+            if not (self.a_min <= a <= self.a_max and self.b_min <= b <= self.b_max):
+                continue
+            center = mapped(a, b)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(QPen(QColor("#ffe066"), 3))
+            painter.drawEllipse(center, 10, 10)
+            painter.drawLine(center + QPointF(-7, -7), center + QPointF(7, 7))
+            painter.drawLine(center + QPointF(-7, 7), center + QPointF(7, -7))
+            painter.setPen(QColor("#fff1a8"))
+            painter.drawText(center + QPointF(12, -9), label)
+        painter.end()
+        return image.save(str(path))
 
     def set_data(self, seeds: list[object], results: list[object], filling=()) -> None:
         self.seeds, self.results = seeds, results

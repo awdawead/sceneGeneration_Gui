@@ -6,6 +6,7 @@ from PyQt6.QtWidgets import QFrame, QLabel, QProgressBar, QHBoxLayout, QPushButt
 from .plot_canvas import PlotCanvas
 from .visuals import tech_icon
 from app.services.scenario_labels import variable_label
+from app.services.strict_regions import full_precision, strict_rectangles
 
 
 class ProcessView(QFrame):
@@ -82,43 +83,40 @@ class ProcessView(QFrame):
         ratio = f"{ones / (zeros + ones):.2%}" if zeros + ones else "—"
         self.distribution.setText(f"失败场景个数：{zeros}    ·    成功场景个数：{ones}    ·    成功率：{ratio}"
                                   + (f"    ·    无数据：{missing}" if missing else ""))
-        self.recommendation.setText(self._recommendation_text(layers[1], grid))
+        self.recommendation.setText("场景布放建议：等待搜索结束后，根据本次搜索结果生成。")
+
+    def set_search_recommendation(self, results, grid, *, finished=False):
+        """Recommend only rectangles confirmed by this experiment's queries."""
+        if not finished:
+            self.recommendation.setText("场景布放建议：等待搜索结束后，根据本次搜索结果生成。")
+            return
+        observed = {(point.a, point.b): point.target_value for point in results
+                    if point.stage in ("seed_selection", "seed_filling")}
+        points = [point for point, label in observed.items() if label == 1]
+        self.recommendation.setText(self._recommendation_text(points, grid))
 
     def _recommendation_text(self, successful_points, grid):
-        """Return up to two bounding-box suggestions for connected success areas."""
-        coordinates = {(round(a, 10), round(b, 10)): (row, col)
+        """Return inner rectangles using only the supplied search discoveries."""
+        coordinates = {(a, b): (row, col)
                        for row, a in enumerate(grid.axis_a)
                        for col, b in enumerate(grid.axis_b)}
-        positive = {coordinates[(round(a, 10), round(b, 10))]
+        positive = {coordinates[(a, b)]
                     for a, b in successful_points
-                    if (round(a, 10), round(b, 10)) in coordinates}
-        components = []
-        while positive:
-            seed = positive.pop()
-            component = {seed}
-            stack = [seed]
-            while stack:
-                row, col = stack.pop()
-                for neighbor in ((row - 1, col), (row + 1, col),
-                                 (row, col - 1), (row, col + 1)):
-                    if neighbor in positive:
-                        positive.remove(neighbor)
-                        component.add(neighbor)
-                        stack.append(neighbor)
-            components.append(component)
-        components.sort(key=len, reverse=True)
-        if not components:
-            return "场景布放建议：暂无连续成功区域。"
-        suggestions = ["场景布放建议："]
-        for index, component in enumerate(components[:2], 1):
-            rows = [row for row, _ in component]
-            cols = [col for _, col in component]
-            a_min, a_max = grid.axis_a[min(rows)], grid.axis_a[max(rows)]
-            b_min, b_max = grid.axis_b[min(cols)], grid.axis_b[max(cols)]
+                    if (a, b) in coordinates}
+        rectangles = strict_rectangles(positive)
+        if not rectangles:
+            return "场景布放建议：本次搜索尚未形成全部为关键场景的二维内接矩形。"
+        suggestions = ["场景布放建议（仅依据本次搜索实际评估结果）："]
+        for index, rectangle in enumerate(rectangles, 1):
+            a_min = grid.axis_a[rectangle["row_min"]]
+            a_max = grid.axis_a[rectangle["row_max"]]
+            b_min = grid.axis_b[rectangle["col_min"]]
+            b_max = grid.axis_b[rectangle["col_max"]]
             unit = self.canvas.speed_unit
             suggestions.append(
-                f"{index}. 建议布放{variable_label(1, 'b', '速度')}为 {b_min:g}～{b_max:g} {unit}，"
-                f"{variable_label(1, 'a', '释放时间')}为 {a_min:g}～{a_max:g} s 的区域（{len(component)} 个连续场景）"
+                f"{index}. 建议布放{variable_label(1, 'b', '速度')}为 {full_precision(b_min)}～{full_precision(b_max)} {unit}，"
+                f"{variable_label(1, 'a', '释放时间')}为 {full_precision(a_min)}～{full_precision(a_max)} s 的内接矩形区域 "
+                f"（{rectangle['area']} 个离散网格点，全部为关键场景，结果1；不含未评估的连续取值）"
             )
         return "\n".join(suggestions)
 

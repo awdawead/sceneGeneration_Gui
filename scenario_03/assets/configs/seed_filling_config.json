@@ -1,5 +1,5 @@
 {
-  "target_label": 0,
+  "target_label": 1,
   "max_queries": 100,
   "max_iterations": 1000,
   "gui": {

@@ -254,12 +254,12 @@ class GridPlot(QWidget):
                 point = self.center(state)
                 rx = float(radius) * r.width() / x_span if x_span else 0
                 ry = float(radius) * r.height() / y_span if y_span else 0
-                painter.setBrush(Qt.BrushStyle.NoBrush)
-                painter.setPen(QPen(QColor("#ffd166"), 2, Qt.PenStyle.DashLine))
-                painter.drawEllipse(point, rx, ry)
-                painter.setPen(QPen(QColor("#ffe7a3"), 2.5))
-                painter.drawLine(point + QPointF(-7, -7), point + QPointF(7, 7))
-                painter.drawLine(point + QPointF(-7, 7), point + QPointF(7, -7))
+                painter.setBrush(QColor("#ffd166"))
+                painter.setPen(QPen(QColor("#fff4bf"), 2))
+                painter.drawPolygon(QPolygonF((
+                    point + QPointF(0, -9), point + QPointF(9, 0),
+                    point + QPointF(0, 9), point + QPointF(-9, 0),
+                )))
                 painter.drawText(
                     QRectF(point.x() + 9, point.y() - 13, 160, 24),
                     label,

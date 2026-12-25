@@ -1,11 +1,12 @@
 """Independent scenario 2 view. No training or configuration writes."""
 
 import csv
+import math
 from datetime import datetime
 from pathlib import Path
 
 from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QSignalBlocker, QSize, Qt, pyqtSignal
-from PyQt6.QtGui import QCursor
+from PyQt6.QtGui import QColor, QCursor
 from PyQt6.QtWidgets import (
     QWidget,
     QFrame,
@@ -30,8 +31,9 @@ from PyQt6.QtWidgets import (
 
 from app.ui.widgets.visuals import section_heading, tech_icon
 from app.ui.widgets.experiment_log import ExperimentLog
+from app.services.strict_regions import full_precision, strict_rectangles
 from ..domain import CONFIG, FILL, ROOT, CallCounts, Domain, Oracle, read, save
-from .grid_plot import GridPlot
+from .grid_plot import BLOCKED, PINK, GridPlot
 from .worker import Worker
 
 OUTPUT_DIR = ROOT / "output"
@@ -178,7 +180,10 @@ class ScenarioTwoPage(QWidget):
             col.addWidget(plot, 1)
             plot.picked.connect(self.pick)
             footer = QWidget()
-            footer.setFixedHeight(112 if plot.truth else 87)
+            if plot.truth:
+                footer.setMinimumHeight(112)
+            else:
+                footer.setFixedHeight(87)
             col.addWidget(footer)
             foot = QVBoxLayout(footer)
             foot.setContentsMargins(0, 0, 0, 0)
@@ -333,7 +338,62 @@ class ScenarioTwoPage(QWidget):
         plot.set_result_regions(
             [(region, "") for region in self._critical_regions()]
         )
+        bait = self._bait_state()
+        if bait is not None:
+            plot.set_static_targets([(bait, "诱饵")])
         return plot, regions
+
+    def _bait_state(self):
+        """Return the nearest grid cell for the fixed bait coordinate."""
+        longitude, latitude = 102.85072183, 24.61813306
+        axes = self.d.display_axes
+        if not axes or not axes[0] or not axes[1]:
+            return None
+        state = (
+            min(range(len(axes[0])), key=lambda i: abs(axes[0][i] - longitude)),
+            min(range(len(axes[1])), key=lambda j: abs(axes[1][j] - latitude)),
+        )
+        if state in self.d.mask:
+            return state
+        # The fixed bait coordinate may not itself be a sampled grid node.
+        # Mark the nearest valid node so the exported task-area image still
+        # records the bait location without changing the experiment grid.
+        return min(
+            self.d.valid,
+            key=lambda item: (axes[0][item[0]] - longitude) ** 2
+            + (axes[1][item[1]] - latitude) ** 2,
+        ) if self.d.valid else None
+
+    def _export_plot_size(self, plot, width=1200):
+        """Size an off-screen plot using its physical axis aspect ratio."""
+        axes = plot.d.model_axes
+        x_span = abs(float(axes[0][-1]) - float(axes[0][0])) if axes[0] else 1.0
+        y_span = abs(float(axes[1][-1]) - float(axes[1][0])) if axes[1] else 1.0
+        plot_width = max(1, width - 95)
+        plot_height = max(300, round(plot_width * y_span / max(x_span, 1e-12)))
+        return width, plot_height + 78
+
+    def _save_search_image(self, path):
+        """Render the current search layer off-screen without changing the UI."""
+        plot = GridPlot(self.d)
+        plot.set_physical_aspect(True)
+        plot.layer = self.plot.layer.copy()
+        plot.path = list(self.plot.path)
+        plot.labels = dict(self.plot.labels)
+        plot.result_highlights = list(self.plot.result_highlights)
+        plot.pair = self.plot.pair
+        plot.last = self.plot.last
+        plot.origin = self.plot.origin
+        plot.show_last = self.plot.show_last
+        plot.target = self.plot.target
+        plot.resize(*self._export_plot_size(plot))
+        plot.ensurePolished()
+        plot.show()
+        plot.repaint()
+        image = plot.grab()
+        plot.close()
+        plot.deleteLater()
+        return image.save(str(path))
 
     @property
     def busy(self):
@@ -716,38 +776,30 @@ class ScenarioTwoPage(QWidget):
         self._clear_results()
 
     def _recommendation_text(self):
-        """Summarize up to two connected success regions in the truth grid."""
-        positive = {state for state, label in self.d._labels.items() if label == 1}
-        components = []
-        while positive:
-            seed = positive.pop()
-            component = {seed}
-            stack = [seed]
-            while stack:
-                row, col = stack.pop()
-                for neighbor in ((row - 1, col), (row + 1, col),
-                                 (row, col - 1), (row, col + 1)):
-                    if neighbor in positive:
-                        positive.remove(neighbor)
-                        component.add(neighbor)
-                        stack.append(neighbor)
-            components.append(component)
-        components.sort(key=len, reverse=True)
-        if not components:
-            return "场景布放建议：暂无连续成功区域。"
-        suggestions = ["场景布放建议："]
-        for number, component in enumerate(components[:2], 1):
-            rows = [row for row, _ in component]
-            cols = [col for _, col in component]
-            lon_min, lon_max = self.d.display_axes[0][min(rows)], self.d.display_axes[0][max(rows)]
-            lat_min, lat_max = self.d.display_axes[1][min(cols)], self.d.display_axes[1][max(cols)]
+        """Use only this experiment's discovered targets, never truth labels."""
+        if not getattr(self, "recommendation_ready", False):
+            return "场景布放建议：等待搜索结束后，根据本次搜索结果生成。"
+        target = self.target.currentIndex()
+        positive = {tuple(event["index"]) for event in self.found.values()
+                    if event["binary_result"] == target}
+        rectangles = strict_rectangles(positive)
+        if not rectangles:
+            return "场景布放建议：本次搜索尚未形成全部为关键场景的二维内接矩形。"
+        suggestions = ["场景布放建议（仅依据本次搜索实际评估结果）："]
+        for number, rectangle in enumerate(rectangles, 1):
+            lon_min = self.d.display_axes[0][rectangle["row_min"]]
+            lon_max = self.d.display_axes[0][rectangle["row_max"]]
+            lat_min = self.d.display_axes[1][rectangle["col_min"]]
+            lat_max = self.d.display_axes[1][rectangle["col_max"]]
             suggestions.append(
-                f"{number}. 建议布放经度为 {lon_min:g}～{lon_max:g}°，"
-                f"纬度为 {lat_min:g}～{lat_max:g}° 的区域（{len(component)} 个连续场景）"
+                f"{number}. 建议布放经度为 {full_precision(lon_min)}～{full_precision(lon_max)}°，"
+                f"纬度为 {full_precision(lat_min)}～{full_precision(lat_max)}° 的内接矩形区域 "
+                f"（{rectangle['area']} 个离散网格点，全部为关键场景，结果{target}；不含未评估的连续取值）"
             )
         return "\n".join(suggestions)
 
     def _clear_results(self):
+        self.recommendation_ready = False
         info = self.d.info
         n = len(self.d.valid)
         self.grid_summary.setText(
@@ -776,6 +828,7 @@ class ScenarioTwoPage(QWidget):
         self.state("空闲")
 
     def rebuild(self):
+        self.recommendation_ready = False
         self.counts = CallCounts()
         self.fills = []
         self.found = {}
@@ -785,6 +838,7 @@ class ScenarioTwoPage(QWidget):
         self.plot.clear()
         self.push(self.rl)
         self.mark()
+        self.recommendation.setText(self._recommendation_text())
 
     def mark(self):
         self.seeds.clear()
@@ -1009,6 +1063,11 @@ class ScenarioTwoPage(QWidget):
             if self.regions:
                 self.log_page.append(f"全局采样发现 {self.regions} 个与当时已知目标不相邻的新目标点")
             self.state("已完成")
+        self.recommendation_ready = (
+            self.mode in ("full", "fill") and not worker.error
+            and not worker.stopping and self.boundary is not None
+        )
+        self.recommendation.setText(self._recommendation_text())
         if completed_full_run:
             try:
                 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1056,18 +1115,24 @@ class ScenarioTwoPage(QWidget):
                 writer = csv.writer(f)
                 writer.writerow(model.headers)
                 writer.writerows(model.rows)
-        if not self.plot.grab().save(str(dest / "search.png")):
+        if not self._save_search_image(dest / "search.png"):
             raise OSError("保存搜索图失败")
         if not automatic and not self._save_result_preview_image(
             dest / "scenario_02_search_result.png"
         ):
             raise OSError("保存关键场景图失败")
+        if not automatic and not self._save_result_preview_image(dest / "scenario_02_bait.png"):
+            raise OSError("保存诱饵任务区域图失败")
+        if not self._save_key_scene_validation_image(
+            dest / "critical_scenes_only_bait.png"
+        ):
+            raise OSError("保存关键场景诱饵验证图失败")
         self.log_page.append(("已自动保存 " if automatic else "已导出结果 ") + str(dest))
         return dest
 
     def _save_result_preview_image(self, path):
         plot, _ = self._result_plot()
-        plot.resize(800, 760)
+        plot.resize(*self._export_plot_size(plot))
         plot.ensurePolished()
         plot.show()
         plot.repaint()
@@ -1075,6 +1140,40 @@ class ScenarioTwoPage(QWidget):
         plot.close()
         plot.deleteLater()
         return image.save(str(path))
+
+    def _save_key_scene_validation_image(self, path):
+        from types import SimpleNamespace
+        from app.services.export_service import _export_key_scene_validation_image
+
+        # Export only actual discoveries from this experiment, never truth labels.
+        states = {tuple(event["index"]) for event in self.found.values()
+                  if event.get("binary_result") == 0}
+        axes = self.d.display_axes
+        points = [SimpleNamespace(a=axes[0][i], b=axes[1][j])
+                  for i, j in sorted(states)]
+        from ..data_conversion.simulation_grid import local_to_lon_lat
+        config = read(ROOT / "assets/configs/simulation_conversion_config.json")
+        origin = config.get("decision_space", {})
+        circles = config.get("internal_infeasible_regions", {}).get("circles", [])
+        target_regions = []
+        for index, circle in enumerate(circles[:2], 1):
+            local = circle.get("center_local_m", {})
+            longitude, latitude = local_to_lon_lat(
+                local.get("east", circle.get("local_x_m")),
+                local.get("north", circle.get("local_y_m")),
+                origin["center_lon"], origin["center_lat"],
+            )
+            target_regions.append(dict(longitude=longitude, latitude=latitude,
+                                       radius_m=float(circle["radius_m"]),
+                                       label=f"静态目标{index}"))
+        _export_key_scene_validation_image(
+            Path(path), points,
+            (axes[0][0], axes[0][-1], axes[1][0], axes[1][-1]),
+            [(102.85072183, 24.61813306, "实际渔网布放位置：102.85072183°，24.61813306°")],
+            geographic=True,
+            target_regions=target_regions,
+        )
+        return True
 
     def export(self):
         folder = QFileDialog.getExistingDirectory(self, "选择场景2导出目录")
